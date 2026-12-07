@@ -181,7 +181,7 @@ figcaption b{color:var(--ink)}
 
     <rect class="r-x" x="690" y="274" width="210" height="58" rx="9"/>
     <text class="tt" x="795" y="299" text-anchor="middle">電子發票</text>
-    <text class="st" x="795" y="319" text-anchor="middle">付款成功後開立</text>
+    <text class="st" x="795" y="319" text-anchor="middle">付款成功後開立（待討論）</text>
 
     <line class="ln" x1="170" y1="80" x2="208" y2="80" marker-end="url(#ah)"/>
     <line class="ln" x1="170" y1="298" x2="208" y2="298" marker-end="url(#ah)"/>
@@ -270,31 +270,44 @@ figcaption b{color:var(--ink)}
   </style>
   <div class="opts">
     <h3>方案選項：(待討論)</h3>
-    <p>四種收費方式都能接到下面的金流流程，差別在怎麼收錢、收入能不能對上 AI 成本。價格另外再訂。</p>
+    <p>兩種收費方式都能接到下面的金流流程，差別在怎麼收錢、收入能不能對上 AI 成本。價格另外再訂。</p>
     <div class="og">
-      <div class="oc"><span class="k">選項 A</span><b>月費</b>
-        <p>每月固定費用，期間內可看彩色渲染，每月設張數上限。</p>
-        <dl><dt>好處</dt><dd>收入穩定，屋主好懂。</dd>
-        <dt>風險</dt><dd>屋主裝修只用幾週，用完就退訂；用量大的人成本可能超過月費。</dd></dl></div>
-      <div class="oc"><span class="k">選項 B</span><b>年費</b>
-        <p>一次付一年，價格比月費便宜。</p>
-        <dl><dt>好處</dt><dd>一次收到較多現金。</dd>
-        <dt>風險</dt><dd>屋主多半用不到一年，購買意願低；中途退費容易有爭議。</dd></dl></div>
-      <div class="oc hl"><span class="k">選項 C</span><b>點數包</b>
+      <div class="oc"><span class="k">選項 A</span><b>訂閱（月繳／年繳）</b>
+        <p>固定期間收費，期間內可看彩色渲染，設張數上限；年繳比月繳便宜。</p>
+        <dl><dt>好處</dt><dd>收入穩定，屋主好懂；年繳可一次收到較多現金。</dd>
+        <dt>風險</dt><dd>屋主裝修只用幾週，用完就退訂，年繳購買意願低、中途退費易有爭議；用量大的人成本可能超過訂閱費。</dd></dl></div>
+      <div class="oc hl"><span class="k">選項 B</span><b>點數包</b>
         <p>買一包點數，按動作扣點，例如彩色渲染一張、修改一次各扣不同點數。</p>
         <dl><dt>好處</dt><dd>收入對得上 AI 成本，也符合裝修是一次性需求。</dd>
         <dt>風險</dt><dd>要訂每個動作的點數；預付點數的期限與退費規定要先找會計師或法務確認。</dd></dl></div>
-      <div class="oc"><span class="k">選項 D</span><b>點數（像 LINE Points）</b>
-        <p>點數不只用買的，也能做事賺，讓屋主覺得點數像錢、值得回來用。</p>
-        <ul style="margin:0;padding-left:18px;font-size:13.5px;color:var(--ink2);line-height:1.7">
-          <li>1 點 = NT$1，彩色渲染一張扣 30 點</li>
-          <li>註冊、簽到、推薦好友、填完資料、完成問答都送點</li>
-          <li>點數包加贈：買 300 送 30、買 800 送 120</li>
-          <li>會員中心點數錢包、到期提醒</li>
-        </ul>
-        <dl><dt>好處</dt><dd>屋主有理由回來，先用送的點體驗再付費，門檻低。</dd>
-        <dt>風險</dt><dd>送點、買點要分開記；買的點期限與退費要先確認法規。</dd>
-        <dt>後台</dt><dd>不新增功能：送點與加贈規則寫在系統設定，點數紀錄放進既有的金流與訂單、會員詳情。</dd></dl></div>
+    </div>
+  </div>
+  <div class="lane"><div>主流程</div><div>例外路線</div></div>
+  <div class="flow pflow">
+    <div class="row">
+      <div class="box u"><span class="tag t-prop">待討論</span><b>① 選擇方案</b><span>待確認</span></div>
+      <div class="link blank"></div><div class="blank"></div>
+    </div>
+    <div class="row">
+      <div class="box s"><b>② 建立訂單</b><span>後台產生訂單編號，狀態「待付款」</span></div>
+      <div class="link blank"></div><div class="blank"></div>
+    </div>
+    <div class="row">
+      <div class="box p"><span class="tag t-prop">待討論</span><b>③ 導到金流商付款頁</b><span>a. 金流：杰初和新達誰開相關帳號</span><span>b. 綠界／藍新／LINE Pay；信用卡、ATM 等</span></div>
+      <div class="link blank"></div><div class="blank"></div>
+    </div>
+    <div class="row">
+      <div class="box p"><b>④ 金流商回傳付款結果</b><span>用 Webhook 直接通知後台</span></div>
+      <div class="link"></div>
+      <div class="box badb"><b>付款失敗／逾時</b><span>訂單失效，使用者留在免費版，可重新付款</span></div>
+    </div>
+    <div class="row">
+      <div class="box s"><b>⑤ 驗證並更新訂單</b><span>核對簽章、金額、訂單編號，避免重複開通</span></div>
+      <div class="link blank"></div><div class="blank"></div>
+    </div>
+    <div class="row">
+      <div class="box okb"><b>⑥ 開通付費權限</b><span>開立電子發票（待討論）、通知用戶，回到網站看彩色渲染</span></div>
+      <div class="link blank"></div><div class="blank"></div>
     </div>
   </div>
   <div class="warn">
@@ -302,8 +315,8 @@ figcaption b{color:var(--ink)}
     不要用「付完款跳回網站」當成付款成功，這個跳轉可以被偽造，也可能因為斷線根本沒回來。
   </div>
   <figcaption>
-    <b>待討論：</b>方案種類與價格、金流帳號由杰初或新達開立、要串哪一家金流商、是否要支援自動續訂。
-    這幾項定下來後，第 ① ③ 步的內容和串接方式才會確定。
+    <b>待討論：</b>方案種類與價格、金流帳號由杰初或新達開立、要串哪一家金流商、是否要支援自動續訂、電子發票由誰開立與串哪一家。
+    這幾項定下來後，第 ① ③ ⑥ 步的內容和串接方式才會確定。
   </figcaption>
 </figure>
 
