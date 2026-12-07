@@ -270,7 +270,7 @@ figcaption b{color:var(--ink)}
   </style>
   <div class="opts">
     <h3>方案選項：(待討論)</h3>
-    <p>三種收費方式都能接到下面的金流流程，差別在怎麼收錢、收入能不能對上 AI 成本。價格另外再訂。</p>
+    <p>四種收費方式都能接到下面的金流流程，差別在怎麼收錢、收入能不能對上 AI 成本。價格另外再訂。</p>
     <div class="og">
       <div class="oc"><span class="k">選項 A</span><b>月費</b>
         <p>每月固定費用，期間內可看彩色渲染，每月設張數上限。</p>
@@ -284,56 +284,17 @@ figcaption b{color:var(--ink)}
         <p>買一包點數，按動作扣點，例如彩色渲染一張、修改一次各扣不同點數。</p>
         <dl><dt>好處</dt><dd>收入對得上 AI 成本，也符合裝修是一次性需求。</dd>
         <dt>風險</dt><dd>要訂每個動作的點數；預付點數的期限與退費規定要先找會計師或法務確認。</dd></dl></div>
-    </div>
-    <style>
-    .cx{border:2px solid var(--okL);background:var(--ok);border-radius:12px;padding:16px 18px;margin:-12px 0 28px}
-    .cx h4{margin:0 0 4px;font-size:15px;color:var(--okL)}
-    .cx>p{margin:0 0 12px;font-size:13.5px;color:var(--ink2)}
-    .cxg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
-    .cxg div{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:13.5px}
-    .cxg b{display:block;font-size:14px;margin-bottom:2px}
-    .cx .be{margin-top:12px;font-size:13.5px;border-top:1px dashed var(--okL);padding-top:10px}
-    </style>
-    <div class="cx">
-      <h4>選項 C 的做法：像 LINE Points 的點數</h4>
-      <p>點數不只用買的，也能做事賺；讓屋主覺得點數像錢、值得回來用。</p>
-      <div class="cxg">
-        <div><b>1 點 = NT$1</b>彩色渲染一張扣 30 點，屋主一看就知道值多少。</div>
-        <div><b>做事送點</b>註冊、每日簽到、推薦好友、填完房屋資料、完成 9 題問答，各送固定點數。</div>
-        <div><b>買越多送越多</b>點數包加贈，例如買 300 送 30、買 800 送 120。</div>
-        <div><b>點數錢包</b>會員中心看目前點數、獲得與使用紀錄。</div>
-        <div><b>到期提醒</b>「50 點將於下個月到期」，提醒屋主回來再生一張圖。</div>
-        <div><b>送點、買點分開記</b>先扣送的再扣買的；送的點可設到期日，買的點期限依法規確認。</div>
-      </div>
-      <p class="be"><b>後台不新增功能：</b>送點數量、點數包價格與加贈比例先寫在系統設定裡，不做後台設定頁；點數紀錄放進既有的「金流與訂單」與會員詳情顯示即可。</p>
-    </div>
-  </div>
-  <div class="lane"><div>主流程</div><div>例外路線</div></div>
-  <div class="flow pflow">
-    <div class="row">
-      <div class="box u"><span class="tag t-prop">待討論</span><b>① 選擇方案</b><span>待確認</span></div>
-      <div class="link blank"></div><div class="blank"></div>
-    </div>
-    <div class="row">
-      <div class="box s"><b>② 建立訂單</b><span>後台產生訂單編號，狀態「待付款」</span></div>
-      <div class="link blank"></div><div class="blank"></div>
-    </div>
-    <div class="row">
-      <div class="box p"><span class="tag t-prop">待討論</span><b>③ 導到金流商付款頁</b><span>a. 金流：杰初和新達誰開相關帳號</span><span>b. 綠界／藍新／LINE Pay；信用卡、ATM 等</span></div>
-      <div class="link blank"></div><div class="blank"></div>
-    </div>
-    <div class="row">
-      <div class="box p"><b>④ 金流商回傳付款結果</b><span>用 Webhook 直接通知後台</span></div>
-      <div class="link"></div>
-      <div class="box badb"><b>付款失敗／逾時</b><span>訂單失效，使用者留在免費版，可重新付款</span></div>
-    </div>
-    <div class="row">
-      <div class="box s"><b>⑤ 驗證並更新訂單</b><span>核對簽章、金額、訂單編號，避免重複開通</span></div>
-      <div class="link blank"></div><div class="blank"></div>
-    </div>
-    <div class="row">
-      <div class="box okb"><b>⑥ 開通付費權限</b><span>開立電子發票、通知用戶，回到網站看彩色渲染</span></div>
-      <div class="link blank"></div><div class="blank"></div>
+      <div class="oc"><span class="k">選項 D</span><b>點數（像 LINE Points）</b>
+        <p>點數不只用買的，也能做事賺，讓屋主覺得點數像錢、值得回來用。</p>
+        <ul style="margin:0;padding-left:18px;font-size:13.5px;color:var(--ink2);line-height:1.7">
+          <li>1 點 = NT$1，彩色渲染一張扣 30 點</li>
+          <li>註冊、簽到、推薦好友、填完資料、完成問答都送點</li>
+          <li>點數包加贈：買 300 送 30、買 800 送 120</li>
+          <li>會員中心點數錢包、到期提醒</li>
+        </ul>
+        <dl><dt>好處</dt><dd>屋主有理由回來，先用送的點體驗再付費，門檻低。</dd>
+        <dt>風險</dt><dd>送點、買點要分開記；買的點期限與退費要先確認法規。</dd>
+        <dt>後台</dt><dd>不新增功能：送點與加贈規則寫在系統設定，點數紀錄放進既有的金流與訂單、會員詳情。</dd></dl></div>
     </div>
   </div>
   <div class="warn">
