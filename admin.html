@@ -92,7 +92,10 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .mh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end}
 .mh .ctl{display:flex;flex-wrap:wrap;gap:8px}
 .edh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.edh h2{margin:0}
-.edf{display:grid;gap:10px}.edon{border-color:var(--brass);box-shadow:0 0 0 1px var(--brass) inset}
+.edf{display:grid;gap:10px}
+.mh .ctl .edbtn{align-self:end}
+.edbar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 16px;margin:16px 0 0;padding:12px 16px;border:1px solid var(--brass);border-radius:12px;background:color-mix(in srgb,var(--brass) 10%,var(--card));box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.edbar b{display:block;color:var(--brass)}.edbar .note{font-size:13px}.edbar .ederr{margin:4px 0 0}.edon{border-color:var(--brass);box-shadow:0 0 0 1px var(--brass) inset}
 .ederr{color:#b3412e;font-size:13px;margin:6px 0 0;min-height:0}.ederr:empty{display:none}
 .edtag{display:inline-block;font-size:11.5px;line-height:1;padding:3px 6px;border-radius:999px;background:color-mix(in srgb,var(--brass) 16%,transparent);color:var(--brass);font-weight:600;vertical-align:1px;cursor:help;white-space:nowrap}
 .delbox{border-color:color-mix(in srgb,#b3412e 35%,var(--line))}.delbtn{background:#b3412e;border-color:#b3412e;color:#fff}.delbtn-o{color:#b3412e;border-color:#b3412e}
@@ -636,32 +639,34 @@ const ED_WHO=()=>A.role==='管理員'?'Sunny':A.role==='業務'?'Amy 林':'王�
 const edVal=(m,k)=>k==='mkt'?(m.mkt?'同意':'未同意'):String(m[k]??'—');
 function edMark(m,k){const L=(m.edlog||[]).filter(e=>e.f===k);if(!L.length)return '';const e=L[L.length-1];
   return ` <span class="edtag" title="${esc(`原本：${k==='phone'?maskP((m.orig&&k in m.orig)?m.orig[k]:e.from):(m.orig&&k in m.orig)?(k==='mkt'?(m.orig.mkt?'同意':'未同意'):m.orig[k]):e.from}　${e.who} 於 ${fmtT(e.t)} 修改`)}">後台修改</span>`;}
-function edBox(m,sec,title,view){const can_=can(3),on=A.edit===sec;
-  const hd=`<div class="edh"><h2>${title}</h2>${can_&&!on&&!A.edit?`<button class="btn ghost sm" data-a="edit:${sec}">編輯</button>`:''}</div>`;
+function edBox(m,sec,title,view){const on=A.edit==='all';
+  const hd=`<div class="edh"><h2>${title}</h2></div>`;
   if(!on)return `<div class="box">${hd}${view}</div>`;
   const fl=ED_F[sec].map(([k,lab,t])=>{const v=edVal(m,k),lock=k==='phone'&&A.role!=='管理員';
     if(lock)return `<label class="fld">${lab}<input value="${esc(maskP(m.phone))}" disabled><span class="note">手機只有管理員能改</span></label>`;
     return `<label class="fld">${lab}${Array.isArray(t)?`<select id="ed-${k}">${(t.includes(v)?t:[v,...t]).map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select>`:`<input id="ed-${k}" type="${t}" value="${esc(m[k])}" ${k==='phone'?'inputmode="numeric" maxlength="10" placeholder="09xxxxxxxx"':''}>`}</label>`;}).join('');
-  return `<div class="box edon">${hd}<div class="edf">${fl}</div><p class="note" style="margin:10px 0 0">這些資料原本是屋主自己在前台填的。儲存後會標示「後台修改」，並記錄修改人與時間。</p>
-  <p class="ederr" id="ederr" role="alert"></p><div class="tools" style="margin-top:8px"><button class="btn sm" data-a="edsave:${sec}">儲存</button><button class="btn ghost sm" data-a="edcancel">取消</button></div></div>`;}
-function edSave(sec){const m=M.find(y=>y.id===A.cur),ch=[],err=$('ederr');
-  for(const [k] of ED_F[sec]){const el=$('ed-'+k);if(!el)continue;let v=el.value.trim();
+  return `<div class="box edon">${hd}<div class="edf">${fl}</div></div>`;}
+function edBar(){return A.edit==='all'?`<div class="edbar" role="region" aria-label="編輯會員資料"><div><b>編輯會員資料中</b><span class="note">這些資料原本是屋主在前台填的；儲存後會標示「後台修改」並記錄修改人與時間</span><p class="ederr" id="ederr" role="alert"></p></div><div class="tools"><button class="btn sm" data-a="edsave:all">儲存全部</button><button class="btn ghost sm" data-a="edcancel">取消</button></div></div>`:'';}
+function edSave(){const m=M.find(y=>y.id===A.cur),ch=[],err=$('ederr'),FL=[...ED_F.contact,...ED_F.house];
+  for(const [k] of FL){const el=$('ed-'+k);if(!el)continue;let v=el.value.trim();
     if(k==='name'&&!v){err.textContent='姓名不能空白';el.focus();return;}
     if(k==='phone'){v=v.replace(/\D/g,'');if(!/^09\d{8}$/.test(v)){err.textContent='手機要是 09 開頭的 10 碼數字';el.focus();return;}}
     const old=edVal(m,k);if(v===old)continue;ch.push([k,old,v]);}
   A.edit=null;if(!ch.length){render();toast('沒有變更');return;}
-  m.orig=m.orig||{};m.edlog=m.edlog||[];const t=Date.now(),who=ED_WHO(),lab=Object.fromEntries(ED_F[sec].map(x=>[x[0],x[1]]));
+  m.orig=m.orig||{};m.edlog=m.edlog||[];const t=Date.now(),who=ED_WHO(),lab=Object.fromEntries(FL.map(x=>[x[0],x[1]]));
   ch.forEach(([k,old,v])=>{if(!(k in m.orig))m.orig[k]=m[k];m[k]=k==='mkt'?v==='同意':v;m.edlog.push({t,who,f:k,lab:lab[k],from:old,to:v});});
-  CRM_save(m);log(`修改會員 ${m.id}：${ch.map(c=>lab[c[0]]).join('、')}`);render();toast(`已儲存 ${ch.length} 項修改`);}
+  CRM_save(m);log(`修改會員 ${m.id}：${ch.map(c=>lab[c[0]]).join('、')}`);render();scrollTo(0,0);toast(`已儲存 ${ch.length} 項修改`);}
 function edDel(){const m=M.find(y=>y.id===A.cur);if(!m||A.role!=='管理員')return;m.deleted=true;CRM_save(m);M.splice(M.indexOf(m),1);log(`刪除會員 ${m.id}（${m.name}）`);A.delAsk=false;A.view='members';A.cur=null;render();scrollTo(0,0);toast(`已刪除會員 ${m.name}`);}
 
 /* ---------- member detail ---------- */
 function member(){const m=M.find(x=>x.id===A.cur);if(!m)return '';
   const ev=[[m.joined,`用 ${m.via} 註冊，${m.mkt?'同意':'未同意'}行銷訊息`],[m.joined+6e4,'完成房屋資料 4 題'],...m.gens.map((g,i)=>[g.t,`生成 v${i+1}：${STY[g.k].n} · ${g.tone}${g.liked===true?'，按喜歡':g.liked===false?'，按不太對':''}${g.saved?'，保存這一版':''}`]),...m.gens.flatMap((g,i)=>g.plan?[[Math.min(TODAY,g.t+12e4),`v${i+1} 生成 AI 平面配置圖`]]:[]),...m.vev.map(e=>[e.t,e.type==='cmp'?`兩版比較 v${e.a} ↔ v${e.b}`:`回到 v${e.a}`])];
-  if(m.booking)ev.push([m.booking.t,`送出預約：${m.booking.slot}`]);(m.edlog||[]).forEach(e=>{const d=x=>e.f==='phone'?maskP(x):x;ev.push([e.t,`${e.who} 修改${e.lab}：${d(e.from)} → ${d(e.to)}`]);});ev.sort((a,b)=>b[0]-a[0]);
+  if(m.booking)ev.push([m.booking.t,`送出預約：${m.booking.slot}`]);{const G={};(m.edlog||[]).forEach(e=>{const k=e.t+'|'+e.who;(G[k]=G[k]||[]).push(e);});Object.values(G).forEach(L=>{const d=(e,x)=>e.f==='phone'?maskP(x):x;
+    ev.push([L[0].t,`${L[0].who} 修改會員資料：${L.map(e=>`${e.lab} ${d(e,e.from)} → ${d(e,e.to)}`).join('；')}`]);});}ev.sort((a,b)=>b[0]-a[0]);
   return `<button class="back" data-a="go:members">← 回到會員名單</button>${m.live?`<a class="btn" href="studio.html#studio-client" style="float:right;text-decoration:none">交給設計師（開啟工作台）</a>`:''}
   <div class="mh"><div><h1>${esc(m.name)}</h1><p class="note" style="margin-top:6px">${m.id} · ${fmt(m.joined)} 註冊 · 最後活動 ${ago(m.last)}</p></div>
-  <div class="ctl"><label class="fld">跟進狀態<select data-m="status" ${can(3)?'':'disabled'}>${STATUS.map(s=>`<option ${s===m.status?'selected':''}>${s}</option>`).join('')}</select></label><label class="fld">負責業務<select data-m="owner" ${can(3)?'':'disabled'}>${OWN.map(s=>`<option ${s===m.owner?'selected':''}>${s}</option>`).join('')}</select></label></div></div>
+  <div class="ctl"><label class="fld">跟進狀態<select data-m="status" ${can(3)?'':'disabled'}>${STATUS.map(s=>`<option ${s===m.status?'selected':''}>${s}</option>`).join('')}</select></label><label class="fld">負責業務<select data-m="owner" ${can(3)?'':'disabled'}>${OWN.map(s=>`<option ${s===m.owner?'selected':''}>${s}</option>`).join('')}</select></label>${can(3)&&!A.edit?`<button class="btn edbtn" data-a="edit:all">編輯會員資料</button>`:''}</div></div>
+  ${edBar()}
   ${m.status==='已成交'?`<div class="box" style="border-color:var(--brass);background:color-mix(in srgb,var(--brass) 6%,var(--card))"><div class="vh"><div><h2 style="margin:0">已成交｜已委託平台</h2><p class="note">此會員已自動納入工程承包案件，工程進度會連結回這筆會員資料。</p></div><button class="btn brass" data-a="openContract:${m.id}">查看工程案件</button></div></div>`:''}
   <div class="cols3">${edBox(m,'contact','聯絡',`<dl><dt>姓名</dt><dd>${esc(m.name)}${edMark(m,'name')}</dd><dt>手機</dt><dd>${maskP(m.phone)}${edMark(m,'phone')}</dd><dt>註冊方式</dt><dd>${m.via}</dd><dt>個資同意</dt><dd>已同意</dd><dt>行銷訊息</dt><dd>${m.mkt?'同意':'未同意，勿主動行銷'}${edMark(m,'mkt')}</dd><dt>縣市</dt><dd>${esc(m.city)}${edMark(m,'city')}</dd></dl>`)}
   ${edBox(m,'house','房屋與預算',`<dl><dt>屋況</dt><dd>${esc(m.house)}${edMark(m,'house')}</dd><dt>室內坪數</dt><dd>${esc(m.size)}${edMark(m,'size')}</dd><dt>裝修預算</dt><dd>${esc(m.budget)}${edMark(m,'budget')}</dd><dt>交屋時間</dt><dd>${esc(m.movein)}${edMark(m,'movein')}</dd></dl>`)}
@@ -799,9 +804,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
   if(a==='vpick'){const i=+v;if(A.vm==='cmp'){if(i!==A.va&&i!==A.vb){A.va=A.vb;A.vb=i;}}else A.vi=i;render();}
   if(a==='bf'){A.bf=v;render();}
   if(a==='pf'){A.pf=v;render();}
-  if(a==='edit'){A.edit=v;A.delAsk=false;render();const f=document.querySelector('.edon input:not([disabled]),.edon select');if(f)f.focus();return;}
+  if(a==='edit'){A.edit='all';A.delAsk=false;render();const b=document.querySelector('.edbar');if(b)b.scrollIntoView({block:'nearest'});const f=document.querySelector('.edon input:not([disabled]),.edon select');if(f)f.focus({preventScroll:true});return;}
   if(a==='edcancel'){A.edit=null;render();return;}
-  if(a==='edsave'){edSave(v);return;}
+  if(a==='edsave'){edSave();return;}
   if(a==='delask'){A.delAsk=true;render();return;}
   if(a==='delno'){A.delAsk=false;render();return;}
   if(a==='eddel'){edDel();return;}
