@@ -292,7 +292,7 @@ body.need-login .app,body.need-login .mbar{display:none!important}
 .lghelp{margin:0;text-align:center}.lgdemo{border-top:1px dashed var(--line);padding-top:10px;display:grid;gap:6px}.lgdemo div{display:flex;flex-wrap:wrap;gap:6px}
 .lgdemo button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 10px;font-size:13px;cursor:pointer;color:var(--ink)}.lgdemo button:hover{border-color:var(--brass)}
 .ubar .uout{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:4px 10px;font-size:13px;cursor:pointer;color:var(--ink);margin-left:4px}.ubar .uout:hover{border-color:var(--brass)}
-.fe0{display:grid;gap:4px;justify-items:center;text-align:center;padding:36px 16px}.fe0 b{font-size:16px;color:var(--ink)}
+.fe0{display:grid;gap:6px;justify-items:center;text-align:center;padding:40px 16px;color:var(--mute)}.fe0 svg{opacity:.55;margin-bottom:4px}.fe0 b{font-size:16px;color:var(--ink)}.fe0 span{font-size:14px}
 </style>
 </head>
 <body>
@@ -835,7 +835,7 @@ function feed(){const q=A.fq||'',ty=A.ft||'',rg=A.fr||'7';const since=rg==='all'
   <select data-fe="ft" aria-label="動作類型"><option value="">動作：全部</option>${FE_T.map(t=>`<option ${t===ty?'selected':''}>${t}</option>`).join('')}</select>
   <select data-fe="fr" aria-label="期間">${Object.entries(RL).map(([k,t])=>`<option value="${k}" ${k===rg?'selected':''}>期間：${t}</option>`).join('')}</select>
   <button class="btn sm" data-a="fego">查詢</button>${A.fshow||q||ty||rg!=='7'?'<button class="btn ghost sm" data-a="feclear">清除</button>':''}</div>
-  <div class="box">${!A.fshow?'<div class="empty fe0"><b>還沒有查詢</b>點上方數字卡，或設定搜尋、動作與期間後按「查詢」，就會列出紀錄。</div>':L.length?`<div class="scroll"><table class="stack"><thead><tr><th style="width:8em">時間</th><th style="width:13em">會員</th><th style="width:8em">動作</th><th>內容</th></tr></thead><tbody>${L.slice(pg*per,pg*per+per).map(e=>`<tr class="rw" data-a="mlog:${e.m.id}" tabindex="0"><td data-l="時間" style="white-space:nowrap">${fmtT(e.t)}</td><td class="nm" data-l="會員"><b>${esc(e.m.name)}</b><span>${maskP(e.m.phone)}</span></td><td data-l="動作"><span class="tg">${e.ty}</span></td><td data-l="內容">${esc(e.x)}</td></tr>`).join('')}</tbody></table></div>
+  <div class="box">${!A.fshow?'<div class="empty fe0"><svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><b>請設定查詢條件</b><span>或點上方數字卡快速查看</span></div>':L.length?`<div class="scroll"><table class="stack"><thead><tr><th style="width:8em">時間</th><th style="width:13em">會員</th><th style="width:8em">動作</th><th>內容</th></tr></thead><tbody>${L.slice(pg*per,pg*per+per).map(e=>`<tr class="rw" data-a="mlog:${e.m.id}" tabindex="0"><td data-l="時間" style="white-space:nowrap">${fmtT(e.t)}</td><td class="nm" data-l="會員"><b>${esc(e.m.name)}</b><span>${maskP(e.m.phone)}</span></td><td data-l="動作"><span class="tg">${e.ty}</span></td><td data-l="內容">${esc(e.x)}</td></tr>`).join('')}</tbody></table></div>
   <div class="pager"><span>共 ${L.length} 筆 · 第 ${pg+1} / ${pages} 頁</span><button class="btn ghost sm" data-a="fpg:-1" ${pg?'':'disabled'}>上一頁</button><button class="btn ghost sm" data-a="fpg:1" ${pg<pages-1?'':'disabled'}>下一頁</button></div>`:'<div class="empty">這個條件下沒有紀錄，試著放寬期間或動作類型。</div>'}</div>`;}
 
 function mlog(){const m=M.find(x=>x.id===A.cur);if(!m)return '<div class="box empty">找不到這位會員。</div>';const ev=frontEv(m),ty=A.mt||'';const L=ty?ev.filter(e=>e[2]===ty):ev;
