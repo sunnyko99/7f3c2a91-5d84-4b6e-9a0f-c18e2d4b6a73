@@ -31,7 +31,7 @@ aside{background:var(--deep);color:#dfe6e1;padding:20px 14px;position:sticky;top
 .nv:hover{background:rgba(255,255,255,.08)}
 .nv.on{background:rgba(255,255,255,.14);color:#fff;font-weight:700}
 .nv b{background:#a8823f;color:#fff;font-size:12px;border-radius:999px;padding:0 8px;line-height:20px}
-.navgroup{display:grid;gap:2px}.navtoggle .chev{font-size:12px;opacity:.8;transition:transform .15s}.navtoggle[aria-expanded="true"] .chev{transform:rotate(90deg)}.subnav{display:grid;gap:2px;padding:0 0 4px 12px}.subnav[hidden]{display:none}.subnav button{width:100%;text-align:left;background:none;border:0;border-left:2px solid rgba(255,255,255,.2);color:#dfe6e1;padding:8px 10px 8px 12px;border-radius:0 7px 7px 0;cursor:pointer;font-size:13px}.subnav button:hover{background:rgba(255,255,255,.08)}.subnav button.on{border-left-color:#d0ab66;background:rgba(255,255,255,.12);color:#fff;font-weight:700}.tkrefs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}.tkrefs figure{margin:0;display:grid;gap:6px}.tkrefs img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;background:#fff}.stage-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.stage-card{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--card)}.stage-card.on{border-color:var(--brass);box-shadow:0 0 0 1px color-mix(in srgb,var(--brass) 22%,transparent)}.stageflow{display:block;white-space:normal;overflow-wrap:anywhere;line-height:1.5;margin-top:8px}
+.navgroup{display:grid;gap:2px}.navtoggle .chev{font-size:12px;opacity:.8;transition:transform .15s}.navtoggle[aria-expanded="true"] .chev{transform:rotate(90deg)}.subnav{display:grid;gap:2px;padding:0 0 4px 12px}.subnav[hidden]{display:none}.subnav .sb{float:right;background:#a8823f;color:#fff;font-size:11px;border-radius:999px;padding:0 7px;line-height:18px;font-weight:600}.subnav button{width:100%;text-align:left;background:none;border:0;border-left:2px solid rgba(255,255,255,.2);color:#dfe6e1;padding:8px 10px 8px 12px;border-radius:0 7px 7px 0;cursor:pointer;font-size:13px}.subnav button:hover{background:rgba(255,255,255,.08)}.subnav button.on{border-left-color:#d0ab66;background:rgba(255,255,255,.12);color:#fff;font-weight:700}.tkrefs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}.tkrefs figure{margin:0;display:grid;gap:6px}.tkrefs img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;background:#fff}.stage-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.stage-card{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--card)}.stage-card.on{border-color:var(--brass);box-shadow:0 0 0 1px color-mix(in srgb,var(--brass) 22%,transparent)}.stageflow{display:block;white-space:normal;overflow-wrap:anywhere;line-height:1.5;margin-top:8px}
 .side-foot{margin-top:auto;font-size:12px;opacity:.75;padding:12px 10px 0;border-top:1px solid rgba(255,255,255,.15)}
 .role{display:grid;gap:6px;padding:12px 10px}
 .role label{font-size:12px;opacity:.75}
@@ -362,7 +362,7 @@ const CRM_KEY=m=>m.live?'LIVE-'+((dbGet().case||{}).at||''):m.id;
   if(o.ed){m.orig={};Object.keys(o.ed).forEach(k=>{m.orig[k]=m[k];m[k]=o.ed[k];});}if(o.edlog)m.edlog=o.edlog.slice();if(o.del)m.deleted=true;});
   for(let i=M.length-1;i>=0;i--)if(M[i].deleted)M.splice(i,1);}
 function CRM_save(m,note){const d=dbGet(),C=d.crm||{},k=CRM_KEY(m),o=C[k]||{};
-  o.status=m.status;o.owner=m.owner;if(m.booking)o.bst=m.booking.st;if(note)(o.add=o.add||[]).push(note);if(m.orig){o.ed={};Object.keys(m.orig).forEach(f=>o.ed[f]=m[f]);}if(m.edlog)o.edlog=m.edlog;if(m.deleted)o.del=true;C[k]=o;const patch={crm:C};
+  o.status=m.status;o.owner=m.owner;if(m.booking)o.bst=m.booking.st;if(note)(o.add=o.add||[]).push(note);if(m.orig){o.ed={};Object.keys(m.orig).forEach(f=>o.ed[f]=m[f]);}if(m.edlog)o.edlog=m.edlog;if(m.deleted){o.del=true;o.delAt=m.delAt;o.delBy=m.delBy;o.delName=m.name;}C[k]=o;const patch={crm:C};
   if(m.live&&d.case&&m.booking&&(d.case.st||'待聯絡')!==m.booking.st){const c=d.case;c.st=m.booking.st;(c.hist=c.hist||[]).push({st:c.st,t:Date.now()});patch.case=c;}
   dbSet(patch);}
 const VIS=Math.round(M.length*3.6);
@@ -576,10 +576,16 @@ document.addEventListener('change',e=>{const t=e.target,j=CT_DB.jobs.find(x=>x.i
 M.filter(m=>m.status==='已成交').forEach(ensureProject);
 
 /* ---------- sidebar ---------- */
+const navBtn=([k,t,c])=>`<button class="nv ${A.view===k?'on':''}" data-a="go:${k}"><span>${t}</span>${c?`<b>${c}</b>`:''}</button>`;
 function side(){const pend=M.filter(m=>m.booking&&m.booking.st==='待聯絡').length,newc=M.filter(m=>m.status==='新名單').length;
-  const N=[['dash','數據總覽',''],['members','會員名單',newc],['book','預約管理',pend],['ai','AI 用量與成本',''],['pay','金流與訂單',PAY_ORDERS().filter(o=>o.st==='付款失敗'||o.st==='待付款').length],['styles','風格圖庫',''],['acct','帳號與權限','']];
+  const N=[['dash','數據總覽',''],['ai','AI 用量與成本',''],['pay','金流與訂單',PAY_ORDERS().filter(o=>o.st==='付款失敗'||o.st==='待付款').length],['styles','風格圖庫','']];
+  const inMem=['members','member','book','feed'].includes(A.view),memOpen=inMem?A.memOpen!==false:!!A.memOpen;
+  const inAcct=A.view==='acct'||A.view==='audit',acctOpen=inAcct?A.acctOpen!==false:!!A.acctOpen;
   const inContract=A.view==='contracting';
-  $('side').innerHTML=`<div class="brand">杰初 AI 設計師<small>後台 · 第一階段</small></div>${N.map(([k,t,c])=>`<button class="nv ${A.view===k||(k==='members'&&A.view==='member')?'on':''}" data-a="go:${k}"><span>${t}</span>${c?`<b>${c}</b>`:''}</button>`).join('')}
+  $('side').innerHTML=`<div class="brand">杰初 AI 設計師<small>後台 · 第一階段</small></div>${N.slice(0,1).map(navBtn).join('')}
+  <div class="navgroup"><button class="nv navtoggle ${inMem?'on':''}" data-a="memToggle" aria-expanded="${memOpen?'true':'false'}" aria-controls="memSub"><span>會員</span>${newc+pend?`<b>${newc+pend}</b>`:''}<span class="chev">▶</span></button></div><div class="subnav" id="memSub" ${memOpen?'':'hidden'}>${[['members','會員名單',newc],['book','預約管理',pend],['feed','會員紀錄','']].map(([k,t,c])=>`<button class="${A.view===k||(k==='members'&&A.view==='member')?'on':''}" data-a="go:${k}">${t}${c?` <b class="sb">${c}</b>`:''}</button>`).join('')}</div>
+  ${N.slice(1).map(navBtn).join('')}
+  <div class="navgroup"><button class="nv navtoggle ${inAcct?'on':''}" data-a="acctToggle" aria-expanded="${acctOpen?'true':'false'}" aria-controls="acctSub"><span>帳號與權限</span><span class="chev">▶</span></button></div><div class="subnav" id="acctSub" ${acctOpen?'':'hidden'}><button class="${A.view==='acct'?'on':''}" data-a="go:acct">帳號與權限設定</button><button class="${A.view==='audit'?'on':''}" data-a="go:audit">操作紀錄</button></div>
   <div class="navgroup"><button class="nv navtoggle ${inContract?'on':''}" data-a="contractToggle" aria-expanded="${A.contractOpen?'true':'false'}" aria-controls="contractSub"><span>工程承包<small style="display:block;font-size:11px;opacity:.75;font-weight:400">第二階段・待後續訪談</small></span>${CT_DB.jobs.length?`<b>${CT_DB.jobs.length}</b>`:''}<span class="chev">▶</span></button></div><div class="subnav" id="contractSub" ${A.contractOpen?'':'hidden'}>${CT_nav()}</div>
   <div class="role"><label for="role">目前身分（示意權限）</label><select id="role">${Object.keys(PERM).map(r=>`<option ${r===A.role?'selected':''}>${r}</option>`).join('')}</select></div>
   <div class="side-foot">資料為示意樣本，共 ${M.length} 位會員；正式版接前台會員資料庫。</div>`;}
@@ -635,6 +641,7 @@ function members(){const L=filtered(),per=15,pages=Math.max(1,Math.ceil(L.length
 /* ---------- 會員資料編輯：業務／管理員可改；手機與刪除限管理員；每次修改記錄人與時間 ---------- */
 const ED_F={contact:[['name','姓名','text'],['phone','手機','tel'],['city','縣市',['—',...CITY]],['mkt','行銷訊息',['同意','未同意']]],
   house:[['house','屋況',PQ[0][2]],['size','室內坪數',PQ[1][2]],['budget','裝修預算',PQ[2][2]],['movein','交屋時間',PQ[3][2]]]};
+const NOWT=()=>Date.now()>TODAY?TODAY+((Date.now()/1000)%3600)*1000:Date.now();
 const ED_WHO=()=>A.role==='管理員'?'Sunny':A.role==='業務'?'Amy 林':'王設計師';
 const edVal=(m,k)=>k==='mkt'?(m.mkt?'同意':'未同意'):String(m[k]??'—');
 function edMark(m,k){const L=(m.edlog||[]).filter(e=>e.f===k);if(!L.length)return '';const e=L[L.length-1];
@@ -653,16 +660,37 @@ function edSave(){const m=M.find(y=>y.id===A.cur),ch=[],err=$('ederr'),FL=[...ED
     if(k==='phone'){v=v.replace(/\D/g,'');if(!/^09\d{8}$/.test(v)){err.textContent='手機要是 09 開頭的 10 碼數字';el.focus();return;}}
     const old=edVal(m,k);if(v===old)continue;ch.push([k,old,v]);}
   A.edit=null;if(!ch.length){render();toast('沒有變更');return;}
-  m.orig=m.orig||{};m.edlog=m.edlog||[];const t=Date.now(),who=ED_WHO(),lab=Object.fromEntries(FL.map(x=>[x[0],x[1]]));
+  m.orig=m.orig||{};m.edlog=m.edlog||[];const t=NOWT(),who=ED_WHO(),lab=Object.fromEntries(FL.map(x=>[x[0],x[1]]));
   ch.forEach(([k,old,v])=>{if(!(k in m.orig))m.orig[k]=m[k];m[k]=k==='mkt'?v==='同意':v;m.edlog.push({t,who,f:k,lab:lab[k],from:old,to:v});});
   CRM_save(m);log(`修改會員 ${m.id}：${ch.map(c=>lab[c[0]]).join('、')}`);render();scrollTo(0,0);toast(`已儲存 ${ch.length} 項修改`);}
-function edDel(){const m=M.find(y=>y.id===A.cur);if(!m||A.role!=='管理員')return;m.deleted=true;CRM_save(m);M.splice(M.indexOf(m),1);log(`刪除會員 ${m.id}（${m.name}）`);A.delAsk=false;A.view='members';A.cur=null;render();scrollTo(0,0);toast(`已刪除會員 ${m.name}`);}
+function edDel(){const m=M.find(y=>y.id===A.cur);if(!m||A.role!=='管理員')return;m.deleted=true;m.delAt=NOWT();m.delBy=ED_WHO();CRM_save(m);M.splice(M.indexOf(m),1);log(`刪除會員 ${m.id}（${m.name}）`);A.delAsk=false;A.view='members';A.cur=null;render();scrollTo(0,0);toast(`已刪除會員 ${m.name}`);}
+
+/* ---------- 會員前台紀錄：屋主在前台做的事 ---------- */
+const FE_T=['註冊','房屋問答','AI 生成','保存版本','平面配置圖','比較與回看','預約'];
+function frontEv(m){const ev=[[m.joined,`用 ${m.via} 註冊，${m.mkt?'同意':'未同意'}行銷訊息`,'註冊'],[m.joined+6e4,'完成房屋資料 4 題','房屋問答'],
+  ...m.gens.map((g,i)=>[g.t,`生成 v${i+1}：${STY[g.k].n} · ${g.tone}${g.liked===true?'，按喜歡':g.liked===false?'，按不太對':''}${g.saved?'，保存這一版':''}`,g.saved?'保存版本':'AI 生成']),
+  ...m.gens.flatMap((g,i)=>g.plan?[[Math.min(TODAY,g.t+12e4),`v${i+1} 生成 AI 平面配置圖`,'平面配置圖']]:[]),
+  ...m.vev.map(e=>[e.t,e.type==='cmp'?`兩版比較 v${e.a} ↔ v${e.b}`:`回到 v${e.a}`,'比較與回看'])];
+  if(m.booking)ev.push([m.booking.t,`送出預約：${m.booking.slot}`,'預約']);return ev.sort((a,b)=>b[0]-a[0]);}
+function feed(){const q=A.fq||'',ty=A.ft||'',rg=A.fr||'7';const since=rg==='all'?0:TODAY-(+rg)*DAY;
+  const all=M.flatMap(m=>frontEv(m).map(e=>({t:e[0],x:e[1],ty:e[2],m}))).sort((a,b)=>b.t-a.t);
+  const inR=all.filter(e=>e.t>since);const qq=q.trim(),qd=qq.replace(/\D/g,'');
+  const L=inR.filter(e=>(!ty||e.ty===ty)&&(!qq||e.m.name.includes(qq)||(qd&&e.m.phone.includes(qd))||e.m.id.includes(qq.toUpperCase())));
+  const per=50,pages=Math.max(1,Math.ceil(L.length/per));if((A.fp||0)>=pages)A.fp=pages-1;const pg=A.fp||0;
+  const act=new Set(inR.map(e=>e.m.id)).size,gen=inR.filter(e=>e.ty==='AI 生成'||e.ty==='保存版本').length,bk=inR.filter(e=>e.ty==='預約').length,reg=inR.filter(e=>e.ty==='註冊').length;
+  const RL={'1':'今天','7':'近 7 天','30':'近 30 天','all':'全部'};
+  return `<div class="head"><div><h1>會員紀錄</h1><p>屋主在前台做的每一件事 · 點一列看會員完整資料 · 後台人員的動作請看「帳號與權限 › 操作紀錄」</p></div></div>
+  <div class="kpis" style="margin-top:4px"><div class="kpi"><span>${RL[rg]}有動作的會員</span><b>${act}</b></div><div class="kpi"><span>新註冊</span><b>${reg}</b></div><div class="kpi"><span>AI 生成</span><b>${gen}</b></div><div class="kpi"><span>送出預約</span><b>${bk}</b></div></div>
+  <div class="tools fbar" style="margin-top:18px" role="search" aria-label="篩選會員紀錄"><input type="search" id="fq" placeholder="搜尋姓名、手機或會員編號" value="${esc(q)}" aria-label="搜尋會員">
+  <select data-fe="ft" aria-label="動作類型"><option value="">動作：全部</option>${FE_T.map(t=>`<option ${t===ty?'selected':''}>${t}</option>`).join('')}</select>
+  <select data-fe="fr" aria-label="期間">${Object.entries(RL).map(([k,t])=>`<option value="${k}" ${k===rg?'selected':''}>期間：${t}</option>`).join('')}</select>
+  ${q||ty||rg!=='7'?'<button class="btn ghost sm" data-a="feclear">清除篩選</button>':''}</div>
+  <div class="box">${L.length?`<div class="scroll"><table class="stack"><thead><tr><th style="width:8em">時間</th><th style="width:13em">會員</th><th style="width:8em">動作</th><th>內容</th></tr></thead><tbody>${L.slice(pg*per,pg*per+per).map(e=>`<tr class="rw" data-a="open:${e.m.id}" tabindex="0"><td data-l="時間" style="white-space:nowrap">${fmtT(e.t)}</td><td class="nm" data-l="會員"><b>${esc(e.m.name)}</b><span>${maskP(e.m.phone)}</span></td><td data-l="動作"><span class="tg">${e.ty}</span></td><td data-l="內容">${esc(e.x)}</td></tr>`).join('')}</tbody></table></div>
+  <div class="pager"><span>共 ${L.length} 筆 · 第 ${pg+1} / ${pages} 頁</span><button class="btn ghost sm" data-a="fpg:-1" ${pg?'':'disabled'}>上一頁</button><button class="btn ghost sm" data-a="fpg:1" ${pg<pages-1?'':'disabled'}>下一頁</button></div>`:'<div class="empty">這個條件下沒有紀錄，試著放寬期間或動作類型。</div>'}</div>`;}
 
 /* ---------- member detail ---------- */
 function member(){const m=M.find(x=>x.id===A.cur);if(!m)return '';
-  const ev=[[m.joined,`用 ${m.via} 註冊，${m.mkt?'同意':'未同意'}行銷訊息`],[m.joined+6e4,'完成房屋資料 4 題'],...m.gens.map((g,i)=>[g.t,`生成 v${i+1}：${STY[g.k].n} · ${g.tone}${g.liked===true?'，按喜歡':g.liked===false?'，按不太對':''}${g.saved?'，保存這一版':''}`]),...m.gens.flatMap((g,i)=>g.plan?[[Math.min(TODAY,g.t+12e4),`v${i+1} 生成 AI 平面配置圖`]]:[]),...m.vev.map(e=>[e.t,e.type==='cmp'?`兩版比較 v${e.a} ↔ v${e.b}`:`回到 v${e.a}`])];
-  if(m.booking)ev.push([m.booking.t,`送出預約：${m.booking.slot}`]);{const G={};(m.edlog||[]).forEach(e=>{const k=e.t+'|'+e.who;(G[k]=G[k]||[]).push(e);});Object.values(G).forEach(L=>{const d=(e,x)=>e.f==='phone'?maskP(x):x;
-    ev.push([L[0].t,`${L[0].who} 修改會員資料：${L.map(e=>`${e.lab} ${d(e,e.from)} → ${d(e,e.to)}`).join('；')}`]);});}ev.sort((a,b)=>b[0]-a[0]);
+  const ev=frontEv(m);
   return `<button class="back" data-a="go:members">← 回到會員名單</button>${m.live?`<a class="btn" href="studio.html#studio-client" style="float:right;text-decoration:none">交給設計師（開啟工作台）</a>`:''}
   <div class="mh"><div><h1>${esc(m.name)}</h1><p class="note" style="margin-top:6px">${m.id} · ${fmt(m.joined)} 註冊 · 最後活動 ${ago(m.last)}</p></div>
   <div class="ctl"><label class="fld">跟進狀態<select data-m="status" ${can(3)?'':'disabled'}>${STATUS.map(s=>`<option ${s===m.status?'selected':''}>${s}</option>`).join('')}</select></label><label class="fld">負責業務<select data-m="owner" ${can(3)?'':'disabled'}>${OWN.map(s=>`<option ${s===m.owner?'selected':''}>${s}</option>`).join('')}</select></label>${can(3)&&!A.edit&&!A.delAsk?`<button class="btn edbtn" data-a="edit:all">編輯會員資料</button>`:''}${A.role==='管理員'&&!A.edit&&!A.delAsk?`<button class="btn ghost edbtn delbtn-o" data-a="delask">刪除這位會員</button>`:''}</div></div>
@@ -674,7 +702,7 @@ function member(){const m=M.find(x=>x.id===A.cur);if(!m)return '';
   <div class="box"><h2>AI 了解到的他</h2><div>${m.styles.map(k=>`<span class="tg">${STY[k].n}</span>`).join('')}<span class="tg">${m.tone}色調</span>${m.answers.map(a=>`<span class="tg">${esc(a)}</span>`).join('')}</div>${m.booking?`<h2 style="margin-top:14px">預約</h2><dl><dt>時段</dt><dd>${m.booking.slot}</dd><dt>想聊</dt><dd>${esc(m.booking.note)}</dd><dt>狀態</dt><dd><span class="st ${bsc(m.booking.st)}">${m.booking.st}</span></dd></dl>`:''}</div></div>
   ${m.gens.length?verBox(m):'<div class="box"><h2>版本紀錄</h2><p class="note">還沒有生成。</p></div>'}
   <div class="grid2"><div class="box"><h2>跟進紀錄</h2><ul class="tl">${m.notes.slice().reverse().map(n=>`<li><time>${fmtT(n.t)}</time><span><b>${esc(n.who)}</b>：${esc(n.txt)}</span></li>`).join('')||'<li class="note">還沒有紀錄。</li>'}</ul>${can(3)?`<label class="fld" style="margin-top:14px">新增紀錄<textarea id="nt" rows="3" placeholder="例如：已致電，約 12/5 晚上再談估價"></textarea></label><button class="btn sm" style="margin-top:8px" data-a="note">儲存紀錄</button>`:''}</div>
-  <div class="box"><h2>操作紀錄</h2><ul class="tl">${ev.map(([t,x])=>`<li><time>${fmtT(t)}</time><span>${esc(x)}</span></li>`).join('')}</ul></div></div>`;}
+  <div class="box"><h2>會員紀錄<small class="note" style="font-weight:400;margin-left:8px">屋主在前台的動作</small></h2><ul class="tl">${ev.map(([t,x])=>`<li><time>${fmtT(t)}</time><span>${esc(x)}</span></li>`).join('')}</ul>${(m.edlog||[]).length?`<p class="note" style="margin-top:12px">後台人員修改過這位會員的資料，紀錄在「帳號與權限 › 操作紀錄」。</p>`:''}</div></div>`;}
 
 
 function cmp(before,after,lb,la){return `<div class="cmp"><div class="b">${before}</div><div class="a">${after}</div><div class="h"></div><span class="tag l">${lb}</span><span class="tag r">${la}</span><input type="range" min="0" max="100" value="50" aria-label="拖曳比較兩版"></div>`;}
@@ -771,10 +799,25 @@ function pay(){if(!can(5))return '<div class="box empty">目前身分不能查�
   <div class="box"><h2>開通規則</h2><p class="sub">避免付款結果被偽造或漏接</p><ul style="margin:8px 0 0;padding-left:20px;line-height:1.9"><li>付費權限只在金流商 Webhook 回傳、後台核對簽章與金額後開通</li><li>付款失敗或逾時：訂單失效，會員維持免費</li><li>退款：收回付費權限並作廢或折讓發票</li></ul></div></div>`;}
 
 function acct(){const P=['看會員名單','看完整手機','匯出名單','改跟進狀態','管理風格圖庫','看 AI 成本'];
-  return `<div class="head"><div><h1>帳號與權限</h1><p>查看會員資料與匯出都會留下紀錄</p></div></div>
+  return `<div class="head"><div><h1>帳號與權限設定</h1><p>後台人員與各角色能做的事 · 查看、匯出、修改、刪除紀錄請看「操作紀錄」</p></div></div>
   <div class="grid2"><div class="box scroll"><h2>後台人員</h2><table class="stack"><thead><tr><th>姓名</th><th>角色</th><th>帳號</th></tr></thead><tbody>${STAFF.map(s=>`<tr><td>${s[0]}</td><td data-l="角色">${s[1]}</td><td data-l="帳號">${s[2]}</td></tr>`).join('')}</tbody></table>
-  <h2 style="margin-top:20px">角色權限</h2><table class="mx"><thead><tr><th>權限</th>${Object.keys(PERM).map(r=>`<th>${r}</th>`).join('')}</tr></thead><tbody>${P.map((p,i)=>`<tr><td>${p}</td>${Object.keys(PERM).map(r=>`<td class="${PERM[r][i]?'y':'n'}">${PERM[r][i]?'可':'—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
-  <div class="box"><h2>查看與匯出紀錄</h2><ul class="tl">${LOG.slice(0,14).map(l=>`<li><time>${fmtT(l.t)}</time><span><b>${esc(l.who)}</b> ${esc(l.act)}</span></li>`).join('')}</ul></div></div>`;}
+  </div><div class="box scroll"><h2>角色權限</h2><table class="mx"><thead><tr><th>權限</th>${Object.keys(PERM).map(r=>`<th>${r}</th>`).join('')}</tr></thead><tbody>${P.map((p,i)=>`<tr><td>${p}</td>${Object.keys(PERM).map(r=>`<td class="${PERM[r][i]?'y':'n'}">${PERM[r][i]?'可':'—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  </div>`;}
+function auditAll(){const C=dbGet().crm||{},delIds=new Set(Object.entries(C).filter(([k,o])=>o.del&&o.delAt).map(([k])=>k.startsWith('LIVE-')?'M-LIVE':k));
+  /* LOG 只留查看、匯出等；修改與刪除改由會員資料上的紀錄產生，重新整理也不會消失 */
+  const L=LOG.filter(l=>!l.act.startsWith('修改會員')&&!(l.act.startsWith('刪除會員')&&delIds.has(l.act.split(/[ （]/)[1]))).map(l=>({t:l.t,who:l.who,act:l.act}));
+  M.forEach(m=>{const G={};(m.edlog||[]).forEach(e=>{const k=e.t+'|'+e.who;(G[k]=G[k]||[]).push(e);});Object.values(G).forEach(g=>{const d=(e,x)=>e.f==='phone'?maskP(x):x;
+    L.push({t:g[0].t,who:g[0].who,act:`修改會員 ${m.id}（${m.name}）：${g.map(e=>`${e.lab} ${d(e,e.from)} → ${d(e,e.to)}`).join('；')}`});});});
+  Object.entries(C).forEach(([k,o])=>{if(o.del&&o.delAt){const id=k.startsWith('LIVE-')?'M-LIVE':k;L.push({t:o.delAt,who:o.delBy||'—',act:`刪除會員 ${id}（${o.delName||''}）`});
+    (o.edlog||[]).length&&L.push({t:o.edlog[o.edlog.length-1].t,who:o.edlog[o.edlog.length-1].who,act:`修改會員 ${id}（${o.delName||''}）：${o.edlog.filter(e=>e.t===o.edlog[o.edlog.length-1].t).map(e=>`${e.lab} ${e.f==='phone'?maskP(e.from):e.from} → ${e.f==='phone'?maskP(e.to):e.to}`).join('；')}`});}});
+  const ty=a=>a.startsWith('修改')?'修改':a.startsWith('刪除')?'刪除':a.startsWith('匯出')?'匯出':a.startsWith('查看')?'查看':'其他';
+  return L.map(l=>({...l,ty:ty(l.act)})).sort((a,b)=>b.t-a.t);}
+function audit(){const who=A.aw||'',ty=A.at||'';const all=auditAll();const L=all.filter(l=>(!who||l.who===who)&&(!ty||l.ty===ty));
+  const SC={'查看':'s0','匯出':'s4','修改':'s2','刪除':'s1','其他':'s4'};
+  return `<div class="head"><div><h1>操作紀錄</h1><p>後台人員查看、匯出、修改、刪除會員資料都會留下紀錄 · 屋主在前台的動作請看「會員紀錄」</p></div></div>
+  <div class="tools fbar" style="margin-top:18px" aria-label="篩選操作紀錄"><select data-au="aw" aria-label="人員"><option value="">人員：全部</option>${STAFF.map(s=>`<option ${s[0]===who?'selected':''}>${s[0]}</option>`).join('')}</select>
+  <select data-au="at" aria-label="動作"><option value="">動作：全部</option>${['查看','匯出','修改','刪除','其他'].map(t=>`<option ${t===ty?'selected':''}>${t}</option>`).join('')}</select>${who||ty?'<button class="btn ghost sm" data-a="auclear">清除篩選</button>':''}</div>
+  <div class="box">${L.length?`<div class="scroll"><table class="stack"><thead><tr><th style="width:8em">時間</th><th style="width:7em">人員</th><th style="width:5em">動作</th><th>內容</th></tr></thead><tbody>${L.map(l=>`<tr><td data-l="時間" style="white-space:nowrap">${fmtT(l.t)}</td><td data-l="人員"><b>${esc(l.who)}</b></td><td data-l="動作"><span class="st ${SC[l.ty]}">${l.ty}</span></td><td data-l="內容">${esc(l.act)}</td></tr>`).join('')}</tbody></table></div><p class="note" style="margin-top:10px">共 ${L.length} 筆。示範版的查看與匯出紀錄只留在這次開啟的頁面；正式版會存進資料庫並保留至少一年。</p>`:'<div class="empty">沒有符合條件的紀錄。</div>'}</div>`;}
 
 /* ---------- export ---------- */
 function exportCSV(){const L=filtered();const head=['會員編號','姓名','手機','註冊方式','行銷同意','註冊日','屋況','坪數','預算','交屋','縣市','偏好風格','版本數','保存版本','平面圖','預約','狀態','負責'];
@@ -785,12 +828,17 @@ function exportCSV(){const L=filtered();const head=['會員編號','姓名','手
   A.modal=csv;render();}
 function modal(){$('modal').innerHTML=A.modal?`<div class="modal" data-a="close"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">已匯出 ${A.modal.split('\n').length-1} 筆會員</h2><p class="note">未同意行銷訊息的會員，手機欄位不匯出。若瀏覽器沒有自動下載，可複製下方內容貼到 Excel。</p><textarea readonly id="csv">${esc(A.modal)}</textarea><div class="tools"><button class="btn" data-a="copy">複製內容</button><button class="btn ghost" data-a="close">關閉</button></div></div></div>`:'';}
 
-function render(){side();const v=A.view;$('main').innerHTML=v==='dash'?dash():v==='members'?members():v==='member'?member():v==='book'?book():v==='contracting'?contracting():v==='ai'?ai():v==='pay'?pay():v==='styles'?styles():acct();modal();if(v==='dash')drawTrend();}
+function render(){side();const v=A.view;$('main').innerHTML=v==='dash'?dash():v==='members'?members():v==='member'?member():v==='book'?book():v==='contracting'?contracting():v==='ai'?ai():v==='pay'?pay():v==='styles'?styles():v==='feed'?feed():v==='audit'?audit():acct();modal();if(v==='dash')drawTrend();}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const [a,v]=t.dataset.a.split(/:(.*)/s);
   if(a==='close'&&e.target!==t)return;
-  if(a==='go'){A.view=v;A.edit=null;A.delAsk=false;render();scrollTo(0,0);}
+  if(a==='go'){if(v==='acct'||v==='audit')A.acctOpen=true;if(['members','book','feed'].includes(v))A.memOpen=true;A.view=v;A.edit=null;A.delAsk=false;render();scrollTo(0,0);}
   if(a==='leadlist'){A.view='members';A.f.status='新名單';A.page=0;render();scrollTo(0,0);}
   if(a==='pendingbook'){A.view='book';A.bf='待聯絡';render();scrollTo(0,0);}
+  if(a==='memToggle'){const inM=['members','member','book','feed'].includes(A.view);if(inM){A.memOpen=!(A.memOpen!==false);}else{A.memOpen=true;A.view='members';}render();return;}
+  if(a==='acctToggle'){const inA=A.view==='acct'||A.view==='audit';if(inA){A.acctOpen=!(A.acctOpen!==false);}else{A.acctOpen=true;A.view='acct';}render();return;}
+  if(a==='feclear'){A.fq='';A.ft='';A.fr='7';A.fp=0;render();return;}
+  if(a==='fpg'){A.fp=(A.fp||0)+(+v);render();scrollTo(0,0);return;}
+  if(a==='auclear'){A.aw='';A.at='';render();return;}
   if(a==='contractToggle'){A.contractOpen=!A.contractOpen;A.view='contracting';A.ctView='board';A.ctJob=null;render();}
   if(a==='openContract'){const m=M.find(x=>x.id===v);const j=m&&ensureProject(m);A.contractOpen=true;A.view='contracting';A.ctView='job';A.ctJob=j&&j.id;A.ctTab='now';render();}
   if(a==='open'){A.vi=null;A.vm='one';A.cur=v;A.edit=null;A.delAsk=false;A.view='member';log(`查看會員 ${v} 詳細資料`);render();scrollTo(0,0);}
@@ -819,19 +867,21 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
   if(a==='quota'){const q=+$('qt').value;if(q>=0&&q<=50){quota=q;log(`把註冊贈送點數改為 ${q} 點`);render();toast(`註冊贈送點數已改為 ${q} 點`);}}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[data-a]'))e.target.click();if(e.key==='Escape'&&A.modal){A.modal=null;render();}});
-document.addEventListener('input',e=>{if(e.target.id==='q'){A.q=e.target.value;A.page=0;const pos=e.target.selectionStart;render();const q=$('q');q.focus();q.setSelectionRange(pos,pos);}});
+document.addEventListener('input',e=>{if(e.target.id==='fq'){A.fq=e.target.value;A.fp=0;const pos=e.target.selectionStart;render();const q=$('fq');q.focus();q.setSelectionRange(pos,pos);return;}if(e.target.id==='q'){A.q=e.target.value;A.page=0;const pos=e.target.selectionStart;render();const q=$('q');q.focus();q.setSelectionRange(pos,pos);}});
 document.addEventListener('input',e=>{if(e.target.matches('.cmp input'))e.target.closest('.cmp').style.setProperty('--x',e.target.value+'%');});
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='va'||t.id==='vb'){A[t.id]=+t.value;render();return;}
   if(t.id==='role'){A.role=t.value;A.edit=null;A.delAsk=false;if(A.view==='ai'&&!can(5))A.view='dash';render();toast(`已切換為「${t.value}」身分`);}
   if(t.dataset.f!==undefined){A.f[t.dataset.f]=t.value;A.page=0;render();}
+  if(t.dataset.fe){A[t.dataset.fe]=t.value;A.fp=0;render();}
+  if(t.dataset.au){A[t.dataset.au]=t.value;render();}
   if(t.dataset.m){const m=M.find(y=>y.id===A.cur),field=t.dataset.m;m[field]=t.value;CRM_save(m);if(field==='status'&&t.value==='已成交'){ensureProject(m);log(`會員 ${m.id} 已成交並轉入工程承包`);A.contractOpen=true;}render();toast(field==='status'&&t.value==='已成交'?'已標記為已成交，並帶入工程承包案件':'已更新');}
   if(t.dataset.b){const m=M.find(y=>y.id===t.dataset.b);m.booking.st=t.value;if(t.value==='成交'){m.status='已成交';ensureProject(m);log(`會員 ${m.id} 已成交並轉入工程承包`);}CRM_save(m);render();toast(`${m.name} 的預約改為「${t.value}」`);}
   if(t.dataset.s){t.checked?off.delete(t.dataset.s):off.add(t.dataset.s);render();}
   if(t.id==='skFile'&&t.files&&t.files[0]&&A.skKey){const k=A.skKey,[st,sp]=k.split('|');SK_shrink(t.files[0]).then(u=>{if(!u){toast('這個檔案讀不出來，請換一張圖片');return;}
     try{SK_save(k,{st:'review',src:u,by:'upload',t:Date.now(),who:SK_who()});}catch(err){toast('瀏覽器空間不夠，請換小一點的圖');return;}log(`上傳「${st}・${sp}」預設線稿（待審）`);render();toast(`已上傳「${st}・${sp}」線稿，審核後才會上架`);});t.value='';}
 });
-function fromHash(){const h=location.hash.slice(1);if(['dash','members','book','ai','pay','styles','acct'].includes(h)){A.view=h;return true;}if(h==='contracting'){A.view='contracting';A.contractOpen=true;A.ctView='board';return true;}return false;}
+function fromHash(){const h=location.hash.slice(1);if(['dash','members','feed','book','ai','pay','styles','acct','audit'].includes(h)){A.view=h;return true;}if(h==='contracting'){A.view='contracting';A.contractOpen=true;A.ctView='board';return true;}return false;}
 fromHash();addEventListener('hashchange',()=>{if(fromHash()){render();scrollTo(0,0);}});
 render();
 }
