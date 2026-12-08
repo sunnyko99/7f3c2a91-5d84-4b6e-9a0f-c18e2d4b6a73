@@ -37,6 +37,7 @@ p{margin:0}
 .wt{display:inline-block;color:var(--brass);font-weight:600;font-size:13px}.wt.sm{display:block;font-size:12px;margin-top:2px}.head p .wt{margin-left:6px;padding:1px 9px;border-radius:999px;background:color-mix(in srgb,var(--brass) 12%,transparent)}.dirty{color:var(--brass);font-size:13px;margin-right:auto}
 .box.is-dirty{border-color:var(--brass);box-shadow:0 0 0 1px color-mix(in srgb,var(--brass) 30%,transparent)}.dfbar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--card);color:var(--brass);border:1px solid var(--brass);border-radius:999px;padding:8px 16px;font-size:13px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.12);z-index:40}.dfbar[hidden]{display:none}
 .bkside{display:grid;gap:16px}.bkinfo .tg{margin:0 6px 6px 0}
+.payfail{border-color:color-mix(in srgb,#b4533c 45%,var(--line));background:color-mix(in srgb,#b4533c 4%,var(--card))}.payfail .pfmsg{font-size:17px;font-weight:700;margin:4px 0 12px;color:#b4533c}
 .bkgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);gap:16px;align-items:start}.bkmain{display:grid;gap:16px}.bkinfo{position:sticky;top:16px}.bkinfo h3{font-size:14px;margin:18px 0 8px;padding-top:14px;border-top:1px solid var(--line)}.bkinfo h3:first-child{margin-top:0;padding-top:0;border-top:0}.bkinfo dl{grid-template-columns:5.5em minmax(0,1fr)}
 @media(max-width:980px){.bkgrid{grid-template-columns:minmax(0,1fr)}.bkinfo{position:static;order:-1}}
 .nvl{display:flex;align-items:center;gap:10px}.nvl .ico{flex:none;opacity:.85}.nv.on .nvl .ico{opacity:1}
@@ -608,7 +609,7 @@ function NAV_GRP(v){return v==='dash'||v==='ana'?'data':['members','member','boo
 function NAV_toggle(g,home){if(A.navOpen===g){A.navOpen=null;render();return;}A.navOpen=g;if(NAV_GRP(A.view)!==g){if(g==='contract'){A.ctView='board';A.ctJob=null;}A.view=home;A.navView=home;A.edit=null;A.delAsk=false;render();scrollTo(0,0);return;}render();}
 const ICO={"dash": "M4 20V10M10 20V4M16 20v-7M22 20H2", "ai": "M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z", "members": "M16 20v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 20v-1.5a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8", "pay": "M2 6h20v12H2zM2 10h20M6 15h4", "styles": "M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 6M15.5 8.5h.01", "acct": "M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5zM9 12l2 2 4-4", "contracting": "M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"};
 const ico=(k,z=18)=>`<svg class="ico" viewBox="0 0 24 24" width="${z}" height="${z}" aria-hidden="true"><path d="${ICO[k]}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-const navBtn=([k,t,c])=>`<button class="nv ${A.view===k?'on':''}" data-a="go:${k}"><span class="nvl">${ico(k)}${t}</span>${c?`<b>${c}</b>`:''}</button>`;
+const navBtn=([k,t,c])=>`<button class="nv ${A.view===k||(k==='pay'&&A.view==='pov')?'on':''}" data-a="go:${k}"><span class="nvl">${ico(k)}${t}</span>${c?`<b>${c}</b>`:''}</button>`;
 let SIDE_COL=false;try{SIDE_COL=localStorage.getItem('jc_admin_side')==='col';}catch(e){}
 const sideTog=col=>`<button class="sidetog" data-a="sideToggle" aria-label="${col?'展開選單':'收合選單'}" title="${col?'展開選單':'收合選單'}" aria-expanded="${col?'false':'true'}" aria-controls="side"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="${col?'M7 4l6 6-6 6':'M13 4l-6 6 6 6'}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
 const WIDE=matchMedia('(min-width:821px)');WIDE.addEventListener&&WIDE.addEventListener('change',()=>side());
@@ -618,7 +619,7 @@ function side(){const col=SIDE_COL&&WIDE.matches,app=document.querySelector('.ap
     const RL=[['dash','數據總覽',['dash','ana'],ICO['dash'],''],
       ['ai','AI 用量與成本',['ai'],ICO['ai'],''],
       ['members','會員',['members','member','book','bkv','feed','mlog'],ICO['members'],newc+pend],
-      ['pay','金流與訂單',['pay'],ICO['pay'],payN],
+      ['pay','金流與訂單',['pay','pov'],ICO['pay'],payN],
       ['styles','風格圖庫',['styles'],ICO['styles'],''],
       ['acct','帳號與權限',['acct','audit'],ICO['acct'],''],
       ['contracting','工程承包（第二階段）',['contracting'],ICO['contracting'],CT_DB.jobs.length]];
@@ -865,6 +866,26 @@ function PAY_ORDERS(){if(PAY_CACHE)return PAY_CACHE;
     const pl=PL[h%PL.length],st=ST[(h*5+3)%ST.length],t=TODAY-((h*37)%(20*24))*36e5;
     O.push({no:'JC'+String(20261200+O.length+1).slice(-6)+String(h).padStart(2,'0'),m,plan:pl[0],amt:pl[1],via:MT[h%MT.length],st,t,inv:st==='已付款'||st==='已退款'?'AB-'+String(10000000+(h+11)*104729%9e6).slice(0,8):''});});
   return PAY_CACHE=O.sort((a,b)=>b.t-a.t);}
+/* ---------- 訂單明細：失敗原因（金流商回傳，示意）＋備註 ---------- */
+const PAY_SC={'已付款':'s2','待付款':'s0','付款失敗':'s1','已退款':'s4'};
+function PAY_GW(o){const h=parseInt(o.no.slice(-2),10)||0,tx='TX'+o.no.slice(2)+String(h*37%1000).padStart(3,'0');
+  if(o.st==='付款失敗'){const R=o.via==='信用卡'?[['05','發卡銀行拒絕交易','請會員改用其他卡片，或洽發卡銀行確認'],['51','信用卡額度不足','請會員確認額度後重新付款，或改用其他付款方式'],['3D01','3D 驗證失敗或逾時','請會員重新付款，並在時限內完成簡訊驗證碼']]:o.via==='LINE Pay'?[['1150','會員在 LINE Pay 取消付款','確認會員是否仍要購買，必要時重新發送付款連結'],['1104','LINE Pay 帳戶餘額不足','請會員儲值或改用信用卡']]:[['ATM-EXP','超過繳費期限未轉帳','重新產生虛擬帳號給會員，或改用信用卡']];
+    const k=PAY_CACHE?PAY_CACHE.filter(x=>x.st==='付款失敗').indexOf(o):0;const [code,msg,fix]=R[k%R.length];return {tx,code,msg,fix,at:o.t+3*6e4};}
+  if(o.st==='待付款')return {tx,code:'—',msg:o.via==='ATM 轉帳'?'已產生虛擬帳號，等待會員轉帳':'會員尚未完成付款',fix:'',at:o.t};
+  if(o.st==='已退款')return {tx,code:'0000',msg:'退款完成',fix:'',at:o.t+2*DAY};
+  return {tx,code:'0000',msg:'付款成功',fix:'',at:o.t+6e4};}
+function PAY_NOTES(){return dbGet().payNotes||{};}
+function pov(){const o=PAY_ORDERS().find(x=>x.no===A.po);if(!o)return '<div class="box empty">找不到這筆訂單。</div>';const m=o.m,g=PAY_GW(o),N=PAY_NOTES()[o.no]||[];
+  const H=[[o.t,'建立訂單',`${o.plan} · NT$ ${o.amt.toLocaleString()} · ${o.via}`,'訂單'],[g.at,o.st==='待付款'?'等待付款':'金流商回傳',o.st==='付款失敗'?`付款失敗，${g.msg}（代碼 ${g.code}）`:g.msg,'金流'],...N.map(n=>[n.t,n.who,n.txt,'備註'])].sort((x,y)=>y[0]-x[0]);
+  return `<button class="back" data-a="go:pay">← 回到金流與訂單</button>
+  <div class="head"><div><div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap"><h1>${o.no}｜訂單明細</h1><button class="mlink" data-a="open:${m.id}">查看會員資料 →</button></div><p>${esc(m.name)} · ${fmtT(o.t)} 建立 · 目前狀態 <span class="st ${PAY_SC[o.st]}">${o.st}</span></p></div></div>
+  <div class="bkgrid"><div class="bkmain">
+  ${o.st==='付款失敗'?`<div class="box payfail"><h2>付款失敗原因</h2><p class="pfmsg">${esc(g.msg)}</p><dl><dt>回應代碼</dt><dd>${g.code}</dd><dt>回傳時間</dt><dd>${fmtT(g.at)}</dd><dt>建議處理</dt><dd>${esc(g.fix)}</dd></dl><p class="note" style="margin-top:10px">付款失敗的訂單已失效，會員維持免費；會員重新付款會產生新訂單。</p></div>`:''}
+  <div class="box bkup"><h2>備註</h2>${can(5)?`<label class="fld">新增備註<textarea id="pon" rows="3" placeholder="例如：已 LINE 通知會員改用其他卡片，會員說今晚重新付款"></textarea></label><div class="tools" style="margin-top:12px;justify-content:flex-end"><button class="btn" data-a="posave:${o.no}" style="min-width:120px">存檔</button></div>`:'<p class="note">目前身分只能查看。</p>'}</div>
+  <div class="box"><h2>處理歷程</h2><ul class="tl">${H.map(([t,w,x,k])=>`<li><time>${fmtT(t)}</time><span><span class="tg">${k}</span>${k==='備註'?`<b>${esc(w)}</b>：${esc(x)}`:`<b>${esc(w)}</b>${x?`：${esc(x)}`:''}`}</span></li>`).join('')}</ul></div></div>
+  <div class="box bkinfo" role="complementary" aria-label="訂單資訊"><h3>訂單</h3><dl><dt>訂單編號</dt><dd>${o.no}</dd><dt>方案</dt><dd>${o.plan}</dd><dt>金額</dt><dd>NT$ ${o.amt.toLocaleString()}</dd><dt>付款方式</dt><dd>${o.via}</dd><dt>狀態</dt><dd><span class="st ${PAY_SC[o.st]}">${o.st}</span></dd><dt>電子發票</dt><dd>${o.inv||'—'}</dd><dt>建立時間</dt><dd>${fmtT(o.t)}</dd></dl>
+  <h3>金流商回傳</h3><dl><dt>交易序號</dt><dd>${g.tx}</dd><dt>回應代碼</dt><dd>${g.code}</dd><dt>訊息</dt><dd>${esc(g.msg)}</dd></dl>
+  <h3>會員</h3><dl><dt>姓名</dt><dd>${esc(m.name)}</dd><dt>手機</dt><dd>${maskP(m.phone)}</dd><dt>會員編號</dt><dd>${m.id}</dd></dl></div></div>`;}
 function pay(){if(!can(5))return '<div class="box empty">目前身分不能查看金流與訂單。</div>';
   const O=PAY_ORDERS(),paid=O.filter(o=>o.st==='已付款'),rev=paid.reduce((a,o)=>a+o.amt,0),refund=O.filter(o=>o.st==='已退款');
   const payers=new Set(paid.map(o=>o.m.id)).size,todo=O.filter(o=>o.st==='待付款'||o.st==='付款失敗');
@@ -873,7 +894,7 @@ function pay(){if(!can(5))return '<div class="box empty">目前身分不能查�
   return `<div class="head"><div><h1>近 30 天營收約 NT$ ${rev.toLocaleString()}</h1><p>已付款 ${paid.length} 筆 · 付費會員 ${payers} 位 · <b style="color:var(--brass)">待處理 ${todo.length}</b>（待付款 ${O.filter(o=>o.st==='待付款').length}・付款失敗 ${O.filter(o=>o.st==='付款失敗').length}） · 已退款 ${refund.length} 筆 NT$ ${refund.reduce((a,o)=>a+o.amt,0).toLocaleString()}<br><span class="note">方案、價格與金流商仍待討論，以下為示意資料</span></p></div></div>
   <div class="box"><div class="vh"><div><h2 style="margin:0">訂單紀錄</h2><p class="sub">每筆付款都對應一張訂單；只有金流商回傳並經後台驗證，狀態才會變成「已付款」並開立電子發票。</p></div>
   <div class="tools">${['','已付款','待付款','付款失敗','已退款'].map(s=>`<button class="btn ${A.pf===s?'':'ghost'} sm" data-a="pf:${s}">${s||'全部'} ${s?O.filter(o=>o.st===s).length:O.length}</button>`).join('')}</div></div>
-  ${L.length?`<div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>訂單編號</th><th>會員</th><th>方案</th><th style="text-align:right">金額</th><th>付款方式</th><th>狀態</th><th>電子發票</th><th>時間</th></tr></thead><tbody>${L.map(o=>`<tr class="rw" data-a="open:${o.m.id}" tabindex="0"><td data-l="訂單編號">${o.no}</td><td class="nm" data-l="會員"><b>${esc(o.m.name)}</b><span>${maskP(o.m.phone)}</span></td><td data-l="方案">${o.plan}</td><td data-l="金額" style="text-align:right;white-space:nowrap">NT$ ${o.amt.toLocaleString()}</td><td data-l="付款方式">${o.via}</td><td data-l="狀態"><span class="st ${SC[o.st]}">${o.st}</span></td><td data-l="電子發票">${o.inv||'—'}</td><td data-l="時間" style="white-space:nowrap">${fmtT(o.t)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">這個狀態目前沒有訂單。</div>'}</div>
+  ${L.length?`<div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>訂單編號</th><th>會員</th><th>方案</th><th style="text-align:right">金額</th><th>付款方式</th><th>狀態</th><th>電子發票</th><th>時間</th></tr></thead><tbody>${L.map(o=>`<tr class="rw" data-a="po:${o.no}" tabindex="0"><td data-l="訂單編號">${o.no}</td><td class="nm" data-l="會員"><b>${esc(o.m.name)}</b><span>${maskP(o.m.phone)}</span></td><td data-l="方案">${o.plan}</td><td data-l="金額" style="text-align:right;white-space:nowrap">NT$ ${o.amt.toLocaleString()}</td><td data-l="付款方式">${o.via}</td><td data-l="狀態"><span class="st ${SC[o.st]}">${o.st}</span>${o.st==='付款失敗'?`<div class="note" style="margin-top:3px">${esc(PAY_GW(o).msg)}</div>`:''}${(PAY_NOTES()[o.no]||[]).length?`<div class="note" style="margin-top:3px">📝 ${(PAY_NOTES()[o.no]||[]).length} 則備註</div>`:''}</td><td data-l="電子發票">${o.inv||'—'}</td><td data-l="時間" style="white-space:nowrap">${fmtT(o.t)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">這個狀態目前沒有訂單。</div>'}</div>
   <div class="grid2"><div class="box"><h2>待討論事項</h2><p class="sub">定案後再接上真正的金流商</p><ul style="margin:8px 0 0;padding-left:20px;line-height:1.9"><li>方案：月費／年費／點數包</li><li>金流帳號由杰初或新達開立</li><li>金流商：綠界／藍新／LINE Pay</li><li>是否支援自動續訂、退款規則</li></ul></div>
   <div class="box"><h2>開通規則</h2><p class="sub">避免付款結果被偽造或漏接</p><ul style="margin:8px 0 0;padding-left:20px;line-height:1.9"><li>付費權限只在金流商 Webhook 回傳、後台核對簽章與金額後開通</li><li>付款失敗或逾時：訂單失效，會員維持免費</li><li>退款：收回付費權限並作廢或折讓發票</li></ul></div></div>`;}
 
@@ -916,14 +937,14 @@ function DF_dirty(el){return el.tagName==='SELECT'?[...el.options].some(o=>o.sel
 function DF_list(){return DF_fields().filter(DF_dirty);}
 function DF_mark(){const L=DF_list();document.querySelectorAll('#main .box.is-dirty').forEach(b=>b.classList.remove('is-dirty'));L.forEach(el=>{const b=el.closest('.box');if(b)b.classList.add('is-dirty');});const n=$('dfBar');if(n)n.hidden=!L.length;}
 let DF_SUBMIT=null,DF_LAST=null;
-const DF_KEY=()=>JSON.stringify([A.view,A.cur,A.ctView,A.ctJob,A.ctTab,A.edit]);
+const DF_KEY=()=>JSON.stringify([A.view,A.po,A.cur,A.ctView,A.ctJob,A.ctTab,A.edit]);
 function render(){
   const D=DF_list().filter(el=>!(DF_SUBMIT&&DF_SUBMIT.contains(el))),keep=D.map(el=>[el.id,el.type==='checkbox'||el.type==='radio'?el.checked:el.value]);DF_SUBMIT=null;
   let restore=keep;
   if(keep.length&&DF_LAST&&DF_KEY()!==DF_LAST.key){if(confirm('這頁有未存檔的變更，確定要離開嗎？\n按「取消」留在原頁繼續編輯。')){restore=[];}else Object.assign(A,DF_LAST.st);}
   else if(DF_LAST&&DF_KEY()!==DF_LAST.key)restore=[];
-  DF_LAST={key:DF_KEY(),st:{view:A.view,cur:A.cur,navOpen:A.navOpen,navView:A.navView,ctView:A.ctView,ctJob:A.ctJob,ctTab:A.ctTab,edit:A.edit,delAsk:A.delAsk}};
-  side();const v=A.view;$('main').innerHTML=v==='dash'||v==='ana'?dash():v==='members'?members():v==='member'?member():v==='book'?book():v==='contracting'?contracting():v==='ai'?ai():v==='pay'?pay():v==='styles'?styles():v==='feed'?feed():v==='bkv'?bkView():v==='mlog'?mlog():v==='audit'?audit():acct();modal();if(v==='ana')drawTrend();
+  DF_LAST={key:DF_KEY(),st:{view:A.view,po:A.po,cur:A.cur,navOpen:A.navOpen,navView:A.navView,ctView:A.ctView,ctJob:A.ctJob,ctTab:A.ctTab,edit:A.edit,delAsk:A.delAsk}};
+  side();const v=A.view;$('main').innerHTML=v==='dash'||v==='ana'?dash():v==='members'?members():v==='member'?member():v==='book'?book():v==='contracting'?contracting():v==='ai'?ai():v==='pay'?pay():v==='pov'?pov():v==='styles'?styles():v==='feed'?feed():v==='bkv'?bkView():v==='mlog'?mlog():v==='audit'?audit():acct();modal();if(v==='ana')drawTrend();
   restore.forEach(([id,v])=>{const el=document.getElementById(id);if(!el)return;if(el.type==='checkbox'||el.type==='radio')el.checked=v;else el.value=v;});DF_mark();}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const [a,v]=t.dataset.a.split(/:(.*)/s);
   if(a==='close'&&e.target!==t)return;
@@ -962,6 +983,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
   if(a==='vpick'){const i=+v;if(A.vm==='cmp'){if(i!==A.va&&i!==A.vb){A.va=A.vb;A.vb=i;}}else A.vi=i;render();}
   if(a==='bf'){A.bf=v;render();}
   if(a==='pf'){A.pf=v;render();}
+  if(a==='po'){A.po=v;A.view='pov';render();scrollTo(0,0);return;}
+  if(a==='posave'){const x=$('pon').value.trim();if(!x){$('pon').focus();toast('請先輸入備註內容');return;}const P=PAY_NOTES();(P[v]=P[v]||[]).push({t:NOWT(),who:ED_WHO(),txt:x});dbSet({payNotes:P});render();toast('已存檔');return;}
   if(a==='edit'){A.edit='all';A.delAsk=false;render();const b=document.querySelector('.edbar');if(b)b.scrollIntoView({block:'nearest'});const f=document.querySelector('.edon input:not([disabled]),.edon select');if(f)f.focus({preventScroll:true});return;}
   if(a==='edcancel'){A.edit=null;render();return;}
   if(a==='edsave'){edSave();return;}
