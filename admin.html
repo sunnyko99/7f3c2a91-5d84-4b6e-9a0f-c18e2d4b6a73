@@ -690,8 +690,7 @@ function feed(){const q=A.fq||'',ty=A.ft||'',rg=A.fr||'7';const since=rg==='all'
 
 function mlog(){const m=M.find(x=>x.id===A.cur);if(!m)return '<div class="box empty">找不到這位會員。</div>';const ev=frontEv(m),ty=A.mt||'';const L=ty?ev.filter(e=>e[2]===ty):ev;
   return `<button class="back" data-a="go:feed">← 回到會員紀錄</button>
-  <div class="head"><div><h1>${esc(m.name)}｜會員紀錄</h1><p>${m.id} · ${maskP(m.phone)} · 屋主在前台的動作，共 ${ev.length} 筆</p></div></div>
-  <div class="tools fbar" style="margin-top:18px"><select data-fe="mt" aria-label="動作類型"><option value="">動作：全部</option>${FE_T.map(t=>`<option ${t===ty?'selected':''}>${t}</option>`).join('')}</select></div>
+  <div class="head"><div><h1>${esc(m.name)}｜會員紀錄</h1><p>${m.id} · ${maskP(m.phone)} · 屋主在前台的動作，共 ${ev.length} 筆</p></div><div class="tools"><select data-fe="mt" aria-label="動作類型"><option value="">動作：全部</option>${FE_T.map(t=>`<option ${t===ty?'selected':''}>${t}</option>`).join('')}</select></div></div>
   <div class="box">${L.length?`<div class="scroll"><table class="stack"><thead><tr><th style="width:8em">時間</th><th style="width:8em">動作</th><th>內容</th></tr></thead><tbody>${L.map(([t,x,k])=>`<tr><td data-l="時間" style="white-space:nowrap">${fmtT(t)}</td><td data-l="動作"><span class="tg">${k}</span></td><td data-l="內容">${esc(x)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">這個動作類型沒有紀錄。</div>'}</div>`;}
 
 /* ---------- member detail ---------- */
