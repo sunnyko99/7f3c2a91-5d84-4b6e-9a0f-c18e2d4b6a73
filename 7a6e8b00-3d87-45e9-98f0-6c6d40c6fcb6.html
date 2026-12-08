@@ -183,7 +183,7 @@ button:hover{filter:brightness(0.96)}
 .okb{padding:12px 16px;border-radius:10px;background:#EAEDE6;color:#3B4538;line-height:1.7}
 .sf{padding:14px;border-radius:12px;background:#F7F4EF}.rimg{width:100%;border-radius:14px;display:block}
 @media(max-width:700px){.card2.two{grid-template-columns:minmax(0,1fr)}}
-html:not(.rdk-embed) #toast{bottom:96px}
+
 </style>
 </head>
 <body>
@@ -641,7 +641,7 @@ renderStages();renderProfile();maybeStart();
 </script>
 <script src="front.js?v=20261207a"></script>
 <script src="member.js?v=20261207b"></script>
-<script src="rdkit.js?v=20261208b"></script>
+<script src="rdkit.js?v=20261208d"></script>
 <script>
 /* ===================== 使用者 / RD 切換（rdkit.js） =====================
    規格寫在這裡，跟畫面同一個檔案；改畫面時順手改規格。
@@ -674,7 +674,7 @@ var SPEC={
 var G=[['首頁',['home']],['AI 對話',['consult']],['報告',['result']],['會員中心',['member','member-account','member-login','member-plan','member-pay','member-invoice','member-notice']]];
 var OPEN=['home','consult','result','member','member-account','member-login','member-plan','member-pay','member-invoice','member-notice'];
 var CHANGES=[];
-RDKit.init({key:'front',label:'前台檢視',title:'杰初 AI 大師設計師 · 屋主前台 RD 交接文件',
+RDKit.init({key:'front',hidden:true,label:'前台檢視',title:'杰初 AI 大師設計師 · 屋主前台 RD 交接文件',
   desc:'互動原型＋各頁規格（路由、資料、欄位、規則、權限、建議 API）＋會員與付費規則、改版對照。使用者看「使用者」版的實際畫面；RD 看這份文件。',
   meta:['屋主前台＋會員中心','登入：LINE / Google','原型資料：瀏覽器 localStorage（'+e(window.STORE||'')+'）','第一階段 · 規劃中'],
   spec:SPEC,changes:CHANGES,openable:OPEN,frameHash:function(v){return '#'+v;},

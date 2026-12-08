@@ -1,4 +1,6 @@
 /* 杰初 AI 大師設計師：使用者 / RD 切換元件（前台、後台共用）
+   notes（後台用）：說明文字只給 RD 看。使用者版隱藏；RD 版的互動原型裡以藍底「RD 註解」顯示，並把每個區塊加上編號。
+   hidden:true（前台用）：使用者畫面不顯示切換鈕，只有網址加 ?mode=rd 才進 RD 版，RD 版裡才出現切換鈕。
    使用者：實際畫面（可操作）。RD：整頁換成交接文件（內嵌原型、各頁規格、現況 vs 改版對照）。
    規格與對照資料寫在各頁自己的 RDKit.init({...}) 設定裡，跟畫面放在同一個檔案，改畫面時順手改規格。
    網址參數：?mode=rd 直接開 RD 版；?embed=1 只渲染畫面、不顯示切換鈕（RD 文件內嵌用）。 */
@@ -20,6 +22,7 @@ var CSS=[
 ".vsw .seg button:focus-visible{outline:2px solid #2f6bf6;outline-offset:2px}",
 ".vsw .vh2{color:#475569;max-width:250px;font-size:13px}",
 "@media(max-width:820px){.vsw{left:12px;right:12px;bottom:12px;justify-content:space-between;gap:10px}.vsw .vh2{display:none}.vsw .seg button{min-width:0;padding:9px 16px}}",
+".vsw[hidden]{display:none!important}",
 "body.rdk-rd>*:not(.rdd):not(.vsw):not(script):not(style){display:none!important}",
 "body.rdk-rd{background:#eceef2!important;overflow:auto!important}",
 ".rdd{--rb:#2f6bf6;--rbl:#eef3fe;--ink:#0f172a;--mute:#64748b;--line:#e4e9f0;background:#eceef2;color:var(--ink);min-height:100vh;padding-bottom:120px;font:15px/1.7 'Noto Sans TC',system-ui,sans-serif;text-align:left}",
@@ -66,6 +69,24 @@ var CSS=[
 "@media(max-width:760px){.rdd .toc ol{columns:1}.rdd .pg .cols{grid-template-columns:minmax(0,1fr)}.rdd .demo iframe{height:640px}}"
 ].join("\n");
 
+
+var NCSS=[
+"html:not(.rdk-annot) .rdn{display:none!important}",
+".rdk-annot .rdn{display:block!important;background:#eef3fe!important;border:1px dashed #2f6bf6!important;color:#1f57db!important;border-radius:8px;padding:6px 10px!important;margin:6px 0!important;font-size:13px!important;line-height:1.6!important;opacity:1!important}",
+".rdk-annot .rdn::before{content:'RD 註解';display:inline-block;background:#2f6bf6;color:#fff;font:700 11px/1 'Noto Sans TC',sans-serif;padding:3px 6px;border-radius:4px;margin-right:6px;vertical-align:1px}",
+".rdk-annot #main{counter-reset:rdb}",
+".rdk-annot .rdb{position:relative;outline:2px dashed rgba(47,107,246,.75);outline-offset:4px;counter-increment:rdb}",
+".rdk-annot .rdb::after{content:'#' counter(rdb) ' ' attr(data-rdname);position:absolute;top:-13px;left:12px;z-index:5;background:#2f6bf6;color:#fff;font:700 12px/1 'Noto Sans TC',sans-serif;padding:5px 8px;border-radius:6px;white-space:nowrap;pointer-events:none;box-shadow:0 2px 6px rgba(47,107,246,.35)}"
+].join("\n");
+function notes(cfg,annot){var N=cfg.notes;if(!N)return;
+  var st=document.createElement("style");st.textContent=NCSS;document.head.appendChild(st);
+  if(annot)document.documentElement.classList.add("rdk-annot");
+  var name=function(b){if(N.name){var x=N.name(b);if(x)return x;}var h=b.querySelector("h1,h2,h3");return h?h.textContent.trim().replace(/\s+/g," ").slice(0,24):"區塊";};
+  var mark=function(){(N.sel||[]).forEach(function(q){document.querySelectorAll(q).forEach(function(el){el.classList.add("rdn");});});
+    if(N.match)document.querySelectorAll(N.matchSel||"p.note").forEach(function(el){if(!el.classList.contains("rdn")&&N.match.test(el.textContent))el.classList.add("rdn");});
+    if(annot&&N.blocks){var all=[].slice.call(document.querySelectorAll(N.blocks));all.filter(function(b){return !all.some(function(o){return o!==b&&o.contains(b);});}).forEach(function(b){b.classList.add("rdb");var n=name(b);if(b.getAttribute("data-rdname")!==n)b.setAttribute("data-rdname",n);});}};
+  var t=null;new MutationObserver(function(){clearTimeout(t);t=setTimeout(mark,30);}).observe(document.body,{childList:true,subtree:true});mark();}
+
 var TAG={"新增":"add","改":"chg","沿用":"keep","移除":"rm"};
 function tag(t){return '<span class="tg '+(TAG[t]||"")+'">'+esc(t)+'</span>';}
 function li(a){return (a||[]).map(function(x){return "<li>"+x+"</li>";}).join("");}
@@ -96,26 +117,27 @@ RDKit.compare=function(cfg){var chg=cfg.changes||[];
    +chg.map(function(c){return '<tr><td>'+(c.v!=="*"&&cfg.spec[c.v]?'<a href="#rd-'+esc(c.v)+'" style="color:inherit">'+esc(name(c.v))+'</a>':esc(name(c.v)))+'</td><td>'+c.el+'</td><td>'+c.now+'</td><td>'+c.next+'</td><td>'+tag(c.tag)+'</td></tr>';}).join("")+'</tbody></table>';};
 
 RDKit.init=function(cfg){
+  notes(cfg,EMBED&&Q.get("rd")==="1");
   if(EMBED){document.documentElement.classList.add("rdk-embed");return;}
   var st=document.createElement("style");st.textContent=CSS;document.head.appendChild(st);
   var KEY="jc_vmode_"+(cfg.key||"page"),mode="user";
-  try{mode=Q.get("mode")==="rd"?"rd":Q.get("mode")==="user"?"user":(localStorage.getItem(KEY)==="rd"?"rd":"user");}catch(e){}
+  try{mode=Q.get("mode")==="rd"?"rd":cfg.hidden?"user":Q.get("mode")==="user"?"user":(localStorage.getItem(KEY)==="rd"?"rd":"user");}catch(e){}
   var doc=document.createElement("div");doc.className="rdd";doc.id="rdDoc";doc.hidden=true;document.body.appendChild(doc);
   var sw=document.createElement("div");sw.className="vsw";sw.setAttribute("role","group");sw.setAttribute("aria-label","檢視模式");
   sw.innerHTML='<b>'+esc(cfg.label||"檢視")+'</b><div class="seg"><button type="button" data-vmode="user">使用者</button><button type="button" data-vmode="rd">RD</button></div><span class="vh2"></span>';
   document.body.appendChild(sw);
   var from=null,file=location.pathname.split("/").pop()||"index.html";
-  var frameSrc=function(v){return file+"?embed=1"+(cfg.frameHash?cfg.frameHash(v):"");};
+  var frameSrc=function(v){return file+"?embed=1"+(cfg.notes?"&rd=1":"")+(cfg.frameHash?cfg.frameHash(v):"");};
   function build(){from=cfg.current?cfg.current():null;var n=0,S=cfg.sections(RDKit,from).filter(Boolean);
     var first=(cfg.openable||[]).indexOf(from)>=0?from:(cfg.openable||[])[0];
-    var proto={id:"proto",t:"互動原型（可直接操作）",html:'<div class="demo'+(cfg.phone?" phone":"")+'"><div class="bar">'+((cfg.openable||[]).length?'<label for="rdJump">跳到頁面</label><select id="rdJump">'+cfg.openable.map(function(v){return '<option value="'+esc(v)+'"'+(v===first?" selected":"")+'>'+esc(cfg.spec[v]?cfg.spec[v].t:v)+'</option>';}).join("")+'</select>':'')+'<span>原型與使用者版共用同一份資料，在這裡操作會反映到使用者版。</span></div><iframe id="rdFrame" title="互動原型" src="'+esc(frameSrc(first))+'"></iframe></div>'};
+    var proto={id:"proto",t:"互動原型（可直接操作）",html:'<div class="demo'+(cfg.phone?" phone":"")+'"><div class="bar">'+((cfg.openable||[]).length?'<label for="rdJump">跳到頁面</label><select id="rdJump">'+cfg.openable.map(function(v){return '<option value="'+esc(v)+'"'+(v===first?" selected":"")+'>'+esc(cfg.spec[v]?cfg.spec[v].t:v)+'</option>';}).join("")+'</select>':'')+'<span>原型與使用者版共用同一份資料，在這裡操作會反映到使用者版。'+(cfg.notes?'藍色虛線＋編號＝畫面區塊；藍底「RD 註解」＝只給 RD 看的說明，使用者版不顯示。':'')+'</span></div><iframe id="rdFrame" title="互動原型" src="'+esc(frameSrc(first))+'"></iframe></div>'};
     var cmp={id:"compare",t:"現況 vs 改版對照",html:'<p>現況＝'+esc(cfg.baseline||"正式交付 RD 的版本")+'；改版＝交付後的調整。各頁規格卡也會列出該頁的改版項目。</p>'+RDKit.compare(cfg)};
     S.splice(1,0,proto,cmp);
     doc.innerHTML='<header class="top"><div class="in"><h1>'+esc(cfg.title)+'</h1><p>'+(cfg.desc||"")+'</p><div class="meta">'+(cfg.meta||[]).map(function(m){return "<span>"+m+"</span>";}).join("")+'</div></div></header>'
      +'<div class="wrap"><nav class="toc" aria-label="目錄"><b>目錄</b><ol>'+S.map(function(s){return '<li><a href="#rd-'+s.id+'">'+esc(s.t)+'</a></li>';}).join("")+'</ol></nav>'
      +S.map(function(s){n++;return '<h2 id="rd-'+s.id+'"><span class="n">'+n+'</span>'+esc(s.t)+'</h2>'+s.html;}).join("")
      +'<footer>'+esc(cfg.title)+' · 原型與規格以本檔為準，資料為示意。</footer></div>';}
-  function apply(){var rd=mode==="rd";document.body.classList.toggle("rdk-rd",rd);
+  function apply(){var rd=mode==="rd";document.body.classList.toggle("rdk-rd",rd);sw.hidden=!!cfg.hidden&&!rd;
     sw.querySelectorAll("[data-vmode]").forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-vmode")===mode));});
     sw.querySelector(".vh2").textContent=rd?"RD 版：交接文件（含內嵌原型、規格與改版對照）。":"使用者版：實際畫面（可操作）。";
     if(rd){build();doc.hidden=false;}else{doc.hidden=true;doc.innerHTML="";}

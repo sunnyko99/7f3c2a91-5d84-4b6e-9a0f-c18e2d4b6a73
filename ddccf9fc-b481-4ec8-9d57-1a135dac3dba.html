@@ -227,7 +227,7 @@ dt{color:var(--mute)}dd{margin:0}
 </div>
 <div id="modal"></div>
 <script src="kb.js?v=20261207c"></script>
-<script src="rdkit.js?v=20261208b"></script>
+<script src="rdkit.js?v=20261208d"></script>
 <script>
 {
 const STY={
@@ -1099,7 +1099,10 @@ const RD_SPEC={
   api:['（第二階段再定義）']}
 };
 const RD_CHANGES=[];
-RDKit.init({key:'admin',label:'後台檢視',title:'杰初 AI 大師設計師 · 業務後台 RD 交接文件',
+RDKit.init({key:'admin',label:'後台檢視',
+  notes:{sel:['#main .pdesc','#main p.sub','#side .side-foot'],match:/示意|示範|正式版/,matchSel:'#main p.note',
+    blocks:'#main .ptitle, #main .kpis, #main .tools.fbar, #main .box',
+    name:b=>b.classList.contains('ptitle')?'功能標題列':b.classList.contains('kpis')?'數字卡':b.classList.contains('fbar')?'篩選列':(b.querySelector('h2,h3')?null:(b.querySelector('table')?'列表':null))},title:'杰初 AI 大師設計師 · 業務後台 RD 交接文件',
   desc:'互動原型＋各頁規格（路由、資料、欄位、規則、權限、建議 API）＋資料模型、狀態流程與改版對照。使用者看「使用者」版的實際畫面；RD 看這份文件。',
   meta:['版型：左側選單＋上方功能標題列＋下方內容','角色：管理員 · 業務 · 設計師（外部合作）','原型資料：瀏覽器 localStorage（'+esc(window.STORE||'')+'）','第一階段 · 規劃中'],
   spec:RD_SPEC,changes:RD_CHANGES,permDefault:'所有後台角色',
