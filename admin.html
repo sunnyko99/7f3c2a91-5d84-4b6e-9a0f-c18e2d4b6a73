@@ -23,7 +23,15 @@ button,input,select,textarea{font:inherit;color:inherit}
 h1{font:700 clamp(26px,3vw,34px)/1.15 "Noto Serif TC",serif;margin:0;letter-spacing:-.01em}
 h2{font-size:17px;margin:0 0 12px}
 p{margin:0}
-.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100%}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100%;transition:grid-template-columns .18s ease}
+.app.collapsed{grid-template-columns:56px minmax(0,1fr)}
+.app.collapsed aside{padding:16px 8px;align-items:center}
+.brandrow{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}.brandrow .brand{flex:1}
+.sidetog{flex:none;display:grid;place-items:center;width:34px;height:34px;margin-top:2px;border:1px solid rgba(255,255,255,.22);border-radius:8px;background:transparent;color:#dfe6e1;cursor:pointer}
+.sidetog:hover{background:rgba(255,255,255,.1);color:#fff}
+.siderail{display:flex;flex-direction:column;align-items:center;gap:8px}
+.railtxt{writing-mode:vertical-rl;letter-spacing:.3em;font-size:12px;opacity:.7}
+@media(max-width:820px){.sidetog,.siderail .railtxt{display:none}.app.collapsed{grid-template-columns:minmax(0,1fr)}}
 aside{background:var(--deep);color:#dfe6e1;padding:20px 14px;position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column;gap:4px}
 .brand{font:700 18px "Noto Serif TC";color:#fff;padding:4px 10px 16px}
 .brand small{display:block;font:400 12px "Noto Sans TC";opacity:.7}
@@ -577,12 +585,16 @@ M.filter(m=>m.status==='已成交').forEach(ensureProject);
 
 /* ---------- sidebar ---------- */
 const navBtn=([k,t,c])=>`<button class="nv ${A.view===k?'on':''}" data-a="go:${k}"><span>${t}</span>${c?`<b>${c}</b>`:''}</button>`;
-function side(){const pend=M.filter(m=>m.booking&&m.booking.st==='待聯絡').length,newc=M.filter(m=>m.status==='新名單').length;
+let SIDE_COL=false;try{SIDE_COL=localStorage.getItem('jc_admin_side')==='col';}catch(e){}
+const sideTog=col=>`<button class="sidetog" data-a="sideToggle" aria-label="${col?'展開選單':'收合選單'}" title="${col?'展開選單':'收合選單'}" aria-expanded="${col?'false':'true'}" aria-controls="side"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="${col?'M7 4l6 6-6 6':'M13 4l-6 6 6 6'}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+const WIDE=matchMedia('(min-width:821px)');WIDE.addEventListener&&WIDE.addEventListener('change',()=>side());
+function side(){const col=SIDE_COL&&WIDE.matches,app=document.querySelector('.app');if(app)app.classList.toggle('collapsed',col);
+  if(col){$('side').innerHTML=`<div class="siderail">${sideTog(true)}<span class="railtxt">選單</span></div>`;return;}const pend=M.filter(m=>m.booking&&m.booking.st==='待聯絡').length,newc=M.filter(m=>m.status==='新名單').length;
   const N=[['dash','數據總覽',''],['ai','AI 用量與成本',''],['pay','金流與訂單',PAY_ORDERS().filter(o=>o.st==='付款失敗'||o.st==='待付款').length],['styles','風格圖庫','']];
   const inMem=['members','member','book','feed','mlog'].includes(A.view),memOpen=inMem?A.memOpen!==false:!!A.memOpen;
   const inAcct=A.view==='acct'||A.view==='audit',acctOpen=inAcct?A.acctOpen!==false:!!A.acctOpen;
   const inContract=A.view==='contracting';
-  $('side').innerHTML=`<div class="brand">杰初 AI 設計師<small>後台 · 第一階段</small></div>${N.slice(0,1).map(navBtn).join('')}
+  $('side').innerHTML=`<div class="brandrow"><div class="brand">杰初 AI 設計師<small>後台 · 第一階段</small></div>${sideTog(false)}</div>${N.slice(0,1).map(navBtn).join('')}
   <div class="navgroup"><button class="nv navtoggle ${inMem?'on':''}" data-a="memToggle" aria-expanded="${memOpen?'true':'false'}" aria-controls="memSub"><span>會員</span>${newc+pend?`<b>${newc+pend}</b>`:''}<span class="chev">▶</span></button></div><div class="subnav" id="memSub" ${memOpen?'':'hidden'}>${[['members','會員名單',newc],['book','預約管理',pend],['feed','會員紀錄','']].map(([k,t,c])=>`<button class="${A.view===k||(k==='members'&&A.view==='member')||(k==='feed'&&A.view==='mlog')?'on':''}" data-a="go:${k}">${t}${c?` <b class="sb">${c}</b>`:''}</button>`).join('')}</div>
   ${N.slice(1).map(navBtn).join('')}
   <div class="navgroup"><button class="nv navtoggle ${inAcct?'on':''}" data-a="acctToggle" aria-expanded="${acctOpen?'true':'false'}" aria-controls="acctSub"><span>帳號與權限</span><span class="chev">▶</span></button></div><div class="subnav" id="acctSub" ${acctOpen?'':'hidden'}><button class="${A.view==='acct'?'on':''}" data-a="go:acct">帳號與權限設定</button><button class="${A.view==='audit'?'on':''}" data-a="go:audit">操作紀錄</button></div>
@@ -838,6 +850,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
   if(a==='go'){if(v==='acct'||v==='audit')A.acctOpen=true;if(['members','book','feed'].includes(v))A.memOpen=true;A.view=v;A.edit=null;A.delAsk=false;render();scrollTo(0,0);}
   if(a==='leadlist'){A.view='members';A.f.status='新名單';A.page=0;render();scrollTo(0,0);}
   if(a==='pendingbook'){A.view='book';A.bf='待聯絡';render();scrollTo(0,0);}
+  if(a==='sideToggle'){SIDE_COL=!SIDE_COL;try{localStorage.setItem('jc_admin_side',SIDE_COL?'col':'open');}catch(e){}side();const b=document.querySelector('.sidetog');if(b)b.focus();return;}
   if(a==='memToggle'){const inM=['members','member','book','feed','mlog'].includes(A.view);if(inM){A.memOpen=!(A.memOpen!==false);}else{A.memOpen=true;A.view='members';}render();return;}
   if(a==='acctToggle'){const inA=A.view==='acct'||A.view==='audit';if(inA){A.acctOpen=!(A.acctOpen!==false);}else{A.acctOpen=true;A.view='acct';}render();return;}
   if(a==='mlog'){A.cur=v;A.mt='';A.view='mlog';render();scrollTo(0,0);return;}
