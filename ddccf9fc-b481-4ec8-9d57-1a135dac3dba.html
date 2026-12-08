@@ -218,6 +218,17 @@ dt{color:var(--mute)}dd{margin:0}
 .ge{display:flex;gap:6px}.ge input{min-height:34px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:13px;width:100%}.ge input[type=number]{width:70px}
 @media(max-width:820px){.ctstep{grid-template-columns:repeat(2,minmax(0,1fr))}.gr{grid-template-columns:minmax(0,1fr)}}
 .toast,.dfbar{bottom:96px}html.rdk-embed .toast,html.rdk-embed .dfbar{bottom:18px}
+.fqs{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:10px}
+.fqf,.fqk{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card);display:flex;flex-direction:column;gap:4px}
+.fqf label,.fqk span{font-size:13px;color:var(--mute)}
+.fqr{display:flex;gap:8px;align-items:center}
+.fqi{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--card);flex:1;min-width:0}
+.fqi input{border:0;outline:0;background:transparent;font:700 20px/1 inherit;font-variant-numeric:tabular-nums;width:100%;min-width:0;padding:7px 0;color:var(--ink)}
+.fqi:focus-within{border-color:var(--brass)}.fqi em{font-style:normal;color:var(--mute);font-size:14px}
+.fqk b{font-size:22px;line-height:1.2;font-variant-numeric:tabular-nums}
+.fqf small,.fqk small{margin-top:auto;font-size:12.5px;color:var(--mute)}
+.fqbox{container-type:inline-size}
+@container (max-width:560px){.fqs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.fqf{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -826,7 +837,10 @@ function ai(){if(!can(5))return '<div class="box empty">目前身分不能查看
   return `${PT('AI 用量與成本',{desc:`本月 AI 成本約 <b>NT$ ${Math.round(cost).toLocaleString()}</b> · ${all.length} 張風格圖、${pl} 次平面圖 · 單價為假設值，PoC 實測後更新`})}
   <div class="kpis"><div class="kpi"><span>風格圖生成</span><b>${all.length}</b><small class="rdn">成本假設 NT$ ${IMG} / 張（示意）</small><small>約 NT$ ${Math.round(all.length*IMG).toLocaleString()}</small></div><div class="kpi"><span>平面配置圖</span><b>${pl}</b><small class="rdn">成本假設 NT$ ${PL} / 次（示意）</small><small>約 NT$ ${Math.round(pl*PL).toLocaleString()}</small></div><div class="kpi"><span>每位會員成本</span><b>NT$ ${(cost/M.length).toFixed(1)}</b><small>預約一筆約 NT$ ${Math.round(cost/Math.max(1,M.filter(m=>m.booking).length))}</small></div><div class="kpi act"><span>用完贈點的會員</span><b>${full}</b><small class="rdn">註冊送 ${quota} 點，用完即計入</small><small>佔會員 ${Math.round(full/Math.max(1,M.length)*100)}%</small></div></div>
   <div class="grid2"><div class="box"><h2>每日生成張數</h2><p class="sub">最近 14 天</p><div class="bars">${d.map(([t,v])=>`<div class="br"><span>${t}</span><div class="tr"><i style="width:${v/mx*100}%"></i></div><span class="n">${v}</span></div>`).join('')}</div></div>
-  <div class="box"><h2>免費會員設定</h2><p class="sub">免費會員看依風格挑選的預設線稿，不呼叫 AI；只有用點數試生彩色圖時才產生成本</p><label class="fld">註冊贈送點數<input type="number" id="qt" min="0" max="50" value="${quota}" style="max-width:120px" ${A.role==='管理員'?'':'disabled'}></label><button class="btn sm" style="margin-top:10px" data-a="quota" ${A.role==='管理員'?'':'disabled'}>儲存</button><p class="note" style="margin-top:10px">每多送 5 點，若用完贈點的會員都用完，估計多 NT$ ${Math.round(full*5*IMG)}。付費會員每期 100／300 張另計。</p>
+  <div class="box fqbox"><h2>免費會員設定</h2><p class="sub">免費會員看依風格挑選的預設線稿，不呼叫 AI；只有用點數試生彩色圖時才產生成本</p><div class="fqs"><div class="fqf"><label for="qt">註冊贈送點數</label><div class="fqr"><span class="fqi"><input type="number" id="qt" min="0" max="50" value="${quota}" ${A.role==='管理員'?'':'disabled'}><em>點</em></span><button class="btn sm" data-a="quota" ${A.role==='管理員'?'':'disabled'}>儲存</button></div><small>1 點可試生 1 張彩色圖</small></div>
+  <div class="fqk"><span>用完贈點的會員</span><b>${full} 位</b><small>佔會員 ${Math.round(full/Math.max(1,M.length)*100)}%</small></div>
+  <div class="fqk"><span>每多送 1 點</span><b>+NT$ ${Math.round(full*IMG).toLocaleString()}</b><small>最多增加的成本</small></div></div>
+  <p class="note rdn">「每多送 1 點」＝用完贈點的會員數 × 每張成本 NT$ ${IMG}（示意單價），假設這些會員都會用完；付費會員每期 100／300 張另計，不在此估算。</p>
   <h2 style="margin-top:20px">用量最多的會員</h2><table><tbody>${top.map(m=>`<tr class="rw" data-a="open:${m.id}"><td>${esc(m.name)}</td><td>${m.status}</td><td class="num">${m.gens.length} 張</td></tr>`).join('')}</tbody></table></div></div>`;}
 
 /* ---------- 預設線稿：免費會員看的「風格 × 空間」黑白線稿 ----------
