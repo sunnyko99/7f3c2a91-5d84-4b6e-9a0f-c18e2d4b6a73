@@ -306,7 +306,7 @@ tr.acgh td{background:var(--tint);font-weight:700;font-size:13px;color:var(--mut
 .acpck{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}.acpg{display:grid;gap:6px}.acpgh{font-size:12px;font-weight:700;color:var(--mute)}
 .acact{white-space:nowrap}.acact .btn{margin-left:6px}
 .lnk{background:none;border:0;padding:0;color:var(--deep);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font:inherit}
-.fefb{justify-content:flex-start}.fefb #fq{flex:0 1 340px;width:340px;min-width:200px}
+.fefb{justify-content:flex-start}.fefb #fq{flex:0 1 240px;width:240px;min-width:180px}
 @media(max-width:600px){.fefb #fq{width:100%}}
 </style>
 </head>
@@ -849,7 +849,7 @@ function feed(){const q=A.fq||'',ty=A.ft||'',rg=A.fr||'7';const since=rg==='all'
   const RL={'1':'今天','7':'近 7 天','30':'近 30 天','all':'全部'};
   return `${PT('會員紀錄',{desc:`屋主在前台做的每一件事 · 點一列看這位會員的所有紀錄 · 後台人員的動作請看「帳號與權限 › 操作紀錄」`})}
   <div class="kpis">${[['all',`${RL[rg]}有動作的會員`,act],['註冊','新註冊',reg],['AI 生成','AI 生成',gen],['預約','送出預約',bk]].map(([k,t,n])=>`<button class="kpi kpib ${A.fshow&&A.fk===k?'on':''}" data-a="fek:${k}"><span>${t}</span><b>${n}</b><small style="color:var(--mute)">點選查看紀錄</small></button>`).join('')}</div>
-  <div class="tools fbar fefb" role="search" aria-label="篩選會員紀錄"><input type="search" id="fq" placeholder="搜尋姓名、手機或會員編號" value="${esc(q)}" aria-label="搜尋會員">
+  <div class="tools fbar fefb" role="search" aria-label="篩選會員紀錄"><input type="search" id="fq" placeholder="姓名、手機或會員編號" value="${esc(q)}" aria-label="搜尋會員">
   <select data-fe="ft" aria-label="動作類型"><option value="">動作：全部</option>${FE_T.map(t=>`<option ${t===ty?'selected':''}>${t}</option>`).join('')}</select>
   <select data-fe="fr" aria-label="期間">${Object.entries(RL).map(([k,t])=>`<option value="${k}" ${k===rg?'selected':''}>期間：${t}</option>`).join('')}</select>
   <button class="btn sm" data-a="fego">查詢</button>${A.fshow||q||ty||rg!=='7'?'<button class="btn ghost sm" data-a="feclear">清除</button>':''}</div>
