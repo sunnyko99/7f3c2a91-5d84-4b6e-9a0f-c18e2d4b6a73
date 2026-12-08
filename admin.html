@@ -695,7 +695,6 @@ function mlog(){const m=M.find(x=>x.id===A.cur);if(!m)return '<div class="box em
 
 /* ---------- member detail ---------- */
 function member(){const m=M.find(x=>x.id===A.cur);if(!m)return '';
-  const ev=frontEv(m);
   return `<button class="back" data-a="go:members">← 回到會員名單</button>${m.live?`<a class="btn" href="studio.html#studio-client" style="float:right;text-decoration:none">交給設計師（開啟工作台）</a>`:''}
   <div class="mh"><div><h1>${esc(m.name)}</h1><p class="note" style="margin-top:6px">${m.id} · ${fmt(m.joined)} 註冊 · 最後活動 ${ago(m.last)}</p></div>
   <div class="ctl"><label class="fld">跟進狀態<select data-m="status" ${can(3)?'':'disabled'}>${STATUS.map(s=>`<option ${s===m.status?'selected':''}>${s}</option>`).join('')}</select></label><label class="fld">負責業務<select data-m="owner" ${can(3)?'':'disabled'}>${OWN.map(s=>`<option ${s===m.owner?'selected':''}>${s}</option>`).join('')}</select></label>${can(3)&&!A.edit&&!A.delAsk?`<button class="btn edbtn" data-a="edit:all">編輯會員資料</button>`:''}${A.role==='管理員'&&!A.edit&&!A.delAsk?`<button class="btn ghost edbtn delbtn-o" data-a="delask">刪除這位會員</button>`:''}</div></div>
@@ -706,8 +705,8 @@ function member(){const m=M.find(x=>x.id===A.cur);if(!m)return '';
   ${edBox(m,'house','房屋與預算',`<dl><dt>屋況</dt><dd>${esc(m.house)}${edMark(m,'house')}</dd><dt>室內坪數</dt><dd>${esc(m.size)}${edMark(m,'size')}</dd><dt>裝修預算</dt><dd>${esc(m.budget)}${edMark(m,'budget')}</dd><dt>交屋時間</dt><dd>${esc(m.movein)}${edMark(m,'movein')}</dd></dl>`)}
   <div class="box"><h2>AI 了解到的他</h2><div>${m.styles.map(k=>`<span class="tg">${STY[k].n}</span>`).join('')}<span class="tg">${m.tone}色調</span>${m.answers.map(a=>`<span class="tg">${esc(a)}</span>`).join('')}</div>${m.booking?`<h2 style="margin-top:14px">預約</h2><dl><dt>時段</dt><dd>${m.booking.slot}</dd><dt>想聊</dt><dd>${esc(m.booking.note)}</dd><dt>狀態</dt><dd><span class="st ${bsc(m.booking.st)}">${m.booking.st}</span></dd></dl>`:''}</div></div>
   ${m.gens.length?verBox(m):'<div class="box"><h2>版本紀錄</h2><p class="note">還沒有生成。</p></div>'}
-  <div class="grid2"><div class="box"><h2>跟進紀錄</h2><ul class="tl">${m.notes.slice().reverse().map(n=>`<li><time>${fmtT(n.t)}</time><span><b>${esc(n.who)}</b>：${esc(n.txt)}</span></li>`).join('')||'<li class="note">還沒有紀錄。</li>'}</ul>${can(3)?`<label class="fld" style="margin-top:14px">新增紀錄<textarea id="nt" rows="3" placeholder="例如：已致電，約 12/5 晚上再談估價"></textarea></label><button class="btn sm" style="margin-top:8px" data-a="note">儲存紀錄</button>`:''}</div>
-  <div class="box"><h2>會員紀錄<small class="note" style="font-weight:400;margin-left:8px">屋主在前台的動作</small></h2><ul class="tl">${ev.map(([t,x])=>`<li><time>${fmtT(t)}</time><span>${esc(x)}</span></li>`).join('')}</ul>${(m.edlog||[]).length?`<p class="note" style="margin-top:12px">後台人員修改過這位會員的資料，紀錄在「帳號與權限 › 操作紀錄」。</p>`:''}</div></div>`;}
+  <div><div class="box"><h2>跟進紀錄</h2><ul class="tl">${m.notes.slice().reverse().map(n=>`<li><time>${fmtT(n.t)}</time><span><b>${esc(n.who)}</b>：${esc(n.txt)}</span></li>`).join('')||'<li class="note">還沒有紀錄。</li>'}</ul>${can(3)?`<label class="fld" style="margin-top:14px">新增紀錄<textarea id="nt" rows="3" placeholder="例如：已致電，約 12/5 晚上再談估價"></textarea></label><button class="btn sm" style="margin-top:8px" data-a="note">儲存紀錄</button>`:''}</div>
+</div>`;}
 
 
 function cmp(before,after,lb,la){return `<div class="cmp"><div class="b">${before}</div><div class="a">${after}</div><div class="h"></div><span class="tag l">${lb}</span><span class="tag r">${la}</span><input type="range" min="0" max="100" value="50" aria-label="拖曳比較兩版"></div>`;}
