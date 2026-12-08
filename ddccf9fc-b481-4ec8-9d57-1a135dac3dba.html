@@ -696,6 +696,15 @@ M.filter(m=>m.status==='已成交').forEach(ensureProject);
 
 /* ---------- sidebar ---------- */
 /* 左側選單一次只展開一個群組：A.navOpen = 'data'|'mem'|'acct'|'contract'|null；切換頁面時自動展開該頁所屬群組 */
+
+/* ===== 依「角色權限」決定看得到哪些頁面：選單只出現有權限的項目，沒權限的頁面導到第一個可用頁 ===== */
+const V_PERM={dash:0,ana:0,members:0,member:0,book:0,bkv:0,feed:0,mlog:0,contracting:0,ai:5,pay:5,pov:5,styles:4};
+function VOK(v){if(['acct','roles','audit'].includes(v))return A.role==='管理員';const i=V_PERM[v];return i===undefined?true:!!can(i);}
+const V_HOME=['dash','members','book','feed','ai','pay','styles','contracting','acct'];
+function VFIRST(){return V_HOME.find(VOK)||null;}
+function NAV_FILTER(){const sd=$('side');if(!sd)return;
+  sd.querySelectorAll('[data-a^="go:"],[data-a^="rail:"]').forEach(b=>{const v=b.dataset.a.split(':')[1];if(!VOK(v))b.remove();});
+  [['dataToggle','dash','dataSub'],['memToggle','members','memSub'],['acctToggle','acct','acctSub'],['contractToggle','contracting','contractSub']].forEach(([a,v,sub])=>{if(VOK(v))return;const t=sd.querySelector(`[data-a="${a}"]`);if(t)(t.closest('.navgroup')||t).remove();const su=$(sub);if(su)su.remove();});}
 function NAV_GRP(v){return v==='dash'||v==='ana'?'data':['members','member','book','bkv','feed','mlog'].includes(v)?'mem':['acct','roles','audit'].includes(v)?'acct':v==='contracting'?'contract':null;}
 function NAV_toggle(g,home){if(A.navOpen===g){A.navOpen=null;render();return;}A.navOpen=g;if(NAV_GRP(A.view)!==g){if(g==='contract'){A.ctView='board';A.ctJob=null;}A.view=home;A.navView=home;A.edit=null;A.delAsk=false;render();scrollTo(0,0);return;}render();}
 const ICO={"dash": "M4 20V10M10 20V4M16 20v-7M22 20H2", "ai": "M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z", "members": "M16 20v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 20v-1.5a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8", "pay": "M2 6h20v12H2zM2 10h20M6 15h4", "styles": "M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 6M15.5 8.5h.01", "acct": "M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5zM9 12l2 2 4-4", "contracting": "M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"};
@@ -739,7 +748,7 @@ function dash(){
   const incomplete=m=>[m.house,m.size,m.budget,m.movein,m.city].some(v=>!v||v==='—'||v==='還不確定');
   const incompleteN=M.filter(incomplete).length;
   const leads=M.filter(m=>m.status==='新名單').sort((a,b)=>b.joined-a.joined).slice(0,8);
-  const row=m=>`<tr class="rw" data-a="open:${m.id}" tabindex="0"><td class="nm"><b>${esc(m.name)}</b><span>${maskP(m.phone)} · ${m.via}</span></td><td data-l="房屋與預算">${m.house} · ${m.size}<br><span class="note">${m.budget} · ${m.movein}</span></td><td data-l="註冊">${fmt(m.joined)}</td><td data-l="狀態"><span class="st ${stc(m.status)}">${m.status}</span></td><td data-l="負責">${m.owner}</td><td><button class="btn ghost sm" data-a="open:${m.id}">查看／跟進</button></td></tr>`;
+  const row=m=>`<tr class="rw" data-a="open:${m.id}" tabindex="0"><td class="nm"><b>${esc(m.name)}</b><span>${maskP(m.phone)} · ${m.via}</span></td><td data-l="房屋與預算">${m.house} · ${m.size}<br><span class="note">${m.budget} · ${m.movein}</span></td><td data-l="註冊">${fmt(m.joined)}</td><td data-l="狀態"><span class="st ${stc(m.status)}">${m.status}</span></td><td data-l="負責">${m.owner}</td><td><button class="btn ghost sm" data-a="open:${m.id}">${can(3)?'查看／跟進':'查看'}</button></td></tr>`;
   const F=[['訪客（示意）',Math.round(M.length*3.6)],['註冊會員',n],['完成房屋資料',M.filter(m=>!incomplete(m)).length],['生成第一張',M.filter(m=>m.gens.length).length],['生成平面圖',M.filter(m=>m.hasPlan).length],['預約諮詢',bk]];
   const sc={};M.forEach(m=>m.styles.forEach(k=>sc[k]=(sc[k]||0)+1));const sk=Object.keys(sc).sort((a,b)=>sc[b]-sc[a]);const smax=sc[sk[0]]||1;
   const bc=PQ[2][2].map(b=>[b,M.filter(m=>m.budget===b).length]);const bmax=Math.max(1,...bc.map(x=>x[1]));
@@ -773,7 +782,7 @@ function mtable(list,sortable=true){
   return `<table class="stack"><thead><tr><th>會員</th>${sh('joined','註冊')}<th>房屋</th><th>預算</th><th>交屋</th><th>偏好風格</th>${sh('gens','版本','num')}<th>平面圖</th><th>狀態</th><th>負責</th></tr></thead><tbody>${list.map(m=>`<tr class="rw" data-a="open:${m.id}" tabindex="0"><td class="nm"><b>${esc(m.name)}</b><span>${maskP(m.phone)} · ${m.via}</span></td><td data-l="註冊"><span style="white-space:nowrap">${fmt(m.joined)}</span></td><td data-l="房屋">${m.house} · ${m.size}</td><td data-l="預算" style="white-space:nowrap">${m.budget}</td><td data-l="交屋" style="white-space:nowrap">${m.movein}</td><td data-l="偏好風格">${m.styles.map(k=>`<span class="tg">${STY[k].n}</span>`).join('')}</td><td class="num" data-l="版本" style="white-space:nowrap">${m.gens.length}${m.gens.filter(g=>g.saved).length?` <span class="note">存 ${m.gens.filter(g=>g.saved).length}</span>`:''}${m.gens.length>=quota?' <span class="note">滿</span>':''}</td><td data-l="平面圖">${m.hasPlan?'有':'—'}</td><td data-l="狀態"><span class="st ${stc(m.status)}">${m.status}</span></td><td data-l="負責" style="white-space:nowrap">${m.owner}</td></tr>`).join('')}</tbody></table>`;}
 function members(){const L=filtered(),per=15,pages=Math.max(1,Math.ceil(L.length/per));if(A.page>=pages)A.page=pages-1;const sel=(k,lab,opts)=>`<select data-f="${k}" aria-label="${lab}"><option value="">${lab}：全部</option>${opts.map(o=>`<option ${A.f[k]===o?'selected':''} value="${o}">${o in STY?STY[o].n:o}</option>`).join('')}</select>`;
   const on=Object.values(A.f).some(Boolean)||A.q;
-  return `${PT('會員名單',{desc:`${L.length} 位符合 · 共 ${M.length} 位 · 點一列看完整資料`,right:`<button class="btn ghost" data-a="export" ${can(2)?'':'disabled title="目前身分不能匯出"'}>匯出 CSV</button>`})}
+  return `${PT('會員名單',{desc:`${L.length} 位符合 · 共 ${M.length} 位 · 點一列看完整資料`,right:`<button class="btn ghost" data-a="export" ${can(2)?'':'hidden'}>匯出 CSV</button>`})}
   <div class="tools fbar" role="search" aria-label="篩選會員"><input type="search" id="q" placeholder="搜尋姓名、手機或會員編號" value="${esc(A.q)}" aria-label="搜尋會員">${sel('status','狀態',STATUS)}${sel('budget','預算',PQ[2][2])}${sel('size','坪數',PQ[1][2])}${sel('movein','交屋',PQ[3][2])}${sel('style','風格',Object.keys(STY))}${sel('book','預約',['有','無'])}${sel('mkt','行銷同意',['同意','未同意'])}${on?'<button class="btn ghost sm" data-a="clear">清除篩選</button>':''}</div>
   <div class="box"><div class="scroll">${mtable(L.slice(A.page*per,A.page*per+per))}</div>
   <div class="pager"><span>第 ${A.page+1} / ${pages} 頁</span><button class="btn ghost sm" data-a="pg:-1" ${A.page?'':'disabled'}>上一頁</button><button class="btn ghost sm" data-a="pg:1" ${A.page<pages-1?'':'disabled'}>下一頁</button></div></div>`;}
@@ -1056,7 +1065,8 @@ function render(){
   if(keep.length&&DF_LAST&&DF_KEY()!==DF_LAST.key){if(confirm('這頁有未存檔的變更，確定要離開嗎？\n按「取消」留在原頁繼續編輯。')){restore=[];}else Object.assign(A,DF_LAST.st);}
   else if(DF_LAST&&DF_KEY()!==DF_LAST.key)restore=[];
   DF_LAST={key:DF_KEY(),st:{view:A.view,po:A.po,cur:A.cur,navOpen:A.navOpen,navView:A.navView,ctView:A.ctView,ctJob:A.ctJob,ctTab:A.ctTab,edit:A.edit,delAsk:A.delAsk}};
-  side();const v=A.view;$('main').innerHTML=UBAR()+((!can(0)&&['members','member','book','bkv','feed','mlog'].includes(v))?`${PT('會員')}<div class="box empty">目前身分不能查看會員資料。</div>`:v==='dash'||v==='ana'?dash():v==='members'?members():v==='member'?member():v==='book'?book():v==='contracting'?contracting():v==='ai'?ai():v==='pay'?pay():v==='pov'?pov():v==='styles'?styles():v==='feed'?feed():v==='bkv'?bkView():v==='mlog'?mlog():v==='audit'?audit():v==='roles'?roles():acct());modal();if(v==='ana')drawTrend();
+  if(A.me&&!VOK(A.view)){const f=VFIRST();if(f){A.view=f;if(f==='contracting'){A.ctView='board';A.ctJob=null;}}}
+  side();NAV_FILTER();const v=A.view;$('main').innerHTML=UBAR()+(!VFIRST()?`${PT('沒有可用的功能')}<div class="box empty">這個帳號目前沒有任何權限，請聯絡管理員到「角色權限」設定。</div>`:(!can(0)&&['members','member','book','bkv','feed','mlog'].includes(v))?`${PT('會員')}<div class="box empty">目前身分不能查看會員資料。</div>`:v==='dash'||v==='ana'?dash():v==='members'?members():v==='member'?member():v==='book'?book():v==='contracting'?contracting():v==='ai'?ai():v==='pay'?pay():v==='pov'?pov():v==='styles'?styles():v==='feed'?feed():v==='bkv'?bkView():v==='mlog'?mlog():v==='audit'?audit():v==='roles'?roles():acct());modal();if(v==='ana')drawTrend();
   restore.forEach(([id,v])=>{const el=document.getElementById(id);if(!el)return;if(el.type==='checkbox'||el.type==='radio')el.checked=v;else el.value=v;});DF_mark();}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const [a,v]=t.dataset.a.split(/:(.*)/s);
   if(a==='close'&&e.target!==t)return;
@@ -1266,7 +1276,7 @@ function fromHash(){const h=location.hash.slice(1);if(['dash','ana','members','f
    const n=e.target.closest('#side [data-a]');if(n&&app.classList.contains('mnav')){const a=n.dataset.a;if(/^(go|rail|leadlist|open|bk|po)(:|$)/.test(a)||n.closest('.subnav'))setNav(false);}},true);
  document.addEventListener('keydown',e=>{if(e.key==='Escape')setNav(false);});
  const upd=()=>{const h=document.querySelector('#main .ptitle h1');$('mbarT').textContent=h?h.textContent.trim():'後台';
-   const c=M.filter(m=>m.status==='新名單').length+M.filter(m=>m.booking&&m.booking.st==='待聯絡').length;let i=btn.querySelector('i');if(c){if(!i){i=document.createElement('i');btn.appendChild(i);}i.textContent=c>99?'99+':c;}else if(i)i.remove();};
+   const c=can(0)?M.filter(m=>m.status==='新名單').length+M.filter(m=>m.booking&&m.booking.st==='待聯絡').length:0;let i=btn.querySelector('i');if(c){if(!i){i=document.createElement('i');btn.appendChild(i);}i.textContent=c>99?'99+':c;}else if(i)i.remove();};
  new MutationObserver(upd).observe($('main'),{childList:true});upd();}
 
 /* ===== 後台登入／登出（示範：帳號需為啟用中的後台人員，密碼不檢查；正式版改接帳號系統） ===== */
@@ -1280,7 +1290,7 @@ function LG_show(on){document.body.classList.toggle('need-login',on);$('login').
 $('lgForm').addEventListener('submit',e=>{e.preventDefault();const m=$('lgMail').value.trim(),pw=$('lgPw').value,s=STAFF.find(x=>x[2].toLowerCase()===m.toLowerCase());
   const err=!m?'請輸入帳號':!pw?'請輸入密碼':!s?'找不到這個帳號':s[3]===0?'這個帳號已停用，請聯絡管理員':'';
   if(err){$('lgErr').textContent=err;return;}
-  LG_set(s);$('lgPw').value='';LG_show(false);A.view='dash';log(`登入後台`);render();scrollTo(0,0);toast(`歡迎光臨，${s[0]}`);});
+  LG_set(s);$('lgPw').value='';LG_show(false);A.view=VFIRST()||'dash';log(`登入後台`);render();scrollTo(0,0);toast(`歡迎光臨，${s[0]}`);});
 document.addEventListener('click',e=>{const d=e.target.closest('[data-lgmail]');if(d){$('lgMail').value=d.dataset.lgmail;$('lgPw').value='demo';$('lgErr').textContent='';return;}
   const o=e.target.closest('[data-a="logout"]');if(o){log('登出後台');const n=ME().name;A.me=null;try{localStorage.removeItem('jc_admin_login');}catch(err){}LG_show(true);toast(`${n} 已登出`);}});
 fromHash();addEventListener('hashchange',()=>{if(fromHash()){render();scrollTo(0,0);}});
