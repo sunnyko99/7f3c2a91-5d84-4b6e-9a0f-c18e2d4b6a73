@@ -268,6 +268,7 @@ dt{color:var(--mute)}dd{margin:0}
  table.stack td .btn{margin-top:6px}
  .ptitle{gap:10px}.ptitle-r{width:100%}.ptitle-r .btn{flex:1}
 }
+.rdk-annot .rdn.rdbox{display:grid!important;padding:10px!important;color:var(--ink)!important;align-items:start}.rdk-annot .rdn.rdbox::before{grid-column:1/-1;justify-self:start;margin-bottom:2px}
 </style>
 </head>
 <body>
@@ -958,7 +959,7 @@ function pay(){if(!can(5))return '<div class="box empty">目前身分不能查�
   <div class="box"><div class="vh"><div><h2 style="margin:0">訂單列表</h2><p class="sub">每筆付款都對應一張訂單；只有金流商回傳並經後台驗證，狀態才會變成「已付款」並開立電子發票。</p></div>
   <div class="tools">${['','已付款','待付款','付款失敗','已退款'].map(s=>`<button class="btn ${A.pf===s?'':'ghost'} sm" data-a="pf:${s}">${s||'全部'} ${s?O.filter(o=>o.st===s).length:O.length}</button>`).join('')}</div></div>
   ${L.length?`<div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>訂單編號</th><th>會員</th><th>方案</th><th style="text-align:right">金額</th><th>付款方式</th><th>狀態</th><th>電子發票</th><th>時間</th></tr></thead><tbody>${L.map(o=>`<tr class="rw" data-a="po:${o.no}" tabindex="0"><td data-l="訂單編號">${o.no}</td><td class="nm" data-l="會員"><b>${esc(o.m.name)}</b><span>${maskP(o.m.phone)}</span></td><td data-l="方案">${o.plan}</td><td data-l="金額" style="text-align:right;white-space:nowrap">NT$ ${o.amt.toLocaleString()}</td><td data-l="付款方式">${o.via}</td><td data-l="狀態"><span class="st ${SC[o.st]}">${o.st}</span>${o.st==='付款失敗'?`<div class="note" style="margin-top:3px">${esc(PAY_GW(o).msg)}</div>`:''}${(PAY_NOTES()[o.no]||[]).length?`<div class="note" style="margin-top:3px">📝 ${(PAY_NOTES()[o.no]||[]).length} 則備註</div>`:''}</td><td data-l="電子發票">${o.inv||'—'}</td><td data-l="時間" style="white-space:nowrap">${fmtT(o.t)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">這個狀態目前沒有訂單。</div>'}</div>
-  <div class="grid2"><div class="box"><h2>待討論事項</h2><p class="sub">定案後再接上真正的金流商</p><ul style="margin:8px 0 0;padding-left:20px;line-height:1.9"><li>方案：月費／年費／點數包</li><li>金流帳號由杰初或新達開立</li><li>金流商：綠界／藍新／LINE Pay</li><li>是否支援自動續訂、退款規則</li></ul></div>
+  <div class="grid2 rdn rdbox"><div class="box"><h2>待討論事項</h2><p class="sub">定案後再接上真正的金流商</p><ul style="margin:8px 0 0;padding-left:20px;line-height:1.9"><li>方案：月費／年費／點數包</li><li>金流帳號由杰初或新達開立</li><li>金流商：綠界／藍新／LINE Pay</li><li>是否支援自動續訂、退款規則</li></ul></div>
   <div class="box"><h2>開通規則</h2><p class="sub">避免付款結果被偽造或漏接</p><ul style="margin:8px 0 0;padding-left:20px;line-height:1.9"><li>付費權限只在金流商 Webhook 回傳、後台核對簽章與金額後開通</li><li>付款失敗或逾時：訂單失效，會員維持免費</li><li>退款：收回付費權限並作廢或折讓發票</li></ul></div></div>`;}
 
 function acct(){const P=['看會員名單','看完整手機','匯出名單','改跟進狀態','管理風格圖庫','看 AI 成本'];
