@@ -743,7 +743,7 @@ function bkView(){const m=M.find(x=>x.id===A.cur);if(!m||!m.booking)return '<div
   const wait=first?(()=>{const h=Math.max(0,Math.round((first.t-b.t)/36e5));return h<24?`${h} 小時`:`${Math.floor(h/24)} 天 ${h%24} 小時`;})():null;
   const H=[[b.t,'屋主送出預約','—'],...(m.bhist||[]).map(h=>[h.t,h.note?h.note:h.tk?`${h.tk}：${fmtDT(h.from)||'未設定'} → ${fmtDT(h.to)||'取消'}`:h.own?`負責業務：${h.from} → ${h.to}`:`狀態：${h.from} → ${h.to}`,h.who,h.note?'記錄':h.tk?'時間':h.own?'指派':'狀態'])].sort((x,y)=>y[0]-x[0]);
   return `<button class="back" data-a="go:book">← 回到預約管理</button>
-  <div class="head"><div><h1>${esc(m.name)}｜預約明細</h1><p>${fmtT(b.t)} 送出 · 目前狀態 <span class="st ${bsc(b.st)}">${b.st}</span></p></div>
+  <div class="head"><div><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h1>${esc(m.name)}｜預約明細</h1><button class="btn ghost sm" data-a="open:${m.id}">查看會員資料</button></div><p>${fmtT(b.t)} 送出 · 目前狀態 <span class="st ${bsc(b.st)}">${b.st}</span></p></div>
 </div>
   <div class="bkgrid"><div class="bkmain"><div class="box bkup"><div class="vh"><h2 style="margin:0">更新進度</h2><span class="note">首次聯絡：${first?fmtT(first.t)+`（送出後 ${wait}）`:'尚未聯絡'}</span></div>
   <div class="bkf"><label class="fld">預約狀態<select id="bk_st" ${can(3)?'':'disabled'}>${BST.map(s=>`<option ${s===b.st?'selected':''}>${s}</option>`).join('')}</select></label><label class="fld">負責業務<select id="bk_own" ${can(3)?'':'disabled'}>${OWN.map(s=>`<option ${s===m.owner?'selected':''}>${s}</option>`).join('')}</select></label>${[['call','約定回電'],['meet','丈量／面談']].map(([k,t])=>`<label class="fld">${t}<input type="datetime-local" id="bk_${k}" value="${esc((b.times||{})[k]||'')}" ${can(3)?'':'disabled'}></label>`).join('')}</div>
@@ -752,8 +752,7 @@ function bkView(){const m=M.find(x=>x.id===A.cur);if(!m||!m.booking)return '<div
   <ul class="tl">${H.map(([t,x,w,k])=>`<li><time>${fmtT(t)}</time><span>${k?`<span class="tg">${k}</span>`:''}${w!=='—'?`<b>${esc(w)}</b>：`:''}${esc(x)}</span></li>`).join('')}</ul></div></div>
   <div class="box bkinfo" role="complementary" aria-label="預約資訊"><h3>預約內容</h3><dl><dt>想聊的事</dt><dd>${esc(b.note||'—')}</dd><dt>送出時間</dt><dd>${fmtT(b.t)}</dd><dt>希望時段</dt><dd>${esc(b.slot)}</dd></dl>
   <h3>聯絡方式</h3><dl><dt>姓名</dt><dd>${esc(m.name)}</dd><dt>手機</dt><dd>${maskP(m.phone)}</dd><dt>縣市</dt><dd>${esc(m.city)}</dd><dt>行銷訊息</dt><dd>${m.mkt?'同意':'未同意'}</dd></dl>
-  <h3>估價參考</h3><dl><dt>屋況</dt><dd>${esc(m.house)}</dd><dt>室內坪數</dt><dd>${esc(m.size)}</dd><dt>裝修預算</dt><dd>${esc(m.budget)}</dd><dt>交屋時間</dt><dd>${esc(m.movein)}</dd></dl>
-  <button class="btn ghost sm" style="margin-top:14px" data-a="open:${m.id}">查看會員資料</button></div></div>`;}
+  <h3>估價參考</h3><dl><dt>屋況</dt><dd>${esc(m.house)}</dd><dt>室內坪數</dt><dd>${esc(m.size)}</dd><dt>裝修預算</dt><dd>${esc(m.budget)}</dd><dt>交屋時間</dt><dd>${esc(m.movein)}</dd></dl></div></div>`;}
 
 /* ---------- member detail ---------- */
 function member(){const m=M.find(x=>x.id===A.cur);if(!m)return '';
