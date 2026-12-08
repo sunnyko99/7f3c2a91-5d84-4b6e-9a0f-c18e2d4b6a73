@@ -32,6 +32,7 @@ p{margin:0}
 .siderail{display:flex;flex-direction:column;align-items:center;gap:8px}
 .app.collapsed aside{overflow:visible;z-index:20}
 .bkt{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.bkf{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:14px}.bkup .vh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 .bkgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);gap:16px;align-items:start}.bkmain{display:grid;gap:16px}.bkinfo{position:sticky;top:16px}.bkinfo h3{font-size:14px;margin:18px 0 8px;padding-top:14px;border-top:1px solid var(--line)}.bkinfo h3:first-child{margin-top:0;padding-top:0;border-top:0}.bkinfo dl{grid-template-columns:5.5em minmax(0,1fr)}
 @media(max-width:980px){.bkgrid{grid-template-columns:minmax(0,1fr)}.bkinfo{position:static;order:-1}}
 .nvl{display:flex;align-items:center;gap:10px}.nvl .ico{flex:none;opacity:.85}.nv.on .nvl .ico{opacity:1}
@@ -743,10 +744,11 @@ function bkView(){const m=M.find(x=>x.id===A.cur);if(!m||!m.booking)return '<div
   const H=[[b.t,'屋主送出預約','—'],...(m.bhist||[]).map(h=>[h.t,h.note?h.note:h.tk?`${h.tk}：${fmtDT(h.from)||'未設定'} → ${fmtDT(h.to)||'取消'}`:h.own?`負責業務：${h.from} → ${h.to}`:`狀態：${h.from} → ${h.to}`,h.who,h.note?'記錄':h.tk?'時間':h.own?'指派':'狀態'])].sort((x,y)=>y[0]-x[0]);
   return `<button class="back" data-a="go:book">← 回到預約管理</button>
   <div class="head"><div><h1>${esc(m.name)}｜預約明細</h1><p>${fmtT(b.t)} 送出 · 目前狀態 <span class="st ${bsc(b.st)}">${b.st}</span></p></div>
-  <div class="tools"><label class="fld">預約狀態<select data-b="${m.id}" ${can(3)?'':'disabled'}>${BST.map(s=>`<option ${s===b.st?'selected':''}>${s}</option>`).join('')}</select></label><label class="fld">負責業務<select data-bo="${m.id}" ${can(3)?'':'disabled'}>${OWN.map(s=>`<option ${s===m.owner?'selected':''}>${s}</option>`).join('')}</select></label></div></div>
-  <div class="bkgrid"><div class="bkmain"><div class="box"><h2>安排時間</h2><p class="note" style="margin:-4px 0 12px">首次聯絡：${first?fmtT(first.t)+`（送出後 ${wait}）`:'尚未聯絡'}</p>
-  <div class="bkt">${[['call','約定回電'],['meet','丈量／面談']].map(([k,t])=>`<label class="fld">${t}<input type="datetime-local" data-bt="${k}" data-id="${m.id}" value="${esc((b.times||{})[k]||'')}" ${can(3)?'':'disabled'}></label>`).join('')}</div></div>
-  <div class="box"><h2>處理紀錄</h2>${can(3)?`<label class="fld">新增紀錄<textarea id="bkn" rows="3" placeholder="例如：已致電，約 12/12 晚上到府丈量；客戶想先看估價範圍"></textarea></label><div class="tools" style="margin:8px 0 18px"><button class="btn sm" data-a="bknote:${m.id}">儲存紀錄</button><span class="note">狀態或負責業務有變，也請在右上角一併調整</span></div>`:''}
+</div>
+  <div class="bkgrid"><div class="bkmain"><div class="box bkup"><div class="vh"><h2 style="margin:0">更新進度</h2><span class="note">首次聯絡：${first?fmtT(first.t)+`（送出後 ${wait}）`:'尚未聯絡'}</span></div>
+  <div class="bkf"><label class="fld">預約狀態<select id="bk_st" ${can(3)?'':'disabled'}>${BST.map(s=>`<option ${s===b.st?'selected':''}>${s}</option>`).join('')}</select></label><label class="fld">負責業務<select id="bk_own" ${can(3)?'':'disabled'}>${OWN.map(s=>`<option ${s===m.owner?'selected':''}>${s}</option>`).join('')}</select></label>${[['call','約定回電'],['meet','丈量／面談']].map(([k,t])=>`<label class="fld">${t}<input type="datetime-local" id="bk_${k}" value="${esc((b.times||{})[k]||'')}" ${can(3)?'':'disabled'}></label>`).join('')}</div>
+  ${can(3)?`<label class="fld" style="margin-top:12px">處理紀錄<textarea id="bkn" rows="3" placeholder="例如：已致電，約 12/12 晚上到府丈量；客戶想先看估價範圍"></textarea></label><div class="tools" style="margin-top:10px"><button class="btn" data-a="bksave:${m.id}">儲存異動</button><span class="note">狀態、負責業務、時間與紀錄一起儲存，並寫入下方歷程</span></div>`:'<p class="note" style="margin-top:10px">目前身分只能查看，不能修改。</p>'}</div>
+  <div class="box"><h2>處理歷程</h2>
   <ul class="tl">${H.map(([t,x,w,k])=>`<li><time>${fmtT(t)}</time><span>${k?`<span class="tg">${k}</span>`:''}${w!=='—'?`<b>${esc(w)}</b>：`:''}${esc(x)}</span></li>`).join('')}</ul></div></div>
   <div class="box bkinfo" role="complementary" aria-label="預約資訊"><h3>預約內容</h3><dl><dt>想聊的事</dt><dd>${esc(b.note||'—')}</dd><dt>送出時間</dt><dd>${fmtT(b.t)}</dd><dt>希望時段</dt><dd>${esc(b.slot)}</dd></dl>
   <h3>聯絡方式</h3><dl><dt>姓名</dt><dd>${esc(m.name)}</dd><dt>手機</dt><dd>${maskP(m.phone)}</dd><dt>縣市</dt><dd>${esc(m.city)}</dd><dt>行銷訊息</dt><dd>${m.mkt?'同意':'未同意'}</dd></dl>
@@ -903,6 +905,14 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
   if(a==='dataToggle'){NAV_toggle('data','dash');return;}
   if(a==='memToggle'){NAV_toggle('mem','members');return;}
   if(a==='acctToggle'){NAV_toggle('acct','acct');return;}
+  if(a==='bksave'){const m=M.find(y=>y.id===v),b=m.booking,W=ED_WHO();let T=NOWT(),n=0;const H=(m.bhist=m.bhist||[]),add=o=>{H.push(Object.assign({t:T++,who:W},o));n++;};
+    let st=$('bk_st').value;const own=$('bk_own').value,note=$('bkn').value.trim(),tm={call:$('bk_call').value,meet:$('bk_meet').value};b.times=b.times||{};const meetSet=!!tm.meet&&tm.meet!==(b.times.meet||'');
+    if(note)add({note});
+    [['call','約定回電'],['meet','丈量／面談']].forEach(([k,lab])=>{const from=b.times[k]||'';if(from!==tm[k]){b.times[k]=tm[k];add({tk:lab,from,to:tm[k]});}});
+    if(st===b.st){if(meetSet&&(st==='待聯絡'||st==='已聯絡'))st='已安排丈量';else if(note&&st==='待聯絡')st='已聯絡';}
+    if(st!==b.st){add({from:b.st,to:st});b.st=st;if(st==='成交'){m.status='已成交';ensureProject(m);log(`會員 ${m.id} 已成交並轉入工程承包`);}}
+    if(own!==m.owner){add({own:1,from:m.owner,to:own});m.owner=own;}
+    if(!n){toast('沒有需要儲存的異動');return;}CRM_save(m);render();toast(`已儲存 ${n} 項異動`);return;}
   if(a==='bknote'){const el=$('bkn'),x=el.value.trim();if(!x){el.focus();toast('請先輸入紀錄內容');return;}const m=M.find(y=>y.id===v);(m.bhist=m.bhist||[]).push({t:NOWT(),who:ED_WHO(),note:x});if(m.booking.st==='待聯絡'){const from=m.booking.st;m.booking.st='已聯絡';m.bhist.push({t:NOWT()+1,who:ED_WHO(),from,to:'已聯絡'});}CRM_save(m);render();toast('已儲存紀錄');return;}
   if(a==='bk'){A.cur=v;A.view='bkv';render();scrollTo(0,0);return;}
   if(a==='mlog'){A.cur=v;A.mt='';A.view='mlog';render();scrollTo(0,0);return;}
