@@ -579,11 +579,11 @@ M.filter(m=>m.status==='已成交').forEach(ensureProject);
 const navBtn=([k,t,c])=>`<button class="nv ${A.view===k?'on':''}" data-a="go:${k}"><span>${t}</span>${c?`<b>${c}</b>`:''}</button>`;
 function side(){const pend=M.filter(m=>m.booking&&m.booking.st==='待聯絡').length,newc=M.filter(m=>m.status==='新名單').length;
   const N=[['dash','數據總覽',''],['ai','AI 用量與成本',''],['pay','金流與訂單',PAY_ORDERS().filter(o=>o.st==='付款失敗'||o.st==='待付款').length],['styles','風格圖庫','']];
-  const inMem=['members','member','book','feed'].includes(A.view),memOpen=inMem?A.memOpen!==false:!!A.memOpen;
+  const inMem=['members','member','book','feed','mlog'].includes(A.view),memOpen=inMem?A.memOpen!==false:!!A.memOpen;
   const inAcct=A.view==='acct'||A.view==='audit',acctOpen=inAcct?A.acctOpen!==false:!!A.acctOpen;
   const inContract=A.view==='contracting';
   $('side').innerHTML=`<div class="brand">杰初 AI 設計師<small>後台 · 第一階段</small></div>${N.slice(0,1).map(navBtn).join('')}
-  <div class="navgroup"><button class="nv navtoggle ${inMem?'on':''}" data-a="memToggle" aria-expanded="${memOpen?'true':'false'}" aria-controls="memSub"><span>會員</span>${newc+pend?`<b>${newc+pend}</b>`:''}<span class="chev">▶</span></button></div><div class="subnav" id="memSub" ${memOpen?'':'hidden'}>${[['members','會員名單',newc],['book','預約管理',pend],['feed','會員紀錄','']].map(([k,t,c])=>`<button class="${A.view===k||(k==='members'&&A.view==='member')?'on':''}" data-a="go:${k}">${t}${c?` <b class="sb">${c}</b>`:''}</button>`).join('')}</div>
+  <div class="navgroup"><button class="nv navtoggle ${inMem?'on':''}" data-a="memToggle" aria-expanded="${memOpen?'true':'false'}" aria-controls="memSub"><span>會員</span>${newc+pend?`<b>${newc+pend}</b>`:''}<span class="chev">▶</span></button></div><div class="subnav" id="memSub" ${memOpen?'':'hidden'}>${[['members','會員名單',newc],['book','預約管理',pend],['feed','會員紀錄','']].map(([k,t,c])=>`<button class="${A.view===k||(k==='members'&&A.view==='member')||(k==='feed'&&A.view==='mlog')?'on':''}" data-a="go:${k}">${t}${c?` <b class="sb">${c}</b>`:''}</button>`).join('')}</div>
   ${N.slice(1).map(navBtn).join('')}
   <div class="navgroup"><button class="nv navtoggle ${inAcct?'on':''}" data-a="acctToggle" aria-expanded="${acctOpen?'true':'false'}" aria-controls="acctSub"><span>帳號與權限</span><span class="chev">▶</span></button></div><div class="subnav" id="acctSub" ${acctOpen?'':'hidden'}><button class="${A.view==='acct'?'on':''}" data-a="go:acct">帳號與權限設定</button><button class="${A.view==='audit'?'on':''}" data-a="go:audit">操作紀錄</button></div>
   <div class="navgroup"><button class="nv navtoggle ${inContract?'on':''}" data-a="contractToggle" aria-expanded="${A.contractOpen?'true':'false'}" aria-controls="contractSub"><span>工程承包<small style="display:block;font-size:11px;opacity:.75;font-weight:400">第二階段・待後續訪談</small></span>${CT_DB.jobs.length?`<b>${CT_DB.jobs.length}</b>`:''}<span class="chev">▶</span></button></div><div class="subnav" id="contractSub" ${A.contractOpen?'':'hidden'}>${CT_nav()}</div>
@@ -679,14 +679,20 @@ function feed(){const q=A.fq||'',ty=A.ft||'',rg=A.fr||'7';const since=rg==='all'
   const per=50,pages=Math.max(1,Math.ceil(L.length/per));if((A.fp||0)>=pages)A.fp=pages-1;const pg=A.fp||0;
   const act=new Set(inR.map(e=>e.m.id)).size,gen=inR.filter(e=>e.ty==='AI 生成'||e.ty==='保存版本').length,bk=inR.filter(e=>e.ty==='預約').length,reg=inR.filter(e=>e.ty==='註冊').length;
   const RL={'1':'今天','7':'近 7 天','30':'近 30 天','all':'全部'};
-  return `<div class="head"><div><h1>會員紀錄</h1><p>屋主在前台做的每一件事 · 點一列看會員完整資料 · 後台人員的動作請看「帳號與權限 › 操作紀錄」</p></div></div>
+  return `<div class="head"><div><h1>會員紀錄</h1><p>屋主在前台做的每一件事 · 點一列看這位會員的所有紀錄 · 後台人員的動作請看「帳號與權限 › 操作紀錄」</p></div></div>
   <div class="kpis" style="margin-top:4px"><div class="kpi"><span>${RL[rg]}有動作的會員</span><b>${act}</b></div><div class="kpi"><span>新註冊</span><b>${reg}</b></div><div class="kpi"><span>AI 生成</span><b>${gen}</b></div><div class="kpi"><span>送出預約</span><b>${bk}</b></div></div>
   <div class="tools fbar" style="margin-top:18px" role="search" aria-label="篩選會員紀錄"><input type="search" id="fq" placeholder="搜尋姓名、手機或會員編號" value="${esc(q)}" aria-label="搜尋會員">
   <select data-fe="ft" aria-label="動作類型"><option value="">動作：全部</option>${FE_T.map(t=>`<option ${t===ty?'selected':''}>${t}</option>`).join('')}</select>
   <select data-fe="fr" aria-label="期間">${Object.entries(RL).map(([k,t])=>`<option value="${k}" ${k===rg?'selected':''}>期間：${t}</option>`).join('')}</select>
   ${q||ty||rg!=='7'?'<button class="btn ghost sm" data-a="feclear">清除篩選</button>':''}</div>
-  <div class="box">${L.length?`<div class="scroll"><table class="stack"><thead><tr><th style="width:8em">時間</th><th style="width:13em">會員</th><th style="width:8em">動作</th><th>內容</th></tr></thead><tbody>${L.slice(pg*per,pg*per+per).map(e=>`<tr class="rw" data-a="open:${e.m.id}" tabindex="0"><td data-l="時間" style="white-space:nowrap">${fmtT(e.t)}</td><td class="nm" data-l="會員"><b>${esc(e.m.name)}</b><span>${maskP(e.m.phone)}</span></td><td data-l="動作"><span class="tg">${e.ty}</span></td><td data-l="內容">${esc(e.x)}</td></tr>`).join('')}</tbody></table></div>
+  <div class="box">${L.length?`<div class="scroll"><table class="stack"><thead><tr><th style="width:8em">時間</th><th style="width:13em">會員</th><th style="width:8em">動作</th><th>內容</th></tr></thead><tbody>${L.slice(pg*per,pg*per+per).map(e=>`<tr class="rw" data-a="mlog:${e.m.id}" tabindex="0"><td data-l="時間" style="white-space:nowrap">${fmtT(e.t)}</td><td class="nm" data-l="會員"><b>${esc(e.m.name)}</b><span>${maskP(e.m.phone)}</span></td><td data-l="動作"><span class="tg">${e.ty}</span></td><td data-l="內容">${esc(e.x)}</td></tr>`).join('')}</tbody></table></div>
   <div class="pager"><span>共 ${L.length} 筆 · 第 ${pg+1} / ${pages} 頁</span><button class="btn ghost sm" data-a="fpg:-1" ${pg?'':'disabled'}>上一頁</button><button class="btn ghost sm" data-a="fpg:1" ${pg<pages-1?'':'disabled'}>下一頁</button></div>`:'<div class="empty">這個條件下沒有紀錄，試著放寬期間或動作類型。</div>'}</div>`;}
+
+function mlog(){const m=M.find(x=>x.id===A.cur);if(!m)return '<div class="box empty">找不到這位會員。</div>';const ev=frontEv(m),ty=A.mt||'';const L=ty?ev.filter(e=>e[2]===ty):ev;
+  return `<button class="back" data-a="go:feed">← 回到會員紀錄</button>
+  <div class="head"><div><h1>${esc(m.name)}｜會員紀錄</h1><p>${m.id} · ${maskP(m.phone)} · 屋主在前台的動作，共 ${ev.length} 筆</p></div></div>
+  <div class="tools fbar" style="margin-top:18px"><select data-fe="mt" aria-label="動作類型"><option value="">動作：全部</option>${FE_T.map(t=>`<option ${t===ty?'selected':''}>${t}</option>`).join('')}</select></div>
+  <div class="box">${L.length?`<div class="scroll"><table class="stack"><thead><tr><th style="width:8em">時間</th><th style="width:8em">動作</th><th>內容</th></tr></thead><tbody>${L.map(([t,x,k])=>`<tr><td data-l="時間" style="white-space:nowrap">${fmtT(t)}</td><td data-l="動作"><span class="tg">${k}</span></td><td data-l="內容">${esc(x)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">這個動作類型沒有紀錄。</div>'}</div>`;}
 
 /* ---------- member detail ---------- */
 function member(){const m=M.find(x=>x.id===A.cur);if(!m)return '';
@@ -828,14 +834,15 @@ function exportCSV(){const L=filtered();const head=['會員編號','姓名','手
   A.modal=csv;render();}
 function modal(){$('modal').innerHTML=A.modal?`<div class="modal" data-a="close"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">已匯出 ${A.modal.split('\n').length-1} 筆會員</h2><p class="note">未同意行銷訊息的會員，手機欄位不匯出。若瀏覽器沒有自動下載，可複製下方內容貼到 Excel。</p><textarea readonly id="csv">${esc(A.modal)}</textarea><div class="tools"><button class="btn" data-a="copy">複製內容</button><button class="btn ghost" data-a="close">關閉</button></div></div></div>`:'';}
 
-function render(){side();const v=A.view;$('main').innerHTML=v==='dash'?dash():v==='members'?members():v==='member'?member():v==='book'?book():v==='contracting'?contracting():v==='ai'?ai():v==='pay'?pay():v==='styles'?styles():v==='feed'?feed():v==='audit'?audit():acct();modal();if(v==='dash')drawTrend();}
+function render(){side();const v=A.view;$('main').innerHTML=v==='dash'?dash():v==='members'?members():v==='member'?member():v==='book'?book():v==='contracting'?contracting():v==='ai'?ai():v==='pay'?pay():v==='styles'?styles():v==='feed'?feed():v==='mlog'?mlog():v==='audit'?audit():acct();modal();if(v==='dash')drawTrend();}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const [a,v]=t.dataset.a.split(/:(.*)/s);
   if(a==='close'&&e.target!==t)return;
   if(a==='go'){if(v==='acct'||v==='audit')A.acctOpen=true;if(['members','book','feed'].includes(v))A.memOpen=true;A.view=v;A.edit=null;A.delAsk=false;render();scrollTo(0,0);}
   if(a==='leadlist'){A.view='members';A.f.status='新名單';A.page=0;render();scrollTo(0,0);}
   if(a==='pendingbook'){A.view='book';A.bf='待聯絡';render();scrollTo(0,0);}
-  if(a==='memToggle'){const inM=['members','member','book','feed'].includes(A.view);if(inM){A.memOpen=!(A.memOpen!==false);}else{A.memOpen=true;A.view='members';}render();return;}
+  if(a==='memToggle'){const inM=['members','member','book','feed','mlog'].includes(A.view);if(inM){A.memOpen=!(A.memOpen!==false);}else{A.memOpen=true;A.view='members';}render();return;}
   if(a==='acctToggle'){const inA=A.view==='acct'||A.view==='audit';if(inA){A.acctOpen=!(A.acctOpen!==false);}else{A.acctOpen=true;A.view='acct';}render();return;}
+  if(a==='mlog'){A.cur=v;A.mt='';A.view='mlog';render();scrollTo(0,0);return;}
   if(a==='feclear'){A.fq='';A.ft='';A.fr='7';A.fp=0;render();return;}
   if(a==='fpg'){A.fp=(A.fp||0)+(+v);render();scrollTo(0,0);return;}
   if(a==='auclear'){A.aw='';A.at='';render();return;}
