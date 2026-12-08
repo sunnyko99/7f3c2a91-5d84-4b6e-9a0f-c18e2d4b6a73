@@ -730,14 +730,15 @@ function mlog(){const m=M.find(x=>x.id===A.cur);if(!m)return '<div class="box em
 
 /* ---------- 預約明細：只放這筆預約的資訊 ---------- */
 function bkView(){const m=M.find(x=>x.id===A.cur);if(!m||!m.booking)return '<div class="box empty">找不到這筆預約。</div>';const b=m.booking;
-  const H=[[b.t,'屋主送出預約','—'],...(m.bhist||[]).map(h=>[h.t,h.own?`負責業務：${h.from} → ${h.to}`:`狀態：${h.from} → ${h.to}`,h.who])].sort((x,y)=>y[0]-x[0]);
+  const H=[[b.t,'屋主送出預約','—'],...(m.bhist||[]).map(h=>[h.t,h.note?h.note:h.own?`負責業務：${h.from} → ${h.to}`:`狀態：${h.from} → ${h.to}`,h.who,h.note?'記錄':h.own?'指派':'狀態'])].sort((x,y)=>y[0]-x[0]);
   return `<button class="back" data-a="go:book">← 回到預約管理</button>
   <div class="head"><div><h1>${esc(m.name)}｜預約明細</h1><p>${fmtT(b.t)} 送出 · 目前狀態 <span class="st ${bsc(b.st)}">${b.st}</span></p></div>
   <div class="tools"><label class="fld">預約狀態<select data-b="${m.id}" ${can(3)?'':'disabled'}>${BST.map(s=>`<option ${s===b.st?'selected':''}>${s}</option>`).join('')}</select></label><label class="fld">負責業務<select data-bo="${m.id}" ${can(3)?'':'disabled'}>${OWN.map(s=>`<option ${s===m.owner?'selected':''}>${s}</option>`).join('')}</select></label></div></div>
   <div class="cols3"><div class="box"><h2>預約內容</h2><dl><dt>希望時段</dt><dd>${esc(b.slot)}</dd><dt>想聊的事</dt><dd>${esc(b.note||'—')}</dd><dt>送出時間</dt><dd>${fmtT(b.t)}</dd></dl></div>
   <div class="box"><h2>聯絡方式</h2><dl><dt>姓名</dt><dd>${esc(m.name)}</dd><dt>手機</dt><dd>${maskP(m.phone)}</dd><dt>縣市</dt><dd>${esc(m.city)}</dd><dt>行銷訊息</dt><dd>${m.mkt?'同意':'未同意'}</dd></dl></div>
   <div class="box"><h2>估價參考</h2><dl><dt>屋況</dt><dd>${esc(m.house)}</dd><dt>室內坪數</dt><dd>${esc(m.size)}</dd><dt>裝修預算</dt><dd>${esc(m.budget)}</dd><dt>交屋時間</dt><dd>${esc(m.movein)}</dd></dl></div></div>
-  <div class="box"><h2>處理紀錄</h2><ul class="tl">${H.map(([t,x,w])=>`<li><time>${fmtT(t)}</time><span>${w!=='—'?`<b>${esc(w)}</b>：`:''}${esc(x)}</span></li>`).join('')}</ul></div>`;}
+  <div class="box"><h2>處理紀錄</h2>${can(3)?`<label class="fld">新增紀錄<textarea id="bkn" rows="3" placeholder="例如：已致電，約 12/12 晚上到府丈量；客戶想先看估價範圍"></textarea></label><div class="tools" style="margin:8px 0 18px"><button class="btn sm" data-a="bknote:${m.id}">儲存紀錄</button><span class="note">狀態或負責業務有變，也請在右上角一併調整</span></div>`:''}
+  <ul class="tl">${H.map(([t,x,w,k])=>`<li><time>${fmtT(t)}</time><span>${k?`<span class="tg">${k}</span>`:''}${w!=='—'?`<b>${esc(w)}</b>：`:''}${esc(x)}</span></li>`).join('')}</ul></div>`;}
 
 /* ---------- member detail ---------- */
 function member(){const m=M.find(x=>x.id===A.cur);if(!m)return '';
@@ -889,6 +890,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
   if(a==='dataToggle'){if(A.view==='dash'||A.view==='ana'){A.dataOpen=!(A.dataOpen!==false);}else{A.dataOpen=true;A.view='dash';}render();return;}
   if(a==='memToggle'){const inM=['members','member','book','bkv','feed','mlog'].includes(A.view);if(inM){A.memOpen=!(A.memOpen!==false);}else{A.memOpen=true;A.view='members';}render();return;}
   if(a==='acctToggle'){const inA=A.view==='acct'||A.view==='audit';if(inA){A.acctOpen=!(A.acctOpen!==false);}else{A.acctOpen=true;A.view='acct';}render();return;}
+  if(a==='bknote'){const el=$('bkn'),x=el.value.trim();if(!x){el.focus();toast('請先輸入紀錄內容');return;}const m=M.find(y=>y.id===v);(m.bhist=m.bhist||[]).push({t:NOWT(),who:ED_WHO(),note:x});if(m.booking.st==='待聯絡'){const from=m.booking.st;m.booking.st='已聯絡';m.bhist.push({t:NOWT()+1,who:ED_WHO(),from,to:'已聯絡'});}CRM_save(m);render();toast('已儲存紀錄');return;}
   if(a==='bk'){A.cur=v;A.view='bkv';render();scrollTo(0,0);return;}
   if(a==='mlog'){A.cur=v;A.mt='';A.view='mlog';render();scrollTo(0,0);return;}
   if(a==='feclear'){A.fq='';A.ft='';A.fr='7';A.fp=0;render();return;}
