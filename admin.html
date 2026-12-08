@@ -388,7 +388,7 @@ const VIS=Math.round(M.length*3.6);
 let quota=3; /* 註冊贈送點數：免費會員只看預設線稿，用點數才會試生 AI 彩色圖 */const off=new Set();const LOG=[{t:TODAY-2*36e5,who:'Amy 林',act:'匯出會員名單（篩選：預算 151–200 萬，18 筆）'},{t:TODAY-DAY-5*36e5,who:'Kevin 陳',act:'查看會員 '+M[3].id+' 詳細資料'}];
 const STAFF=[['Sunny','管理員','sunny@…'],['Amy 林','業務','amy@…'],['Kevin 陳','業務','kevin@…'],['王設計師','設計師','design@…']];
 const PERM={'管理員':[1,1,1,1,1,1],'業務':[1,1,1,1,0,0],'設計師':[1,0,0,0,1,0]};
-const A={view:'dash',role:'管理員',q:'',f:{budget:'',size:'',movein:'',style:'',status:'',book:'',mkt:''},sort:['joined',-1],page:0,cur:null,bf:'待聯絡',pf:'',modal:null,toast:'',contractOpen:false,ctView:'board',ctJob:null,ctTab:'now'};
+const A={view:'dash',role:'管理員',q:'',f:{budget:'',size:'',movein:'',style:'',status:'',book:'',mkt:''},sort:['joined',-1],page:0,cur:null,bf:'待聯絡',pf:'',modal:null,toast:'',navOpen:'data',navView:'dash',ctView:'board',ctJob:null,ctTab:'now'};
 const can=i=>PERM[A.role][i];
 function planFor(m,g){const bak=[S.profile,S.answers,S.cur,S.styles];S.profile={size:m.size};S.answers=m.answers;S.cur={k:g?g.k:m.styles[0]};S.styles=m.styles;const P=makePlan(g?g.flip:m.planFlip);[S.profile,S.answers,S.cur,S.styles]=bak;return P;}
 const maskP=p=>can(1)?`${p.slice(0,4)}-${p.slice(4,7)}-${p.slice(7)}`:`${p.slice(0,4)}-***-${p.slice(7)}`;
@@ -554,7 +554,7 @@ function CT_info(j,m){return `<div class="grid2"><div class="box"><h2>會員帶�
   <div class="box"><h2>工程範圍</h2><dl><dt>丈量日</dt><dd>${j.scope.date||'—'}</dd><dt>備註</dt><dd>${esc(j.scope.note||'—')}</dd><dt>工種</dt><dd>${j.scope.trades.join('、')}</dd><dt>發包模式</dt><dd>${j.mode||'—'}</dd></dl></div></div>`;}
 
 /* ---------- 操作 ---------- */
-function CT_go(v,extra){A.view='contracting';A.contractOpen=true;A.ctView=v;Object.assign(A,extra||{});render();scrollTo(0,0);}
+function CT_go(v,extra){A.view='contracting';A.navOpen='contract';A.ctView=v;Object.assign(A,extra||{});render();scrollTo(0,0);}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-ct]');if(!t)return;const [a,v]=t.dataset.ct.split(/:(.*)/s);const j=CT_DB.jobs.find(x=>x.id===A.ctJob);const val=id=>{const el=document.getElementById(id);return el?el.value.trim():'';};
   if(a==='board')return CT_go('board',{ctJob:null});
   if(a==='cons')return CT_go('cons');
@@ -595,6 +595,9 @@ document.addEventListener('change',e=>{const t=e.target,j=CT_DB.jobs.find(x=>x.i
 M.filter(m=>m.status==='已成交').forEach(ensureProject);
 
 /* ---------- sidebar ---------- */
+/* 左側選單一次只展開一個群組：A.navOpen = 'data'|'mem'|'acct'|'contract'|null；切換頁面時自動展開該頁所屬群組 */
+function NAV_GRP(v){return v==='dash'||v==='ana'?'data':['members','member','book','bkv','feed','mlog'].includes(v)?'mem':v==='acct'||v==='audit'?'acct':v==='contracting'?'contract':null;}
+function NAV_toggle(g,home){if(A.navOpen===g){A.navOpen=null;render();return;}A.navOpen=g;if(NAV_GRP(A.view)!==g){if(g==='contract'){A.ctView='board';A.ctJob=null;}A.view=home;A.navView=home;A.edit=null;A.delAsk=false;render();scrollTo(0,0);return;}render();}
 const ICO={"dash": "M4 20V10M10 20V4M16 20v-7M22 20H2", "ai": "M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z", "members": "M16 20v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 20v-1.5a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8", "pay": "M2 6h20v12H2zM2 10h20M6 15h4", "styles": "M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 6M15.5 8.5h.01", "acct": "M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5zM9 12l2 2 4-4", "contracting": "M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"};
 const ico=(k,z=18)=>`<svg class="ico" viewBox="0 0 24 24" width="${z}" height="${z}" aria-hidden="true"><path d="${ICO[k]}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const navBtn=([k,t,c])=>`<button class="nv ${A.view===k?'on':''}" data-a="go:${k}"><span class="nvl">${ico(k)}${t}</span>${c?`<b>${c}</b>`:''}</button>`;
@@ -613,17 +616,18 @@ function side(){const col=SIDE_COL&&WIDE.matches,app=document.querySelector('.ap
       ['contracting','工程承包（第二階段）',['contracting'],ICO['contracting'],CT_DB.jobs.length]];
     $('side').innerHTML=`<div class="siderail">${sideTog(true)}<nav class="rail" aria-label="主選單">${RL.map(([k,t,vs,d,c])=>`<button class="rl ${vs.includes(A.view)?'on':''}" data-a="rail:${k}" aria-label="${t}" data-tip="${t}"${vs.includes(A.view)?' aria-current="page"':''}>${ico(k,20)}${c?`<i>${c>99?'99+':c}</i>`:''}</button>`).join('')}</nav></div>`;return;}
   const N=[['pay','金流與訂單',PAY_ORDERS().filter(o=>o.st==='付款失敗'||o.st==='待付款').length],['styles','風格圖庫','']];
-  const inData=A.view==='dash'||A.view==='ana',dataOpen=inData?A.dataOpen!==false:!!A.dataOpen;
-  const inMem=['members','member','book','bkv','feed','mlog'].includes(A.view),memOpen=inMem?A.memOpen!==false:!!A.memOpen;
-  const inAcct=A.view==='acct'||A.view==='audit',acctOpen=inAcct?A.acctOpen!==false:!!A.acctOpen;
-  const inContract=A.view==='contracting';
+  if(A.navView!==A.view){A.navView=A.view;A.navOpen=NAV_GRP(A.view);}
+  const inData=NAV_GRP(A.view)==='data',dataOpen=A.navOpen==='data';
+  const inMem=NAV_GRP(A.view)==='mem',memOpen=A.navOpen==='mem';
+  const inAcct=NAV_GRP(A.view)==='acct',acctOpen=A.navOpen==='acct';
+  const inContract=A.view==='contracting',contractOpen=A.navOpen==='contract';
   $('side').innerHTML=`<div class="brandrow"><div class="brand">杰初 AI 設計師<small>後台 · 第一階段</small></div>${sideTog(false)}</div>
 <div class="navgroup"><button class="nv navtoggle ${inData?'on':''}" data-a="dataToggle" aria-expanded="${dataOpen?'true':'false'}" aria-controls="dataSub"><span class="nvl">${ico('dash')}數據總覽</span><span class="chev">▶</span></button></div><div class="subnav" id="dataSub" ${dataOpen?'':'hidden'}><button class="${A.view==='dash'?'on':''}" data-a="go:dash">會員經營總覽</button><button class="${A.view==='ana'?'on':''}" data-a="go:ana">營運分析</button></div>
   ${[['ai','AI 用量與成本','']].map(navBtn).join('')}
   <div class="navgroup"><button class="nv navtoggle ${inMem?'on':''}" data-a="memToggle" aria-expanded="${memOpen?'true':'false'}" aria-controls="memSub"><span class="nvl">${ico('members')}會員</span>${newc+pend?`<b>${newc+pend}</b>`:''}<span class="chev">▶</span></button></div><div class="subnav" id="memSub" ${memOpen?'':'hidden'}>${[['members','會員名單',newc],['book','預約管理',pend],['feed','會員紀錄','']].map(([k,t,c])=>`<button class="${A.view===k||(k==='members'&&A.view==='member')||(k==='feed'&&A.view==='mlog')||(k==='book'&&A.view==='bkv')?'on':''}" data-a="go:${k}">${t}${c?` <b class="sb">${c}</b>`:''}</button>`).join('')}</div>
   ${N.map(navBtn).join('')}
   <div class="navgroup"><button class="nv navtoggle ${inAcct?'on':''}" data-a="acctToggle" aria-expanded="${acctOpen?'true':'false'}" aria-controls="acctSub"><span class="nvl">${ico('acct')}帳號與權限</span><span class="chev">▶</span></button></div><div class="subnav" id="acctSub" ${acctOpen?'':'hidden'}><button class="${A.view==='acct'?'on':''}" data-a="go:acct">帳號與權限設定</button><button class="${A.view==='audit'?'on':''}" data-a="go:audit">操作紀錄</button></div>
-  <div class="navgroup"><button class="nv navtoggle ${inContract?'on':''}" data-a="contractToggle" aria-expanded="${A.contractOpen?'true':'false'}" aria-controls="contractSub"><span class="nvl">${ico('contracting')}<span>工程承包<small style="display:block;font-size:11px;opacity:.75;font-weight:400">第二階段・待後續訪談</small></span></span>${CT_DB.jobs.length?`<b>${CT_DB.jobs.length}</b>`:''}<span class="chev">▶</span></button></div><div class="subnav" id="contractSub" ${A.contractOpen?'':'hidden'}>${CT_nav()}</div>
+  <div class="navgroup"><button class="nv navtoggle ${inContract?'on':''}" data-a="contractToggle" aria-expanded="${contractOpen?'true':'false'}" aria-controls="contractSub"><span class="nvl">${ico('contracting')}<span>工程承包<small style="display:block;font-size:11px;opacity:.75;font-weight:400">第二階段・待後續訪談</small></span></span>${CT_DB.jobs.length?`<b>${CT_DB.jobs.length}</b>`:''}<span class="chev">▶</span></button></div><div class="subnav" id="contractSub" ${contractOpen?'':'hidden'}>${CT_nav()}</div>
   <div class="role"><label for="role">目前身分（示意權限）</label><select id="role">${Object.keys(PERM).map(r=>`<option ${r===A.role?'selected':''}>${r}</option>`).join('')}</select></div>
   <div class="side-foot">資料為示意樣本，共 ${M.length} 位會員；正式版接前台會員資料庫。</div>`;}
 
@@ -888,22 +892,22 @@ function modal(){$('modal').innerHTML=A.modal?`<div class="modal" data-a="close"
 function render(){side();const v=A.view;$('main').innerHTML=v==='dash'||v==='ana'?dash():v==='members'?members():v==='member'?member():v==='book'?book():v==='contracting'?contracting():v==='ai'?ai():v==='pay'?pay():v==='styles'?styles():v==='feed'?feed():v==='bkv'?bkView():v==='mlog'?mlog():v==='audit'?audit():acct();modal();if(v==='ana')drawTrend();}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const [a,v]=t.dataset.a.split(/:(.*)/s);
   if(a==='close'&&e.target!==t)return;
-  if(a==='go'){if(v==='dash'||v==='ana')A.dataOpen=true;if(v==='acct'||v==='audit')A.acctOpen=true;if(['members','book','feed'].includes(v))A.memOpen=true;A.view=v;A.edit=null;A.delAsk=false;render();scrollTo(0,0);}
+  if(a==='go'){A.view=v;A.edit=null;A.delAsk=false;render();scrollTo(0,0);}
   if(a==='leadlist'){A.view='members';A.f.status='新名單';A.page=0;render();scrollTo(0,0);}
   if(a==='pendingbook'){A.view='book';A.bf='待聯絡';render();scrollTo(0,0);}
-  if(a==='rail'){if(v==='contracting'){A.view='contracting';A.contractOpen=true;A.ctView='board';A.ctJob=null;}else{A.view=v;}A.edit=null;A.delAsk=false;render();scrollTo(0,0);return;}
+  if(a==='rail'){if(v==='contracting'){A.view='contracting';A.ctView='board';A.ctJob=null;}else{A.view=v;}A.edit=null;A.delAsk=false;render();scrollTo(0,0);return;}
   if(a==='sideToggle'){SIDE_COL=!SIDE_COL;try{localStorage.setItem('jc_admin_side',SIDE_COL?'col':'open');}catch(e){}side();const b=document.querySelector('.sidetog');if(b)b.focus();return;}
-  if(a==='dataToggle'){if(A.view==='dash'||A.view==='ana'){A.dataOpen=!(A.dataOpen!==false);}else{A.dataOpen=true;A.view='dash';}render();return;}
-  if(a==='memToggle'){const inM=['members','member','book','bkv','feed','mlog'].includes(A.view);if(inM){A.memOpen=!(A.memOpen!==false);}else{A.memOpen=true;A.view='members';}render();return;}
-  if(a==='acctToggle'){const inA=A.view==='acct'||A.view==='audit';if(inA){A.acctOpen=!(A.acctOpen!==false);}else{A.acctOpen=true;A.view='acct';}render();return;}
+  if(a==='dataToggle'){NAV_toggle('data','dash');return;}
+  if(a==='memToggle'){NAV_toggle('mem','members');return;}
+  if(a==='acctToggle'){NAV_toggle('acct','acct');return;}
   if(a==='bknote'){const el=$('bkn'),x=el.value.trim();if(!x){el.focus();toast('請先輸入紀錄內容');return;}const m=M.find(y=>y.id===v);(m.bhist=m.bhist||[]).push({t:NOWT(),who:ED_WHO(),note:x});if(m.booking.st==='待聯絡'){const from=m.booking.st;m.booking.st='已聯絡';m.bhist.push({t:NOWT()+1,who:ED_WHO(),from,to:'已聯絡'});}CRM_save(m);render();toast('已儲存紀錄');return;}
   if(a==='bk'){A.cur=v;A.view='bkv';render();scrollTo(0,0);return;}
   if(a==='mlog'){A.cur=v;A.mt='';A.view='mlog';render();scrollTo(0,0);return;}
   if(a==='feclear'){A.fq='';A.ft='';A.fr='7';A.fp=0;render();return;}
   if(a==='fpg'){A.fp=(A.fp||0)+(+v);render();scrollTo(0,0);return;}
   if(a==='auclear'){A.aw='';A.at='';render();return;}
-  if(a==='contractToggle'){A.contractOpen=!A.contractOpen;A.view='contracting';A.ctView='board';A.ctJob=null;render();}
-  if(a==='openContract'){const m=M.find(x=>x.id===v);const j=m&&ensureProject(m);A.contractOpen=true;A.view='contracting';A.ctView='job';A.ctJob=j&&j.id;A.ctTab='now';render();}
+  if(a==='contractToggle'){NAV_toggle('contract','contracting');return;}
+  if(a==='openContract'){const m=M.find(x=>x.id===v);const j=m&&ensureProject(m);A.navOpen='contract';A.view='contracting';A.ctView='job';A.ctJob=j&&j.id;A.ctTab='now';render();}
   if(a==='open'){A.vi=null;A.vm='one';A.cur=v;A.edit=null;A.delAsk=false;A.view='member';log(`查看會員 ${v} 詳細資料`);render();scrollTo(0,0);}
   if(a==='sort'){A.sort=[v,A.sort[0]===v?-A.sort[1]:-1];render();}
   if(a==='pg'){A.page+=+v;render();}
@@ -938,7 +942,7 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.f!==undefined){A.f[t.dataset.f]=t.value;A.page=0;render();}
   if(t.dataset.fe){A[t.dataset.fe]=t.value;A.fp=0;render();}
   if(t.dataset.au){A[t.dataset.au]=t.value;render();}
-  if(t.dataset.m){const m=M.find(y=>y.id===A.cur),field=t.dataset.m;m[field]=t.value;CRM_save(m);if(field==='status'&&t.value==='已成交'){ensureProject(m);log(`會員 ${m.id} 已成交並轉入工程承包`);A.contractOpen=true;}render();toast(field==='status'&&t.value==='已成交'?'已標記為已成交，並帶入工程承包案件':'已更新');}
+  if(t.dataset.m){const m=M.find(y=>y.id===A.cur),field=t.dataset.m;m[field]=t.value;CRM_save(m);if(field==='status'&&t.value==='已成交'){ensureProject(m);log(`會員 ${m.id} 已成交並轉入工程承包`);}render();toast(field==='status'&&t.value==='已成交'?'已標記為已成交，並帶入工程承包案件':'已更新');}
   if(t.dataset.bt){const m=M.find(y=>y.id===t.dataset.id),k=t.dataset.bt,lab={call:'約定回電',meet:'丈量／面談'}[k];m.booking.times=m.booking.times||{};const from=m.booking.times[k]||'';if(from===t.value)return;m.booking.times[k]=t.value;
     (m.bhist=m.bhist||[]).push({t:NOWT(),who:ED_WHO(),tk:lab,from,to:t.value});if(k==='meet'&&t.value&&(m.booking.st==='待聯絡'||m.booking.st==='已聯絡')){m.bhist.push({t:NOWT()+1,who:ED_WHO(),from:m.booking.st,to:'已安排丈量'});m.booking.st='已安排丈量';}
     CRM_save(m);render();toast(t.value?`${lab}：${fmtDT(t.value)}`:`已清除${lab}`);return;}
@@ -948,7 +952,7 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='skFile'&&t.files&&t.files[0]&&A.skKey){const k=A.skKey,[st,sp]=k.split('|');SK_shrink(t.files[0]).then(u=>{if(!u){toast('這個檔案讀不出來，請換一張圖片');return;}
     try{SK_save(k,{st:'review',src:u,by:'upload',t:Date.now(),who:SK_who()});}catch(err){toast('瀏覽器空間不夠，請換小一點的圖');return;}log(`上傳「${st}・${sp}」預設線稿（待審）`);render();toast(`已上傳「${st}・${sp}」線稿，審核後才會上架`);});t.value='';}
 });
-function fromHash(){const h=location.hash.slice(1);if(['dash','ana','members','feed','book','ai','pay','styles','acct','audit'].includes(h)){A.view=h;return true;}if(h==='contracting'){A.view='contracting';A.contractOpen=true;A.ctView='board';return true;}return false;}
+function fromHash(){const h=location.hash.slice(1);if(['dash','ana','members','feed','book','ai','pay','styles','acct','audit'].includes(h)){A.view=h;return true;}if(h==='contracting'){A.view='contracting';A.ctView='board';return true;}return false;}
 fromHash();addEventListener('hashchange',()=>{if(fromHash()){render();scrollTo(0,0);}});
 render();
 }
