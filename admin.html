@@ -31,6 +31,7 @@ p{margin:0}
 .sidetog:hover{background:rgba(255,255,255,.1);color:#fff}
 .siderail{display:flex;flex-direction:column;align-items:center;gap:8px}
 .app.collapsed aside{overflow:visible;z-index:20}
+.bkt{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
 .nvl{display:flex;align-items:center;gap:10px}.nvl .ico{flex:none;opacity:.85}.nv.on .nvl .ico{opacity:1}
 .navtoggle .nvl{align-items:flex-start}.navtoggle .nvl .ico{margin-top:2px}
 .subnav{padding-left:20px}
@@ -375,12 +376,12 @@ M.sort((a,b)=>b.joined-a.joined);
 /* ---------- 業務跟進存進共用資料庫：重新整理不會消失；前台會員的預約進度會同步到會員中心 ---------- */
 const CRM_KEY=m=>m.live?'LIVE-'+((dbGet().case||{}).at||''):m.id;
 {const C=dbGet().crm||{};M.forEach(m=>{const o=C[CRM_KEY(m)];if(!o)return;
-  if(o.status)m.status=o.status;if(o.owner)m.owner=o.owner;if(o.bst&&m.booking)m.booking.st=o.bst;
+  if(o.status)m.status=o.status;if(o.owner)m.owner=o.owner;if(o.bst&&m.booking)m.booking.st=o.bst;if(o.btimes&&m.booking)m.booking.times=o.btimes;
   if(o.add&&o.add.length){m.notes=m.notes.concat(o.add);m.last=Math.max(m.last,...o.add.map(n=>n.t));}
   if(o.ed){m.orig={};Object.keys(o.ed).forEach(k=>{m.orig[k]=m[k];m[k]=o.ed[k];});}if(o.edlog)m.edlog=o.edlog.slice();if(o.bhist)m.bhist=o.bhist.slice();if(o.del)m.deleted=true;});
   for(let i=M.length-1;i>=0;i--)if(M[i].deleted)M.splice(i,1);}
 function CRM_save(m,note){const d=dbGet(),C=d.crm||{},k=CRM_KEY(m),o=C[k]||{};
-  o.status=m.status;o.owner=m.owner;if(m.booking)o.bst=m.booking.st;if(note)(o.add=o.add||[]).push(note);if(m.orig){o.ed={};Object.keys(m.orig).forEach(f=>o.ed[f]=m[f]);}if(m.edlog)o.edlog=m.edlog;if(m.bhist)o.bhist=m.bhist;if(m.deleted){o.del=true;o.delAt=m.delAt;o.delBy=m.delBy;o.delName=m.name;}C[k]=o;const patch={crm:C};
+  o.status=m.status;o.owner=m.owner;if(m.booking){o.bst=m.booking.st;if(m.booking.times)o.btimes=m.booking.times;}if(note)(o.add=o.add||[]).push(note);if(m.orig){o.ed={};Object.keys(m.orig).forEach(f=>o.ed[f]=m[f]);}if(m.edlog)o.edlog=m.edlog;if(m.bhist)o.bhist=m.bhist;if(m.deleted){o.del=true;o.delAt=m.delAt;o.delBy=m.delBy;o.delName=m.name;}C[k]=o;const patch={crm:C};
   if(m.live&&d.case&&m.booking&&(d.case.st||'待聯絡')!==m.booking.st){const c=d.case;c.st=m.booking.st;(c.hist=c.hist||[]).push({st:c.st,t:Date.now()});patch.case=c;}
   dbSet(patch);}
 const VIS=Math.round(M.length*3.6);
@@ -729,12 +730,17 @@ function mlog(){const m=M.find(x=>x.id===A.cur);if(!m)return '<div class="box em
   <div class="box">${L.length?`<div class="scroll"><table class="stack"><thead><tr><th style="width:8em">時間</th><th style="width:8em">動作</th><th>內容</th></tr></thead><tbody>${L.map(([t,x,k])=>`<tr><td data-l="時間" style="white-space:nowrap">${fmtT(t)}</td><td data-l="動作"><span class="tg">${k}</span></td><td data-l="內容">${esc(x)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">這個動作類型沒有紀錄。</div>'}</div>`;}
 
 /* ---------- 預約明細：只放這筆預約的資訊 ---------- */
+const fmtDT=v=>{if(!v)return '';const [d,t]=v.split('T');const [y,mo,da]=d.split('-');return `${+mo}/${+da} ${t}`;};
 function bkView(){const m=M.find(x=>x.id===A.cur);if(!m||!m.booking)return '<div class="box empty">找不到這筆預約。</div>';const b=m.booking;
-  const H=[[b.t,'屋主送出預約','—'],...(m.bhist||[]).map(h=>[h.t,h.note?h.note:h.own?`負責業務：${h.from} → ${h.to}`:`狀態：${h.from} → ${h.to}`,h.who,h.note?'記錄':h.own?'指派':'狀態'])].sort((x,y)=>y[0]-x[0]);
+  const first=(m.bhist||[]).filter(h=>h.note||(h.to&&h.to!=='待聯絡'&&!h.own)).sort((x,y)=>x.t-y.t)[0];
+  const wait=first?(()=>{const h=Math.max(0,Math.round((first.t-b.t)/36e5));return h<24?`${h} 小時`:`${Math.floor(h/24)} 天 ${h%24} 小時`;})():null;
+  const H=[[b.t,'屋主送出預約','—'],...(m.bhist||[]).map(h=>[h.t,h.note?h.note:h.tk?`${h.tk}：${fmtDT(h.from)||'未設定'} → ${fmtDT(h.to)||'取消'}`:h.own?`負責業務：${h.from} → ${h.to}`:`狀態：${h.from} → ${h.to}`,h.who,h.note?'記錄':h.tk?'時間':h.own?'指派':'狀態'])].sort((x,y)=>y[0]-x[0]);
   return `<button class="back" data-a="go:book">← 回到預約管理</button>
   <div class="head"><div><h1>${esc(m.name)}｜預約明細</h1><p>${fmtT(b.t)} 送出 · 目前狀態 <span class="st ${bsc(b.st)}">${b.st}</span></p></div>
   <div class="tools"><label class="fld">預約狀態<select data-b="${m.id}" ${can(3)?'':'disabled'}>${BST.map(s=>`<option ${s===b.st?'selected':''}>${s}</option>`).join('')}</select></label><label class="fld">負責業務<select data-bo="${m.id}" ${can(3)?'':'disabled'}>${OWN.map(s=>`<option ${s===m.owner?'selected':''}>${s}</option>`).join('')}</select></label></div></div>
-  <div class="cols3"><div class="box"><h2>預約內容</h2><dl><dt>希望時段</dt><dd>${esc(b.slot)}</dd><dt>想聊的事</dt><dd>${esc(b.note||'—')}</dd><dt>送出時間</dt><dd>${fmtT(b.t)}</dd></dl></div>
+  <div class="cols3"><div class="box"><h2>預約內容與時間</h2><dl><dt>想聊的事</dt><dd>${esc(b.note||'—')}</dd><dt>送出時間</dt><dd>${fmtT(b.t)}</dd><dt>希望時段</dt><dd>${esc(b.slot)}</dd><dt>首次聯絡</dt><dd>${first?fmtT(first.t):'<span class="note">尚未聯絡</span>'}</dd></dl>
+  <div class="bkt">${[['call','約定回電',''],['meet','丈量／面談','']].map(([k,t])=>`<label class="fld">${t}<input type="datetime-local" data-bt="${k}" data-id="${m.id}" value="${esc((b.times||{})[k]||'')}" ${can(3)?'':'disabled'}></label>`).join('')}</div>
+  ${wait!==null?`<p class="note" style="margin-top:8px">送出到首次聯絡：${wait}</p>`:''}</div>
   <div class="box"><h2>聯絡方式</h2><dl><dt>姓名</dt><dd>${esc(m.name)}</dd><dt>手機</dt><dd>${maskP(m.phone)}</dd><dt>縣市</dt><dd>${esc(m.city)}</dd><dt>行銷訊息</dt><dd>${m.mkt?'同意':'未同意'}</dd></dl></div>
   <div class="box"><h2>估價參考</h2><dl><dt>屋況</dt><dd>${esc(m.house)}</dd><dt>室內坪數</dt><dd>${esc(m.size)}</dd><dt>裝修預算</dt><dd>${esc(m.budget)}</dd><dt>交屋時間</dt><dd>${esc(m.movein)}</dd></dl></div></div>
   <div class="box"><h2>處理紀錄</h2>${can(3)?`<label class="fld">新增紀錄<textarea id="bkn" rows="3" placeholder="例如：已致電，約 12/12 晚上到府丈量；客戶想先看估價範圍"></textarea></label><div class="tools" style="margin:8px 0 18px"><button class="btn sm" data-a="bknote:${m.id}">儲存紀錄</button><span class="note">狀態或負責業務有變，也請在右上角一併調整</span></div>`:''}
@@ -782,7 +788,7 @@ function verStats(){const G=M.filter(m=>m.gens.length),n=G.length,tot=G.reduce((
 function book(){const L=M.filter(m=>m.booking).sort((a,b)=>b.booking.t-a.booking.t),F=A.bf?L.filter(m=>m.booking.st===A.bf):L;
   return `<div class="head"><div><h1>預約管理</h1><p>${L.length} 筆預約 · ${L.filter(m=>m.booking.st==='待聯絡').length} 筆待聯絡</p></div></div>
   <div class="tools fbar">${['',...BST].map(s=>`<button class="btn ${A.bf===s?'':'ghost'}" data-a="bf:${s}">${s||'全部'} ${s?L.filter(m=>m.booking.st===s).length:L.length}</button>`).join('')}</div>
-  <div class="box scroll">${F.length?`<table class="stack"><thead><tr><th>會員</th><th>送出</th><th>時段</th><th>縣市</th><th>預算 · 坪數</th><th>想聊</th><th>狀態</th><th>負責</th><th></th></tr></thead><tbody>${F.map(m=>`<tr><td class="nm"><b>${esc(m.name)}</b><span>${maskP(m.phone)}</span></td><td data-l="送出" style="white-space:nowrap">${fmtT(m.booking.t)}</td><td data-l="時段" style="white-space:nowrap">${m.booking.slot}</td><td data-l="縣市">${m.city}</td><td data-l="預算 · 坪數">${m.budget} · ${m.size}</td><td data-l="想聊">${esc(m.booking.note)}</td><td data-l="狀態"><select data-b="${m.id}" aria-label="預約狀態" ${can(3)?'':'disabled'}>${BST.map(s=>`<option ${s===m.booking.st?'selected':''}>${s}</option>`).join('')}</select></td><td data-l="負責" style="white-space:nowrap">${m.owner}</td><td><button class="btn ghost sm" data-a="bk:${m.id}">看預約</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">這個狀態沒有預約。</div>'}</div>`;}
+  <div class="box scroll">${F.length?`<table class="stack"><thead><tr><th>會員</th><th>送出</th><th>時段</th><th>縣市</th><th>預算 · 坪數</th><th>想聊</th><th>狀態</th><th>負責</th><th></th></tr></thead><tbody>${F.map(m=>`<tr><td class="nm"><b>${esc(m.name)}</b><span>${maskP(m.phone)}</span></td><td data-l="送出" style="white-space:nowrap">${fmtT(m.booking.t)}</td><td data-l="時段" style="white-space:nowrap">${m.booking.slot}${(m.booking.times||{}).meet?`<div class="note">丈量 ${fmtDT(m.booking.times.meet)}</div>`:(m.booking.times||{}).call?`<div class="note">回電 ${fmtDT(m.booking.times.call)}</div>`:''}</td><td data-l="縣市">${m.city}</td><td data-l="預算 · 坪數">${m.budget} · ${m.size}</td><td data-l="想聊">${esc(m.booking.note)}</td><td data-l="狀態"><select data-b="${m.id}" aria-label="預約狀態" ${can(3)?'':'disabled'}>${BST.map(s=>`<option ${s===m.booking.st?'selected':''}>${s}</option>`).join('')}</select></td><td data-l="負責" style="white-space:nowrap">${m.owner}</td><td><button class="btn ghost sm" data-a="bk:${m.id}">看預約</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">這個狀態沒有預約。</div>'}</div>`;}
 
 /* ---------- AI usage ---------- */
 function ai(){if(!can(5))return '<div class="box empty">目前身分不能查看 AI 成本。</div>';const all=M.flatMap(m=>m.gens),pl=M.filter(m=>m.hasPlan).length,IMG=1.5,PL=0.8,cost=all.length*IMG+pl*PL,full=M.filter(m=>m.gens.length>=quota).length;
@@ -933,6 +939,9 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.fe){A[t.dataset.fe]=t.value;A.fp=0;render();}
   if(t.dataset.au){A[t.dataset.au]=t.value;render();}
   if(t.dataset.m){const m=M.find(y=>y.id===A.cur),field=t.dataset.m;m[field]=t.value;CRM_save(m);if(field==='status'&&t.value==='已成交'){ensureProject(m);log(`會員 ${m.id} 已成交並轉入工程承包`);A.contractOpen=true;}render();toast(field==='status'&&t.value==='已成交'?'已標記為已成交，並帶入工程承包案件':'已更新');}
+  if(t.dataset.bt){const m=M.find(y=>y.id===t.dataset.id),k=t.dataset.bt,lab={call:'約定回電',meet:'丈量／面談'}[k];m.booking.times=m.booking.times||{};const from=m.booking.times[k]||'';if(from===t.value)return;m.booking.times[k]=t.value;
+    (m.bhist=m.bhist||[]).push({t:NOWT(),who:ED_WHO(),tk:lab,from,to:t.value});if(k==='meet'&&t.value&&(m.booking.st==='待聯絡'||m.booking.st==='已聯絡')){m.bhist.push({t:NOWT()+1,who:ED_WHO(),from:m.booking.st,to:'已安排丈量'});m.booking.st='已安排丈量';}
+    CRM_save(m);render();toast(t.value?`${lab}：${fmtDT(t.value)}`:`已清除${lab}`);return;}
   if(t.dataset.bo){const m=M.find(y=>y.id===t.dataset.bo);const from=m.owner;m.owner=t.value;(m.bhist=m.bhist||[]).push({t:NOWT(),who:ED_WHO(),own:1,from,to:t.value});CRM_save(m);render();toast(`已指派給 ${t.value}`);return;}
   if(t.dataset.b){const m=M.find(y=>y.id===t.dataset.b);const from=m.booking.st;(m.bhist=m.bhist||[]).push({t:NOWT(),who:ED_WHO(),from,to:t.value});m.booking.st=t.value;if(t.value==='成交'){m.status='已成交';ensureProject(m);log(`會員 ${m.id} 已成交並轉入工程承包`);}CRM_save(m);render();toast(`${m.name} 的預約改為「${t.value}」`);}
   if(t.dataset.s){t.checked?off.delete(t.dataset.s):off.add(t.dataset.s);render();}
