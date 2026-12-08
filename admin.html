@@ -619,12 +619,12 @@ function side(){const col=SIDE_COL&&WIDE.matches,app=document.querySelector('.ap
     const RL=[['dash','數據總覽',['dash','ana'],ICO['dash'],''],
       ['ai','AI 用量與成本',['ai'],ICO['ai'],''],
       ['members','會員',['members','member','book','bkv','feed','mlog'],ICO['members'],newc+pend],
-      ['pay','金流與訂單',['pay','pov'],ICO['pay'],payN],
+      ['pay','訂單記錄',['pay','pov'],ICO['pay'],payN],
       ['styles','風格圖庫',['styles'],ICO['styles'],''],
       ['acct','帳號與權限',['acct','audit'],ICO['acct'],''],
       ['contracting','工程承包（第二階段）',['contracting'],ICO['contracting'],CT_DB.jobs.length]];
     $('side').innerHTML=`<div class="siderail">${sideTog(true)}<nav class="rail" aria-label="主選單">${RL.map(([k,t,vs,d,c])=>`<button class="rl ${vs.includes(A.view)?'on':''}" data-a="rail:${k}" aria-label="${t}" data-tip="${t}"${vs.includes(A.view)?' aria-current="page"':''}>${ico(k,20)}${c?`<i>${c>99?'99+':c}</i>`:''}</button>`).join('')}</nav></div>`;return;}
-  const N=[['pay','金流與訂單',PAY_ORDERS().filter(o=>o.st==='付款失敗'||o.st==='待付款').length],['styles','風格圖庫','']];
+  const N=[['pay','訂單記錄',PAY_ORDERS().filter(o=>o.st==='付款失敗'||o.st==='待付款').length],['styles','風格圖庫','']];
   if(A.navView!==A.view){A.navView=A.view;A.navOpen=NAV_GRP(A.view);}
   const inData=NAV_GRP(A.view)==='data',dataOpen=A.navOpen==='data';
   const inMem=NAV_GRP(A.view)==='mem',memOpen=A.navOpen==='mem';
@@ -856,7 +856,7 @@ function styles(){const c={};M.forEach(m=>m.styles.forEach(k=>c[k]=(c[k]||0)+1))
   <div class="box"><h2>邱德光設計・實際案例</h2><p class="sub">3D 效果圖與完工實景對照，前台首頁與預約頁會用來說明第二階段。拖曳把手比較。</p><div class="cases">${[['living','客廳'],['green','電視主牆'],['dining','餐廚'],['bed','主臥']].map(([k,t])=>`<figure>${cmp(`<img src="img/${k}_3d.jpg" alt="${t} 3D 效果圖">`,`<img src="img/${k}_real.jpg" alt="${t} 完工實景">`,'3D 效果圖','完工實景')}<figcaption class="note">${t}</figcaption></figure>`).join('')}</div><p class="note" style="margin-top:8px">照片取自 TK 設計流程簡報（邱德光設計）。</p></div>`;}
 
 /* ---------- accounts ---------- */
-/* ---------- 金流與訂單（示意，方案與金流商待討論） ---------- */
+/* ---------- 訂單記錄（示意，方案與金流商待討論） ---------- */
 let PAY_CACHE=null;
 function PAY_ORDERS(){if(PAY_CACHE)return PAY_CACHE;
   const PL=[['點數包 100 點',300],['點數包 300 點',800],['月費',490],['年費',4900]];
@@ -877,7 +877,7 @@ function PAY_GW(o){const h=parseInt(o.no.slice(-2),10)||0,tx='TX'+o.no.slice(2)+
 function PAY_NOTES(){return dbGet().payNotes||{};}
 function pov(){const o=PAY_ORDERS().find(x=>x.no===A.po);if(!o)return '<div class="box empty">找不到這筆訂單。</div>';const m=o.m,g=PAY_GW(o),N=PAY_NOTES()[o.no]||[];
   const H=[[o.t,'建立訂單',`${o.plan} · NT$ ${o.amt.toLocaleString()} · ${o.via}`,'訂單'],[g.at,o.st==='待付款'?'等待付款':'金流商回傳',o.st==='付款失敗'?`付款失敗，${g.msg}（代碼 ${g.code}）`:g.msg,'金流'],...N.map(n=>[n.t,n.who,n.txt,'備註'])].sort((x,y)=>y[0]-x[0]);
-  return `<button class="back" data-a="go:pay">← 回到金流與訂單</button>
+  return `<button class="back" data-a="go:pay">← 回到訂單記錄</button>
   <div class="head"><div><div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap"><h1>${o.no}｜訂單明細</h1><button class="mlink" data-a="open:${m.id}">查看會員資料 →</button></div><p>${esc(m.name)} · ${fmtT(o.t)} 建立 · 目前狀態 <span class="st ${PAY_SC[o.st]}">${o.st}</span></p></div></div>
   <div class="bkgrid"><div class="bkmain">
   ${o.st==='付款失敗'?`<div class="box payfail"><h2>付款失敗原因</h2><p class="pfmsg">${esc(g.msg)}</p><dl><dt>回應代碼</dt><dd>${g.code}</dd><dt>回傳時間</dt><dd>${fmtT(g.at)}</dd><dt>建議處理</dt><dd>${esc(g.fix)}</dd></dl><p class="note" style="margin-top:10px">付款失敗的訂單已失效，會員維持免費；會員重新付款會產生新訂單。</p></div>`:''}
@@ -886,13 +886,13 @@ function pov(){const o=PAY_ORDERS().find(x=>x.no===A.po);if(!o)return '<div clas
   <div class="box bkinfo" role="complementary" aria-label="訂單資訊"><h3>訂單</h3><dl><dt>訂單編號</dt><dd>${o.no}</dd><dt>方案</dt><dd>${o.plan}</dd><dt>金額</dt><dd>NT$ ${o.amt.toLocaleString()}</dd><dt>付款方式</dt><dd>${o.via}</dd><dt>狀態</dt><dd><span class="st ${PAY_SC[o.st]}">${o.st}</span></dd><dt>電子發票</dt><dd>${o.inv||'—'}</dd><dt>建立時間</dt><dd>${fmtT(o.t)}</dd></dl>
   <h3>金流商回傳</h3><dl><dt>交易序號</dt><dd>${g.tx}</dd><dt>回應代碼</dt><dd>${g.code}</dd><dt>訊息</dt><dd>${esc(g.msg)}</dd></dl>
   <h3>會員</h3><dl><dt>姓名</dt><dd>${esc(m.name)}</dd><dt>手機</dt><dd>${maskP(m.phone)}</dd><dt>會員編號</dt><dd>${m.id}</dd></dl></div></div>`;}
-function pay(){if(!can(5))return '<div class="box empty">目前身分不能查看金流與訂單。</div>';
+function pay(){if(!can(5))return '<div class="box empty">目前身分不能查看訂單記錄。</div>';
   const O=PAY_ORDERS(),paid=O.filter(o=>o.st==='已付款'),rev=paid.reduce((a,o)=>a+o.amt,0),refund=O.filter(o=>o.st==='已退款');
   const payers=new Set(paid.map(o=>o.m.id)).size,todo=O.filter(o=>o.st==='待付款'||o.st==='付款失敗');
   const SC={'已付款':'s2','待付款':'s0','付款失敗':'s1','已退款':'s4'};
   const L=A.pf?O.filter(o=>o.st===A.pf):O;
   return `<div class="head"><div><h1>近 30 天營收約 NT$ ${rev.toLocaleString()}</h1><p>已付款 ${paid.length} 筆 · 付費會員 ${payers} 位 · <b style="color:var(--brass)">待處理 ${todo.length}</b>（待付款 ${O.filter(o=>o.st==='待付款').length}・付款失敗 ${O.filter(o=>o.st==='付款失敗').length}） · 已退款 ${refund.length} 筆 NT$ ${refund.reduce((a,o)=>a+o.amt,0).toLocaleString()}<br><span class="note">方案、價格與金流商仍待討論，以下為示意資料</span></p></div></div>
-  <div class="box"><div class="vh"><div><h2 style="margin:0">訂單紀錄</h2><p class="sub">每筆付款都對應一張訂單；只有金流商回傳並經後台驗證，狀態才會變成「已付款」並開立電子發票。</p></div>
+  <div class="box"><div class="vh"><div><h2 style="margin:0">訂單列表</h2><p class="sub">每筆付款都對應一張訂單；只有金流商回傳並經後台驗證，狀態才會變成「已付款」並開立電子發票。</p></div>
   <div class="tools">${['','已付款','待付款','付款失敗','已退款'].map(s=>`<button class="btn ${A.pf===s?'':'ghost'} sm" data-a="pf:${s}">${s||'全部'} ${s?O.filter(o=>o.st===s).length:O.length}</button>`).join('')}</div></div>
   ${L.length?`<div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>訂單編號</th><th>會員</th><th>方案</th><th style="text-align:right">金額</th><th>付款方式</th><th>狀態</th><th>電子發票</th><th>時間</th></tr></thead><tbody>${L.map(o=>`<tr class="rw" data-a="po:${o.no}" tabindex="0"><td data-l="訂單編號">${o.no}</td><td class="nm" data-l="會員"><b>${esc(o.m.name)}</b><span>${maskP(o.m.phone)}</span></td><td data-l="方案">${o.plan}</td><td data-l="金額" style="text-align:right;white-space:nowrap">NT$ ${o.amt.toLocaleString()}</td><td data-l="付款方式">${o.via}</td><td data-l="狀態"><span class="st ${SC[o.st]}">${o.st}</span>${o.st==='付款失敗'?`<div class="note" style="margin-top:3px">${esc(PAY_GW(o).msg)}</div>`:''}${(PAY_NOTES()[o.no]||[]).length?`<div class="note" style="margin-top:3px">📝 ${(PAY_NOTES()[o.no]||[]).length} 則備註</div>`:''}</td><td data-l="電子發票">${o.inv||'—'}</td><td data-l="時間" style="white-space:nowrap">${fmtT(o.t)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">這個狀態目前沒有訂單。</div>'}</div>
   <div class="grid2"><div class="box"><h2>待討論事項</h2><p class="sub">定案後再接上真正的金流商</p><ul style="margin:8px 0 0;padding-left:20px;line-height:1.9"><li>方案：月費／年費／點數包</li><li>金流帳號由杰初或新達開立</li><li>金流商：綠界／藍新／LINE Pay</li><li>是否支援自動續訂、退款規則</li></ul></div>
