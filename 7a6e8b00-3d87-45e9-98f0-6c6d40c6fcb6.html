@@ -383,7 +383,7 @@ button:hover{filter:brightness(0.96)}
     <section id="rS2" style="display: none; flex-direction: column; gap: 16px"></section>
     <section style="display: flex; flex-direction: column; gap: 16px">
       <h2 style="margin: 0; font-family: 'Noto Serif TC', serif; font-size: 26px">視覺美學渲染圖</h2>
-      <div class="rup" id="rUp"><figure><img src="img/living_real.jpg" alt="彩色渲染示意"><figcaption>付費後的彩色渲染示意</figcaption></figure><span><b>下面是依你選的「<span data-sty>風格</span>」挑出的預設線稿。</b>升級後，AI 會直接用你剛剛的回答，生成你家的彩色渲染圖，不用重答；每期 100 張起。也可以先用 1 點試生一張。</span><a href="#member-plan">看付費方案</a></div>
+      <div class="rup" id="rUp"><figure><img src="img/living_real.jpg" alt="彩色渲染示意"><figcaption>付費後的彩色渲染示意</figcaption></figure><span><b>下面是依你選的「<span data-sty>風格</span>」挑出的預設線稿。</b>升級後，AI 會直接用你剛剛的回答，生成你家的彩色渲染圖，不用重答；每期 100 張起。</span><a href="#member-plan">看付費方案</a></div>
       <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="jcSketch" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feConvolveMatrix order="3" kernelMatrix="-1 -1 -1 -1 8 -1 -1 -1 -1" preserveAlpha="true"/><feComponentTransfer><feFuncR type="linear" slope="-5" intercept="1"/><feFuncG type="linear" slope="-5" intercept="1"/><feFuncB type="linear" slope="-5" intercept="1"/></feComponentTransfer></filter></svg>
       <div id="rRenders" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px">
         <figure style="margin: 0; display: flex; flex-direction: column; gap: 10px">
@@ -639,8 +639,8 @@ window.addEventListener("hashchange",maybeStart);
 renderStages();renderProfile();maybeStart();
 
 </script>
-<script src="front.js?v=20261208a"></script>
-<script src="member.js?v=20261207b"></script>
+<script src="front.js?v=20261208b"></script>
+<script src="member.js?v=20261208a"></script>
 <script src="rdkit.js?v=20261208e"></script>
 <script>
 /* ===================== 使用者 / RD 切換（rdkit.js） =====================
@@ -658,7 +658,7 @@ var SPEC={
   rules:['註冊前對話只暫存在分頁（sessionStorage），註冊後才併入會員資料','答完 9 題產生「中心思想」，可查看風格概念報告','可重新開始（清除答案與報告）'],
   api:['GET /kb','PUT /me/consult {answers, qi, qa}','POST /ai/ask {question, context}']},
  result:{t:'風格概念報告',r:'#result',perm:'會員',d:['report（風格概念、色票、渲染圖）','member.plan / points','sketch（預設線稿）'],
-  f:[['風格概念','依回答與中心思想由 AI 產生'],['渲染圖','免費：依「風格 × 空間」顯示預設黑白線稿；付費：AI 彩色渲染'],['試生','免費會員用 1 點試生一張彩色（註冊送 3 點）'],['平面方案','設計師推送的平面方案與定案'],['軟裝方案','平面定案後啟動']],
+  f:[['風格概念','依回答與中心思想由 AI 產生'],['渲染圖','免費：依「風格 × 空間」顯示預設黑白線稿；付費：AI 彩色渲染'],['試生','付費方案或付費購買的點數'],['平面方案','設計師推送的平面方案與定案'],['軟裝方案','平面定案後啟動']],
   rules:['免費與付費是二選一：付費會員看彩色，取代線稿','各方案每期 AI 張數：免費 0、進階 100、專業 300；超過改扣點數','線稿只用後台「已上架」的圖'],
   api:['POST /ai/report','POST /ai/renders {style, space, tone}','POST /me/points/use {n:1}']},
  member:{t:'會員中心・首頁',r:'#member',perm:'會員（未登入會先跳登入）',d:['member','case（預約進度）','notices'],
@@ -684,7 +684,7 @@ RDKit.init({key:'front',hidden:true,label:'前台檢視',title:'杰初 AI 大師
    {id:'s1',t:'交付物與如何使用',html:'<table><thead><tr><th>項目</th><th>說明</th></tr></thead><tbody><tr><td><code>'+e(file)+'</code></td><td>本檔：使用者版（屋主前台）＋ RD 版（本文件），右下角切換。</td></tr><tr><td><code>front.js</code> · <code>member.js</code></td><td>報告、渲染、問邱大師 · 右上角會員資訊與會員中心</td></tr><tr><td><code>?mode=rd</code></td><td>直接開 RD 版</td></tr><tr><td><code>?embed=1</code></td><td>只渲染畫面、不顯示切換鈕（供互動原型內嵌）</td></tr><tr><td><code>rdkit.js</code> · <code>kb.js</code></td><td>切換與交接文件共用元件 · 共用資料存取與邱大師題庫</td></tr></tbody></table><div class="note2">對話與報告頁需要會員身分：在原型裡未登入時會先跳註冊（示範登入，不會真的連到 LINE / Google）。</div>'},
    {id:'routes',t:'頁面清單與路由',html:'<table><thead><tr><th>區塊</th><th>頁面</th><th>路由</th><th>權限</th></tr></thead><tbody>'+all.map(function(x){var S=SPEC[x[1]];return '<tr><td>'+x[0]+'</td><td><a href="#rd-'+x[1]+'" style="color:inherit">'+S.t+'</a></td><td><code>'+e(S.r)+'</code></td><td>'+S.perm+'</td></tr>';}).join('')+'</tbody></table>'},
    {id:'pages',t:'各頁規格',html:K.pages({spec:SPEC,changes:CHANGES,groups:G,openable:OPEN},from)},
-   {id:'member',t:'會員、方案與點數',html:'<table><thead><tr><th>項目</th><th>規則</th></tr></thead><tbody><tr><td>註冊</td><td>按「開始與 AI 大師對話」先註冊（LINE / Google），再進入對話；註冊前的暫存資料在註冊時併入</td></tr><tr><td>免費會員</td><td>看依風格的預設黑白線稿（例：日式看日式預設），不打 AI</td></tr><tr><td>付費會員</td><td>AI 彩色渲染取代線稿（二選一，不是兩者都給）</td></tr><tr><td>點數</td><td>註冊送 3 點；1 點試生一張彩色；方案張數用完改扣點數</td></tr><tr><td>方案與金流</td><td><span class="tg wait">待討論</span> 傾向點數制，點數包體驗參考 LINE Points</td></tr></tbody></table>'},
+   {id:'member',t:'會員、方案與點數',html:'<table><thead><tr><th>項目</th><th>規則</th></tr></thead><tbody><tr><td>註冊</td><td>按「開始與 AI 大師對話」先註冊（LINE / Google），再進入對話；註冊前的暫存資料在註冊時併入</td></tr><tr><td>免費會員</td><td>看依風格的預設黑白線稿（例：日式看日式預設），不打 AI</td></tr><tr><td>付費會員</td><td>AI 彩色渲染取代線稿（二選一，不是兩者都給）</td></tr><tr><td>點數</td><td>點數一律付費購買（免費會員沒有贈點）；方案張數用完改扣點數</td></tr><tr><td>方案與金流</td><td><span class="tg wait">待討論</span> 傾向點數制，點數包體驗參考 LINE Points</td></tr></tbody></table>'},
    {id:'sync',t:'與業務後台的資料連動',html:'<ul class="tick"><li>會員資料、問答、渲染紀錄、預約，後台「會員名單 / 會員明細 / 預約管理」都看得到。</li><li>後台改預約狀態 → 會員中心進度與通知即時更新（storage 事件）。</li><li>後台「風格圖庫」上下架風格、上架預設線稿 → 前台首頁與報告只顯示上架中的項目。</li><li>原型資料存在瀏覽器，正式版改接共用資料庫；API 路徑為建議命名，待後端確認。</li></ul>'}];}});
 })();
 </script>
