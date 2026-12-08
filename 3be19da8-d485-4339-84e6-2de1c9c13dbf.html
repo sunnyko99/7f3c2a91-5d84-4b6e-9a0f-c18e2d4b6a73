@@ -132,6 +132,9 @@ figcaption b{color:var(--ink)}
 .arch .r-s{fill:var(--site);stroke:var(--siteL);stroke-width:1.5}
 .arch .r-p{fill:var(--pay);stroke:var(--payL);stroke-width:1.5}
 .arch .r-x{fill:var(--bg);stroke:var(--line);stroke-width:1.5}
+.arch .r-todo{fill:var(--prop);stroke:var(--propL);stroke-width:2;stroke-dasharray:6 4}
+.arch .st-todo{font-size:12.5px;font-weight:600;fill:var(--propL)}
+.todo-hl{color:var(--propL);font-weight:600;background:var(--prop);padding:0 4px;border-radius:4px}
 .arch .grp{fill:none;stroke:var(--line);stroke-dasharray:5 4}
 .arch .gl{font-size:12px;fill:var(--ink3)}
 </style>
@@ -179,9 +182,9 @@ figcaption b{color:var(--ink)}
     <text class="tt" x="795" y="219" text-anchor="middle">金流商</text>
     <text class="st" x="795" y="239" text-anchor="middle">付款頁 ＋ Webhook 回傳</text>
 
-    <rect class="r-x" x="690" y="274" width="210" height="58" rx="9"/>
+    <rect class="r-todo" x="690" y="274" width="210" height="58" rx="9"/>
     <text class="tt" x="795" y="299" text-anchor="middle">電子發票</text>
-    <text class="st" x="795" y="319" text-anchor="middle">付款成功後開立（待討論）</text>
+    <text class="st-todo" x="795" y="319" text-anchor="middle">付款成功後開立（待討論）</text>
 
     <line class="ln" x1="170" y1="80" x2="208" y2="80" marker-end="url(#ah)"/>
     <line class="ln" x1="170" y1="298" x2="208" y2="298" marker-end="url(#ah)"/>
@@ -306,7 +309,7 @@ figcaption b{color:var(--ink)}
       <div class="link blank"></div><div class="blank"></div>
     </div>
     <div class="row">
-      <div class="box okb"><b>⑥ 開通付費權限</b><span>開立電子發票（待討論）、通知用戶，回到網站看彩色渲染</span></div>
+      <div class="box okb"><b>⑥ 開通付費權限</b><span><span class="todo-hl">開立電子發票（待討論）</span>、通知用戶，回到網站看彩色渲染</span></div>
       <div class="link blank"></div><div class="blank"></div>
     </div>
   </div>
