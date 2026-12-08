@@ -657,7 +657,7 @@ function dash(){
   const F=[['訪客（示意）',Math.round(M.length*3.6)],['註冊會員',n],['完成房屋資料',M.filter(m=>!incomplete(m)).length],['生成第一張',M.filter(m=>m.gens.length).length],['生成平面圖',M.filter(m=>m.hasPlan).length],['預約諮詢',bk]];
   const sc={};M.forEach(m=>m.styles.forEach(k=>sc[k]=(sc[k]||0)+1));const sk=Object.keys(sc).sort((a,b)=>sc[b]-sc[a]);const smax=sc[sk[0]]||1;
   const bc=PQ[2][2].map(b=>[b,M.filter(m=>m.budget===b).length]);const bmax=Math.max(1,...bc.map(x=>x[1]));
-  const MAIN=`${PT('會員經營總覽',{desc:`先補齊會員資料、安排聯絡追蹤；預約、收費與施工列為後續承接。`,right:`<button class="btn brass" data-a="leadlist">查看待聯絡會員 ${newc}</button><button class="btn ghost" data-a="go:members">開啟會員名單</button>`})}
+  const MAIN=`${PT('會員經營總覽',{right:`<button class="btn brass" data-a="leadlist">查看待聯絡會員 ${newc}</button><button class="btn ghost" data-a="go:members">開啟會員名單</button>`})}
   <div class="kpis"><div class="kpi"><span>會員總數</span><b>${n}</b><small>近 7 天新增 ${wk} 位（前 7 天 ${pwk} 位）</small></div><div class="kpi act"><span>新名單待聯絡</span><b>${newc}</b><small>建議 48 小時內安排跟進</small></div><div class="kpi"><span>資料待補齊</span><b>${incompleteN}</b><small>屋況、坪數、預算、時程或縣市未完整</small></div><div class="kpi"><span>已同意行銷聯絡</span><b>${M.filter(m=>m.mkt).length}</b><small>聯絡前仍請依會員同意範圍處理</small></div></div>
   <div class="box"><div class="vh"><div><h2 style="margin:0">待聯絡會員</h2><p class="sub">先處理新加入且尚未完成首次聯絡的名單；點選會員可查看資料並新增跟進紀錄。</p></div><button class="btn ghost sm" data-a="leadlist">查看全部待聯絡</button></div>
   ${leads.length?`<div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>會員／聯絡方式</th><th>房屋與預算</th><th>註冊</th><th>狀態</th><th>負責</th><th></th></tr></thead><tbody>${leads.map(row).join('')}</tbody></table></div>`:'<div class="empty">目前沒有新名單待聯絡。</div>'}</div>
