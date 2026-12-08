@@ -21,7 +21,7 @@ var CSS=[
 ".vsw .seg button[aria-pressed=true]{background:#2f6bf6;color:#fff;box-shadow:0 3px 8px rgba(47,107,246,.4)}",
 ".vsw .seg button:focus-visible{outline:2px solid #2f6bf6;outline-offset:2px}",
 ".vsw .vh2{color:#475569;max-width:250px;font-size:13px}",
-"@media(max-width:820px){.vsw{left:12px;right:12px;bottom:12px;justify-content:space-between;gap:10px}.vsw .vh2{display:none}.vsw .seg button{min-width:0;padding:9px 16px}}",
+"@media(max-width:820px){.vsw{right:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:4px;gap:0;border-radius:14px}.vsw b,.vsw .vh2{display:none}.vsw .seg{padding:3px}.vsw .seg button{min-width:0;padding:8px 14px;font-size:14px}body:not(.rdk-rd){padding-bottom:76px}html.rdk-embed body{padding-bottom:0}}",
 ".vsw[hidden]{display:none!important}",
 "body.rdk-rd>*:not(.rdd):not(.vsw):not(script):not(style){display:none!important}",
 "body.rdk-rd{background:#eceef2!important;overflow:auto!important}",
