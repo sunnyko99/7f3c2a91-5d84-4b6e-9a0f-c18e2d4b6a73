@@ -292,6 +292,7 @@ body.need-login .app,body.need-login .mbar{display:none!important}
 .lghelp{margin:0;text-align:center}.lgdemo{border-top:1px dashed var(--line);padding-top:10px;display:grid;gap:6px}.lgdemo div{display:flex;flex-wrap:wrap;gap:6px}
 .lgdemo button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 10px;font-size:13px;cursor:pointer;color:var(--ink)}.lgdemo button:hover{border-color:var(--brass)}
 .ubar .uout{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:4px 10px;font-size:13px;cursor:pointer;color:var(--ink);margin-left:4px}.ubar .uout:hover{border-color:var(--brass)}
+.fe0{display:grid;gap:4px;justify-items:center;text-align:center;padding:36px 16px}.fe0 b{font-size:16px;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -829,12 +830,12 @@ function feed(){const q=A.fq||'',ty=A.ft||'',rg=A.fr||'7';const since=rg==='all'
   const act=new Set(inR.map(e=>e.m.id)).size,gen=inR.filter(e=>e.ty==='AI 生成'||e.ty==='保存版本').length,bk=inR.filter(e=>e.ty==='預約').length,reg=inR.filter(e=>e.ty==='註冊').length;
   const RL={'1':'今天','7':'近 7 天','30':'近 30 天','all':'全部'};
   return `${PT('會員紀錄',{desc:`屋主在前台做的每一件事 · 點一列看這位會員的所有紀錄 · 後台人員的動作請看「帳號與權限 › 操作紀錄」`})}
-  <div class="kpis"><div class="kpi"><span>${RL[rg]}有動作的會員</span><b>${act}</b></div><div class="kpi"><span>新註冊</span><b>${reg}</b></div><div class="kpi"><span>AI 生成</span><b>${gen}</b></div><div class="kpi"><span>送出預約</span><b>${bk}</b></div></div>
+  <div class="kpis">${[['all',`${RL[rg]}有動作的會員`,act],['註冊','新註冊',reg],['AI 生成','AI 生成',gen],['預約','送出預約',bk]].map(([k,t,n])=>`<button class="kpi kpib ${A.fshow&&A.fk===k?'on':''}" data-a="fek:${k}"><span>${t}</span><b>${n}</b><small style="color:var(--mute)">點選查看紀錄</small></button>`).join('')}</div>
   <div class="tools fbar" role="search" aria-label="篩選會員紀錄"><input type="search" id="fq" placeholder="搜尋姓名、手機或會員編號" value="${esc(q)}" aria-label="搜尋會員">
   <select data-fe="ft" aria-label="動作類型"><option value="">動作：全部</option>${FE_T.map(t=>`<option ${t===ty?'selected':''}>${t}</option>`).join('')}</select>
   <select data-fe="fr" aria-label="期間">${Object.entries(RL).map(([k,t])=>`<option value="${k}" ${k===rg?'selected':''}>期間：${t}</option>`).join('')}</select>
-  ${q||ty||rg!=='7'?'<button class="btn ghost sm" data-a="feclear">清除篩選</button>':''}</div>
-  <div class="box">${L.length?`<div class="scroll"><table class="stack"><thead><tr><th style="width:8em">時間</th><th style="width:13em">會員</th><th style="width:8em">動作</th><th>內容</th></tr></thead><tbody>${L.slice(pg*per,pg*per+per).map(e=>`<tr class="rw" data-a="mlog:${e.m.id}" tabindex="0"><td data-l="時間" style="white-space:nowrap">${fmtT(e.t)}</td><td class="nm" data-l="會員"><b>${esc(e.m.name)}</b><span>${maskP(e.m.phone)}</span></td><td data-l="動作"><span class="tg">${e.ty}</span></td><td data-l="內容">${esc(e.x)}</td></tr>`).join('')}</tbody></table></div>
+  <button class="btn sm" data-a="fego">查詢</button>${A.fshow||q||ty||rg!=='7'?'<button class="btn ghost sm" data-a="feclear">清除</button>':''}</div>
+  <div class="box">${!A.fshow?'<div class="empty fe0"><b>還沒有查詢</b>點上方數字卡，或設定搜尋、動作與期間後按「查詢」，就會列出紀錄。</div>':L.length?`<div class="scroll"><table class="stack"><thead><tr><th style="width:8em">時間</th><th style="width:13em">會員</th><th style="width:8em">動作</th><th>內容</th></tr></thead><tbody>${L.slice(pg*per,pg*per+per).map(e=>`<tr class="rw" data-a="mlog:${e.m.id}" tabindex="0"><td data-l="時間" style="white-space:nowrap">${fmtT(e.t)}</td><td class="nm" data-l="會員"><b>${esc(e.m.name)}</b><span>${maskP(e.m.phone)}</span></td><td data-l="動作"><span class="tg">${e.ty}</span></td><td data-l="內容">${esc(e.x)}</td></tr>`).join('')}</tbody></table></div>
   <div class="pager"><span>共 ${L.length} 筆 · 第 ${pg+1} / ${pages} 頁</span><button class="btn ghost sm" data-a="fpg:-1" ${pg?'':'disabled'}>上一頁</button><button class="btn ghost sm" data-a="fpg:1" ${pg<pages-1?'':'disabled'}>下一頁</button></div>`:'<div class="empty">這個條件下沒有紀錄，試著放寬期間或動作類型。</div>'}</div>`;}
 
 function mlog(){const m=M.find(x=>x.id===A.cur);if(!m)return '<div class="box empty">找不到這位會員。</div>';const ev=frontEv(m),ty=A.mt||'';const L=ty?ev.filter(e=>e[2]===ty):ev;
@@ -1070,7 +1071,7 @@ function render(){
   restore.forEach(([id,v])=>{const el=document.getElementById(id);if(!el)return;if(el.type==='checkbox'||el.type==='radio')el.checked=v;else el.value=v;});DF_mark();}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const [a,v]=t.dataset.a.split(/:(.*)/s);
   if(a==='close'&&e.target!==t)return;
-  if(a==='go'){A.view=v;A.edit=null;A.delAsk=false;render();scrollTo(0,0);}
+  if(a==='go'){if(v==='feed'){A.fshow=false;A.fk=null;}A.view=v;A.edit=null;A.delAsk=false;render();scrollTo(0,0);}
   if(a==='leadlist'){A.view='members';A.f.status='新名單';A.page=0;render();scrollTo(0,0);}
   if(a==='pendingbook'){A.view='book';A.bf='待聯絡';render();scrollTo(0,0);}
   if(a==='rail'){if(v==='contracting'){A.view='contracting';A.ctView='board';A.ctJob=null;}else{A.view=v;}A.edit=null;A.delAsk=false;render();scrollTo(0,0);return;}
@@ -1089,7 +1090,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
   if(a==='bknote'){const el=$('bkn'),x=el.value.trim();if(!x){el.focus();toast('請先輸入紀錄內容');return;}const m=M.find(y=>y.id===v);(m.bhist=m.bhist||[]).push({t:NOWT(),who:ED_WHO(),note:x});if(m.booking.st==='待聯絡'){const from=m.booking.st;m.booking.st='已聯絡';m.bhist.push({t:NOWT()+1,who:ED_WHO(),from,to:'已聯絡'});}CRM_save(m);render();toast('已儲存紀錄');return;}
   if(a==='bk'){A.cur=v;A.view='bkv';render();scrollTo(0,0);return;}
   if(a==='mlog'){A.cur=v;A.mt='';A.view='mlog';render();scrollTo(0,0);return;}
-  if(a==='feclear'){A.fq='';A.ft='';A.fr='7';A.fp=0;render();return;}
+  if(a==='feclear'){A.fq='';A.ft='';A.fr='7';A.fp=0;A.fshow=false;A.fk=null;render();return;}
+  if(a==='fego'){A.fshow=true;A.fk=null;A.fp=0;render();return;}
+  if(a==='fek'){A.fshow=true;A.fk=v;A.ft=v==='all'?'':v;A.fp=0;render();return;}
   if(a==='fpg'){A.fp=(A.fp||0)+(+v);render();scrollTo(0,0);return;}
   if(a==='auclear'){A.aw='';A.at='';render();return;}
   if(a==='contractToggle'){NAV_toggle('contract','contracting');return;}
@@ -1131,6 +1134,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('#main button,#ma
 ['input','change'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest('#main'))DF_mark();}));
 addEventListener('beforeunload',e=>{if(DF_list().length){e.preventDefault();e.returnValue='';}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[data-a]'))e.target.click();if(e.key==='Escape'&&A.modal){A.modal=null;render();}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='fq'){A.fshow=true;A.fk=null;A.fp=0;render();const q=$('fq');if(q)q.focus();}});
 document.addEventListener('input',e=>{if(e.target.id==='fq'){A.fq=e.target.value;A.fp=0;const pos=e.target.selectionStart;render();const q=$('fq');q.focus();q.setSelectionRange(pos,pos);return;}if(e.target.id==='q'){A.q=e.target.value;A.page=0;const pos=e.target.selectionStart;render();const q=$('q');q.focus();q.setSelectionRange(pos,pos);}});
 document.addEventListener('input',e=>{if(e.target.matches('.cmp input'))e.target.closest('.cmp').style.setProperty('--x',e.target.value+'%');});
 document.addEventListener('change',e=>{const t=e.target;
