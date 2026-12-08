@@ -283,10 +283,25 @@ tr.acoff td{opacity:.55}.nm span{display:block}
 .ubar b{color:var(--ink)}.ubar .uav{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--deep);color:#fff;font:700 13px "Noto Sans TC"}
 .ubar .urole{border:1px solid var(--line);border-radius:999px;padding:1px 9px;font-size:12px}
 @media(max-width:820px){.ubar{margin:0 0 8px}}
+body.need-login .app,body.need-login .mbar{display:none!important}
+.login{min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(160deg,var(--deep),#1f2a25)}.login[hidden]{display:none}
+.lgcard{width:min(400px,100%);background:var(--card);border-radius:18px;padding:28px 26px;display:grid;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.lgbrand{display:flex;align-items:center;gap:10px}.lglogo{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--deep);color:#fff;font:700 18px "Noto Serif TC"}
+.lgbrand b{display:block;font:700 17px "Noto Serif TC"}.lgbrand small{color:var(--mute);font-size:12px}
+.lgcard h1{font-size:22px;margin:8px 0 0}.lgcard input{width:100%}.lgcard .err{color:#b3412e;margin:0;min-height:1.2em;font-size:14px}
+.lghelp{margin:0;text-align:center}.lgdemo{border-top:1px dashed var(--line);padding-top:10px;display:grid;gap:6px}.lgdemo div{display:flex;flex-wrap:wrap;gap:6px}
+.lgdemo button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 10px;font-size:13px;cursor:pointer;color:var(--ink)}.lgdemo button:hover{border-color:var(--brass)}
+.ubar .uout{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:4px 10px;font-size:13px;cursor:pointer;color:var(--ink);margin-left:4px}.ubar .uout:hover{border-color:var(--brass)}
 </style>
 </head>
 <body>
 <div class="mbar" id="mbar"><button type="button" data-mnav aria-label="開啟選單" aria-controls="side" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><span class="mbt"><small>杰初 AI 設計師・後台</small><b id="mbarT">後台</b></span></div>
+<div class="login" id="login" hidden><form class="lgcard" id="lgForm" novalidate><div class="lgbrand"><span class="lglogo">杰</span><div><b>杰初 AI 設計師</b><small>業務後台</small></div></div><h1>登入後台</h1>
+<label class="fld">帳號（Email）<input id="lgMail" type="email" autocomplete="username" placeholder="name@jiechu.tw"></label>
+<label class="fld">密碼<input id="lgPw" type="password" autocomplete="current-password" placeholder="請輸入密碼"></label>
+<p class="err" id="lgErr" role="alert"></p><button class="btn" type="submit" style="width:100%">登入</button>
+<p class="note lghelp">忘記密碼或沒有帳號，請聯絡管理員。</p>
+<div class="lgdemo"><span class="note">示範帳號（點一下帶入）</span><div id="lgDemo"></div></div></form></div>
 <div class="app">
 <aside id="side"></aside>
 <div class="mback" data-mnav></div>
@@ -713,7 +728,7 @@ function side(){const col=SIDE_COL&&WIDE.matches,app=document.querySelector('.ap
   ${N.map(navBtn).join('')}
   <div class="navgroup"><button class="nv navtoggle ${inAcct?'on':''}" data-a="acctToggle" aria-expanded="${acctOpen?'true':'false'}" aria-controls="acctSub"><span class="nvl">${ico('acct')}帳號與權限</span><span class="chev">▶</span></button></div><div class="subnav" id="acctSub" ${acctOpen?'':'hidden'}><button class="${A.view==='acct'?'on':''}" data-a="go:acct">後台人員</button><button class="${A.view==='roles'?'on':''}" data-a="go:roles">角色權限</button><button class="${A.view==='audit'?'on':''}" data-a="go:audit">操作紀錄</button></div>
   <div class="navgroup"><button class="nv navtoggle ${inContract?'on':''}" data-a="contractToggle" aria-expanded="${contractOpen?'true':'false'}" aria-controls="contractSub"><span class="nvl">${ico('contracting')}<span>工程承包<small style="display:block;font-size:11px;opacity:.75;font-weight:400">第二階段・待後續訪談</small></span></span>${CT_DB.jobs.length?`<b>${CT_DB.jobs.length}</b>`:''}<span class="chev">▶</span></button></div><div class="subnav" id="contractSub" ${contractOpen?'':'hidden'}>${CT_nav()}</div>
-  <div class="role"><label for="role">目前身分（示意權限）</label><select id="role">${Object.keys(PERM).map(r=>`<option ${r===A.role?'selected':''}>${r}</option>`).join('')}</select></div>
+
   <div class="side-foot">資料為示意樣本，共 ${M.length} 位會員；正式版接前台會員資料庫。</div>`;}
 
 
@@ -983,8 +998,8 @@ const AC_P=[['看會員名單','會員名單、會員明細、預約管理、會
 const AC_ROLE={'管理員':'全部功能，含帳號與權限、刪除會員、改會員手機','業務':'杰初業務：聯絡與跟進會員','設計師':'外部合作設計師'};
 
 /* 右上角：歡迎光臨（依目前身分顯示該角色第一位啟用中的人員） */
-function ME(){const s=STAFF.find(x=>x[1]===A.role&&x[3]!==0)||STAFF.find(x=>x[1]===A.role)||[A.role,A.role];return {name:s[0],role:A.role};}
-function UBAR(){const me=ME();return `<div class="ubar"><span class="uav" aria-hidden="true">${esc(me.name.slice(0,1))}</span><span>歡迎光臨，<b>${esc(me.name)}</b></span><span class="urole">${esc(me.role)}</span></div>`;}
+function ME(){if(A.me)return {name:A.me[0],role:A.me[1],mail:A.me[2]};const s=STAFF.find(x=>x[1]===A.role&&x[3]!==0)||[A.role,A.role];return {name:s[0],role:A.role};}
+function UBAR(){const me=ME();return `<div class="ubar"><span class="uav" aria-hidden="true">${esc(me.name.slice(0,1))}</span><span>歡迎光臨，<b>${esc(me.name)}</b></span><span class="urole">${esc(me.role)}</span><button type="button" class="uout" data-a="logout">登出</button></div>`;}
 function acSee(r){const p=PERM[r],L=AC_P.map(([n,d],i)=>[p[i],d]);
   if(!p[0])L[0]=[0,'會員名單、會員明細、預約管理、會員紀錄'];
   if(p[0]&&!p[1])L[1]=[1,'手機只看得到部分號碼（0912-***-678）'];
@@ -994,10 +1009,10 @@ function acct(){const adm=A.role==='管理員',R=Object.keys(PERM);
   const form=A.acAdd&&adm?`<div class="box acform"><h2>新增人員</h2><div class="acf"><label class="fld">姓名<input id="acName" maxlength="20" placeholder="例如：陳小美"></label><label class="fld">登入帳號（Email）<input id="acMail" type="email" maxlength="60" placeholder="name@jiechu.tw"></label><label class="fld">角色<select id="acRole">${R.map(r=>`<option ${r==='業務'?'selected':''}>${r}</option>`).join('')}</select></label></div>${A.acErr?`<p class="err">${esc(A.acErr)}</p>`:''}<div class="tools" style="margin-top:12px;justify-content:flex-end"><button class="btn ghost" data-a="acCancel">取消</button><button class="btn" data-a="acSave">新增</button></div></div>`:'';
   return `${PT('後台人員',{desc:`可登入後台的人員與角色；各角色能看什麼請到「角色權限」設定`,right:adm&&!A.acAdd?`<button class="btn" data-a="acAdd">＋ 新增人員</button>`:''})}
   ${form}
-  <div class="box scroll"><h2>人員名單 <span class="note">${STAFF.filter(s=>s[3]!==0).length} 位啟用</span></h2><table class="stack"><thead><tr><th>姓名</th><th>登入帳號</th><th>角色</th><th>狀態</th><th></th></tr></thead><tbody>${STAFF.map((s,i)=>{const on=s[3]!==0,self=s[0]==='Sunny';return `<tr class="${on?'':'acoff'}"><td class="nm"><b>${esc(s[0])}</b>${s[1]==='設計師'?'<span>外部合作</span>':''}</td><td data-l="登入帳號">${esc(s[2])}</td><td data-l="角色">${adm&&!self?`<select data-acrole="${i}" aria-label="${esc(s[0])} 的角色">${R.map(r=>`<option ${r===s[1]?'selected':''}>${r}</option>`).join('')}</select>`:s[1]}</td><td data-l="狀態"><span class="st ${on?'s2':'s4'}">${on?'啟用':'停用'}</span></td><td>${adm&&!self?`<button class="btn ghost sm" data-a="acOn:${i}">${on?'停用':'啟用'}</button>`:''}</td></tr>`;}).join('')}</tbody></table>${adm?'':'<p class="note">目前身分只能查看；新增人員與設定權限限管理員。</p>'}</div>`;}
+  <div class="box scroll"><h2>人員名單 <span class="note">${STAFF.filter(s=>s[3]!==0).length} 位啟用</span></h2><table class="stack"><thead><tr><th>姓名</th><th>登入帳號</th><th>角色</th><th>狀態</th><th></th></tr></thead><tbody>${STAFF.map((s,i)=>{const on=s[3]!==0,self=s===A.me||(A.me&&s[2]===A.me[2]);return `<tr class="${on?'':'acoff'}"><td class="nm"><b>${esc(s[0])}</b>${s[1]==='設計師'?'<span>外部合作</span>':''}</td><td data-l="登入帳號">${esc(s[2])}</td><td data-l="角色">${adm&&!self?`<select data-acrole="${i}" aria-label="${esc(s[0])} 的角色">${R.map(r=>`<option ${r===s[1]?'selected':''}>${r}</option>`).join('')}</select>`:s[1]}</td><td data-l="狀態"><span class="st ${on?'s2':'s4'}">${on?'啟用':'停用'}</span></td><td>${adm&&!self?`<button class="btn ghost sm" data-a="acOn:${i}">${on?'停用':'啟用'}</button>`:''}</td></tr>`;}).join('')}</tbody></table>${adm?'':'<p class="note">目前身分只能查看；新增人員與設定權限限管理員。</p>'}</div>`;}
 function roles(){const adm=A.role==='管理員',R=Object.keys(PERM);
   return `${PT('角色權限',{desc:'勾選業務、設計師能做的事；下方即時列出各角色看得到的資料'})}
-  <div class="box scroll"><h2>權限設定</h2><table class="mx acmx"><thead><tr><th>權限</th>${R.map(r=>`<th>${r}</th>`).join('')}</tr></thead><tbody>${AC_P.map(([p],i)=>`<tr><td>${p}</td>${R.map(r=>`<td>${r==='管理員'||!adm?`<span class="${PERM[r][i]?'y':'n'}">${PERM[r][i]?'✓':'—'}</span>`:`<input type="checkbox" data-perm="${r}|${i}" ${PERM[r][i]?'checked':''} aria-label="${r}：${p}">`}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="note rdn">管理員固定全部可用；業務、設計師勾選後立即生效並存檔，左下「目前身分」切換可預覽。</p>${adm?'':'<p class="note">目前身分只能查看；設定權限限管理員。</p>'}</div>
+  <div class="box scroll"><h2>權限設定</h2><table class="mx acmx"><thead><tr><th>權限</th>${R.map(r=>`<th>${r}</th>`).join('')}</tr></thead><tbody>${AC_P.map(([p],i)=>`<tr><td>${p}</td>${R.map(r=>`<td>${r==='管理員'||!adm?`<span class="${PERM[r][i]?'y':'n'}">${PERM[r][i]?'✓':'—'}</span>`:`<input type="checkbox" data-perm="${r}|${i}" ${PERM[r][i]?'checked':''} aria-label="${r}：${p}">`}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="note rdn">管理員固定全部可用；業務、設計師勾選後立即生效並存檔，用該角色的帳號登入即可預覽。</p>${adm?'':'<p class="note">目前身分只能查看；設定權限限管理員。</p>'}</div>
   <h2 class="ach">各角色看得到的資料</h2>
   <div class="acgrid">${R.map(r=>`<div class="box accard"><h3>${r} <span class="note">${STAFF.filter(s=>s[1]===r&&s[3]!==0).length} 位</span></h3><p class="note">${AC_ROLE[r]}</p>${acSee(r)}</div>`).join('')}</div>`;}
 function auditAll(){const C=dbGet().crm||{},delIds=new Set(Object.entries(C).filter(([k,o])=>o.del&&o.delAt).map(([k])=>k.startsWith('LIVE-')?'M-LIVE':k));
@@ -1178,7 +1193,7 @@ const RD_SPEC={
  roles:{t:'角色權限',r:'#roles',perm:'查看：所有角色；勾選權限：管理員',d:['roles（業務、設計師的 6 項權限，管理員固定全開）'],f:[['權限表','看會員名單、看完整手機、匯出名單、改跟進狀態、管理風格圖庫、看 AI 成本'],['各角色看得到的資料','依勾選即時列出可看與不可看的資料']],rules:['勾選後立即生效並存檔，寫入操作紀錄','沒有「看會員名單」時，會員相關頁面顯示「目前身分不能查看會員資料」','沒有「看完整手機」時手機中間遮罩'],api:['GET /admin/roles','PUT /admin/roles/:role {perms}']},
  acct:{t:'後台人員',r:'#acct',perm:'查看：所有角色；新增人員、改角色、停用：管理員',d:['staff（姓名、帳號、角色、啟用）'],
   f:[['後台人員','姓名、角色、帳號'],['權限矩陣','看會員名單 / 看完整手機 / 匯出名單 / 改跟進狀態 / 管理風格圖庫 / 看 AI 成本']],
-  rules:['角色：管理員、業務、設計師（外部合作）','左下「目前身分」切換僅供原型示意權限'],
+  rules:['角色：管理員、業務、設計師（外部合作）','後台需登入；登入帳號決定角色與權限（示範版不檢查密碼）'],
   api:['GET /admin/staff','GET /admin/roles']},
  audit:{t:'操作紀錄',r:'#audit',d:['audit_logs','edlog','bhist'],
   f:[['篩選','人員、類型（查看 / 匯出 / 修改 / 刪除）'],['欄位','時間、人員、動作內容']],
@@ -1228,7 +1243,7 @@ RDKit.init({key:'admin',label:'後台檢視',
       <tr><td>線稿</td><td><span class="tg">缺圖</span> <span class="tg">待審</span> <span class="tg">已上架</span></td><td>上傳後先待審，審核通過才給前台</td></tr></tbody></table>
       <ul class="tick"><li>案件流程：前台註冊（LINE / Google）→ AI 問答 9 題 → 風格概念報告 → AI 渲染（免費線稿 / 付費彩色）→ 預約 → 後台聯絡、丈量 → 成交 → 工程承包（第二階段）。</li></ul>`},
     {id:'perm',t:'角色權限',html:`<table><thead><tr><th>權限</th>${Object.keys(PERM).map(r=>`<th>${r}</th>`).join('')}</tr></thead><tbody>${PL.map((p,i)=>`<tr><td>${p}</td>${Object.keys(PERM).map(r=>`<td>${PERM[r][i]?'✓':'—'}</td>`).join('')}</tr>`).join('')}<tr><td>改會員手機、刪除會員</td><td>✓</td><td>—</td><td>—</td></tr></tbody></table>`},
-    {id:'common',t:'共通規則',html:`<ul class="tick"><li>每頁版型一致：左側選單（可收合成圖示列）、上方功能標題列（麵包屑、說明、動作）、下方內容。</li><li>左側選單一次只展開一個群組，切頁時自動展開所屬群組。</li><li>未存檔保護：表單有變更時卡片標示、底部提示條；換頁跳確認，同頁重繪保留草稿。</li><li>手機號碼依權限遮罩；匯出、查看詳細、修改、刪除都寫入操作紀錄。</li><li>刪除一律軟刪除，保留刪除人與時間。</li></ul>`},
+    {id:'common',t:'共通規則',html:`<ul class="tick"><li>每頁版型一致：左側選單（可收合成圖示列）、上方功能標題列（麵包屑、說明、動作）、下方內容。</li><li>左側選單一次只展開一個群組，切頁時自動展開所屬群組。</li><li>未存檔保護：表單有變更時卡片標示、底部提示條；換頁跳確認，同頁重繪保留草稿。</li><li>後台需登入：帳號（Email）＋密碼，登入帳號決定角色與權限；右上角顯示「歡迎光臨」與登出。示範版不檢查密碼，正式版改接帳號系統（含忘記密碼、停用即失效）。</li><li>手機號碼依權限遮罩；匯出、查看詳細、修改、刪除都寫入操作紀錄。</li><li>刪除一律軟刪除，保留刪除人與時間。</li></ul>`},
     {id:'todo',t:'不做的功能與待討論',html:`<ul class="tick"><li><span class="tg wait">待討論</span> 付費方案與金流商：傾向點數制（AI 動作耗用不同），點數包體驗參考 LINE Points。</li><li><span class="tg p2">第二階段</span> 工程承包（統包 / 分工種），待後續訪談。</li><li>原型資料存在瀏覽器，正式版需共用資料庫與後端驗證；訪客數、AI 單價、訂單皆為示意。</li><li>API 路徑為建議命名，待後端確認。</li></ul>`}];}});
 
 /* ===== 帳號與權限：新增／停用人員、改角色、勾選權限 ===== */
@@ -1253,6 +1268,21 @@ function fromHash(){const h=location.hash.slice(1);if(['dash','ana','members','f
  const upd=()=>{const h=document.querySelector('#main .ptitle h1');$('mbarT').textContent=h?h.textContent.trim():'後台';
    const c=M.filter(m=>m.status==='新名單').length+M.filter(m=>m.booking&&m.booking.st==='待聯絡').length;let i=btn.querySelector('i');if(c){if(!i){i=document.createElement('i');btn.appendChild(i);}i.textContent=c>99?'99+':c;}else if(i)i.remove();};
  new MutationObserver(upd).observe($('main'),{childList:true});upd();}
+
+/* ===== 後台登入／登出（示範：帳號需為啟用中的後台人員，密碼不檢查；正式版改接帳號系統） ===== */
+const LG_EMBED=new URLSearchParams(location.search).get('embed')==='1';
+function LG_set(s){A.me=s;A.role=s[1];A.edit=null;A.delAsk=false;try{localStorage.setItem('jc_admin_login',s[2]);}catch(e){}}
+function LG_show(on){document.body.classList.toggle('need-login',on);$('login').hidden=!on;
+  if(on){$('lgDemo').innerHTML=STAFF.filter(x=>x[3]!==0).map(x=>`<button type="button" data-lgmail="${esc(x[2])}">${esc(x[0])}・${esc(x[1])}</button>`).join('');$('lgErr').textContent='';setTimeout(()=>$('lgMail').focus(),0);}}
+{let m='';try{m=localStorage.getItem('jc_admin_login')||'';}catch(e){}
+ const s=LG_EMBED?STAFF.find(x=>x[1]==='管理員'):STAFF.find(x=>x[2].toLowerCase()===m.toLowerCase()&&x[3]!==0);
+ if(s)LG_set(s);else LG_show(true);}
+$('lgForm').addEventListener('submit',e=>{e.preventDefault();const m=$('lgMail').value.trim(),pw=$('lgPw').value,s=STAFF.find(x=>x[2].toLowerCase()===m.toLowerCase());
+  const err=!m?'請輸入帳號':!pw?'請輸入密碼':!s?'找不到這個帳號':s[3]===0?'這個帳號已停用，請聯絡管理員':'';
+  if(err){$('lgErr').textContent=err;return;}
+  LG_set(s);$('lgPw').value='';LG_show(false);A.view='dash';log(`登入後台`);render();scrollTo(0,0);toast(`歡迎光臨，${s[0]}`);});
+document.addEventListener('click',e=>{const d=e.target.closest('[data-lgmail]');if(d){$('lgMail').value=d.dataset.lgmail;$('lgPw').value='demo';$('lgErr').textContent='';return;}
+  const o=e.target.closest('[data-a="logout"]');if(o){log('登出後台');const n=ME().name;A.me=null;try{localStorage.removeItem('jc_admin_login');}catch(err){}LG_show(true);toast(`${n} 已登出`);}});
 fromHash();addEventListener('hashchange',()=>{if(fromHash()){render();scrollTo(0,0);}});
 render();
 }
