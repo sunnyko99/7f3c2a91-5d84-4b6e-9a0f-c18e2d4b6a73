@@ -578,7 +578,7 @@ $("upFile").onchange=function(){var fs=[].slice.call(this.files);if(!fs.length)r
 document.addEventListener("click",function(e){var b=e.target.closest("[data-toast],[data-act]");if(!b)return;var t=b.getAttribute("data-toast");if(t){toast(t);return;}var a=b.getAttribute("data-act");
  if(a==="print")window.print();
  else if(a==="share"){var u=location.href;if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){toast("連結已複製，可以貼給家人。");},function(){toast("示範版：正式版會產生可分享的報告連結。");});else toast("示範版：正式版會產生可分享的報告連結。");}
- else if(a==="regen"){if(window.__isPaid&&!window.__isPaid()){window.__regen();return;}if(window.__ai){toast("邱大師 AI 正在換一種氛圍…");window.__genReport("這次換一種不同的氛圍與配色，但保留同樣的中心思想。").then(function(){window.__report();toast("已產生新的氛圍。");},function(){toast("AI 暫時無法回應，請稍後再試。");});}else{window.__regen();toast("正在換一種氛圍重新生成（Demo）…");}}
+ else if(a==="regen"){if(window.__rvLock&&window.__rvLock()){toast("付款後的彩色渲染圖由設計師確認後交給您。想調整的地方，跟邱大師的數位學生說，會整理好交給設計師。");return;}if(window.__isPaid&&!window.__isPaid()){window.__regen();return;}if(window.__ai){toast("邱大師 AI 正在換一種氛圍…");window.__genReport("這次換一種不同的氛圍與配色，但保留同樣的中心思想。").then(function(){window.__report();toast("已產生新的氛圍。");},function(){toast("AI 暫時無法回應，請稍後再試。");});}else{window.__regen();toast("正在換一種氛圍重新生成（Demo）…");}}
  else if(a==="book")$("modal").classList.add("on");});
 $("mClose").onclick=function(){$("modal").classList.remove("on");};
 $("modal").onclick=function(e){if(e.target===this)this.classList.remove("on");};
@@ -692,8 +692,8 @@ window.addEventListener("hashchange",maybeStart);
 renderStages();renderProfile();maybeStart();
 
 </script>
-<script src="front.js?v=20261209e"></script>
+<script src="front.js?v=20261209f"></script>
 <script src="member.js?v=20261209nochat4"></script>
-<script src="review.js?v=20261209nochat3"></script>
+<script src="review.js?v=20261209dz1"></script>
 </body>
 </html>
