@@ -82,15 +82,19 @@ window.__clientReview=function(){var box=document.getElementById("rReview");if(!
 if(window.__report){var orig=window.__report;window.__report=function(){orig.apply(this,arguments);window.__clientReview();};}
 
 
-/* 付款後：引導屋主主動找設計師接手後續（丈量、設計稿） */
-var HINTS=[["我最喜歡的一張","上方的彩色圖裡，我最喜歡的是＿＿，想保留它的感覺。"],["格局不一樣的地方","我家實際格局跟圖上不一樣的地方是：＿＿"],["一定要有的收納","家裡最需要收納的東西是：＿＿"],["預算與優先順序","預算上限大約＿＿，最想先做好的是＿＿。"],["希望入住時間","希望＿＿之前可以入住。"],["方便丈量的時間","方便丈量的時間：平日晚上／週末＿＿"]];
-function handoff(rv,d){var nm=esc(d.name),ms=rv.msgs||[];
+/* 付款後：設計師已拿到屋主和 AI 大師聊出的需求，屋主不用重講，只補丈量前還缺的資訊 */
+var HINTS=[["方便丈量的時間","方便丈量的時間：平日晚上／週末＿＿"],["房屋地址與坪數","房子在＿＿（縣市區域），室內約＿＿坪。"],["平面圖或現況照片","我有平面圖／現況照片，可以先傳給你參考。"],["彩色圖想調整的地方","彩色圖裡想調整的是：＿＿"],["需求有變動","跟之前和 AI 大師聊的相比，有變動的是：＿＿"]];
+var KNOW=[["成員","居住成員"],["房屋","屋況"],["主要困擾","主要困擾"],["生活重心","生活重心"],["預算","預算範圍"],["時程","希望入住"]];
+function handoff(rv,d){var nm=esc(d.name),ms=rv.msgs||[],F=(window.dbGet&&dbGet().front)||{},A=F.A||{};
+  var known=KNOW.filter(function(k){return A[k[0]]&&A[k[0]].length;}).map(function(k){return '<div><span>'+k[1]+'</span><b>'+esc([].concat(A[k[0]]).join("、"))+'</b></div>';});
+  known.unshift('<div><span>確認風格</span><b>'+esc(rv.style)+'</b></div>');if(rv.note)known.push('<div><span>你的備註</span><b>'+esc(rv.note)+'</b></div>');
   return '<div style="border-top:1px solid #E4DED4;padding-top:18px;display:flex;flex-direction:column;gap:14px">'
    +'<div class="rv-row" style="flex-wrap:nowrap;align-items:flex-start"><div class="rv-av">'+esc(d.name.slice(0,1))+'</div><div><h3 class="rv-h" style="font-size:20px">'+nm+'設計師接手你的案子了</h3>'
-   +'<p class="rv-mute" style="margin-top:4px;line-height:1.8">AI 彩色圖幫你抓到了方向，接下來要依你家的實際尺寸畫成設計稿，就交給'+nm+'設計師。現在先把想法告訴設計師，丈量那天就能直接討論設計，不用從頭說起。</p></div></div>'
+   +'<p class="rv-mute" style="margin-top:4px;line-height:1.8">你跟 AI 大師聊過的需求，設計師都已經看過，不用再說一次。丈量前只要補上下面幾件事，設計稿就能更快開始。</p></div></div>'
+   +'<details class="rv-more"><summary>設計師已經知道的事（'+known.length+' 項）</summary><div class="rv-sum" style="font-size:13.5px">'+known.join("")+'</div><p class="rv-mute" style="font-size:12.5px;margin-top:6px">有變動的話，在下面告訴設計師就好。</p></details>'
    +(ms.length?'<div class="rv-log" style="font-size:13.5px;color:#4A4540">'+ms.map(function(m){return '<span><b>你</b>　'+esc(m.at)+'<br>'+esc(m.t).replace(/\n/g,"<br>")+'</span>';}).join("")+'<span style="color:#2F7A4F">'+nm+'設計師通常 1 個工作天內回覆，回覆後會通知你。</span></div>':'')
-   +'<div><b style="font-size:15px">不知道從哪說起？點一下帶入：</b><div class="rv-row" style="gap:8px;margin-top:8px">'+HINTS.map(function(h,k){return '<button class="rv-btn g" style="min-height:36px;padding:0 14px;font-size:13.5px;font-weight:500;border-radius:999px" data-rvh="'+k+'">'+h[0]+'</button>';}).join("")+'</div></div>'
-   +'<textarea class="rv-ta" id="rvMsg" style="min-height:96px" placeholder="例如：客廳那張的木質感很喜歡，但我家有一根大樑，想問怎麼處理？"></textarea>'
+   +'<div><b style="font-size:15px">丈量前還需要你補充：點一下帶入</b><div class="rv-row" style="gap:8px;margin-top:8px">'+HINTS.map(function(h,k){return '<button class="rv-btn g" style="min-height:36px;padding:0 14px;font-size:13.5px;font-weight:500;border-radius:999px" data-rvh="'+k+'">'+h[0]+'</button>';}).join("")+'</div></div>'
+   +'<textarea class="rv-ta" id="rvMsg" style="min-height:96px" placeholder="例如：週六上午方便丈量；房子在新北市板橋區，室內約 28 坪。"></textarea>'
    +'<div class="rv-row"><button class="rv-btn" data-rv="msg">傳訊息給'+nm+'設計師</button><button class="rv-btn g" data-rv="book">預約丈量時間</button></div></div>';}
 /* ================= 設計師工作台：屋主諮詢裡的審核與報價 ================= */
 var who=function(){try{return localStorage.getItem("jc-rv-who")||"d1";}catch(e){return "d1";}};
@@ -151,7 +155,7 @@ document.addEventListener("change",function(e){if(e.target.id==="rvWho"){try{loc
    正式版：後端建立訂單 → 導到藍新金流付款頁 → Notify 驗簽、金額、訂單號 → 標記已付款並開通彩色渲染。 */
 var PAYM=[["card","信用卡","一次付清"],["atm","ATM 轉帳","取得虛擬帳號"],["cvs","超商代碼","7 天內至超商繳費"]];
 css.textContent+=".rv-pm{position:fixed;inset:0;z-index:120;background:rgba(31,29,26,.5);display:flex;align-items:center;justify-content:center;padding:16px;font-family:'Noto Sans TC',sans-serif}.rv-pb{background:#fff;border-radius:18px;width:min(480px,100%);max-height:92vh;overflow:auto;padding:26px;display:flex;flex-direction:column;gap:16px;color:#1F1D1A}"
- +".rv-ph{display:flex;align-items:center;justify-content:space-between;gap:10px}.rv-ph small{font-size:12px;color:#6B655C;display:flex;align-items:center;gap:6px}.rv-sum{background:#F7F4EF;border-radius:12px;padding:14px 16px;display:grid;gap:6px;font-size:14px}.rv-sum div{display:flex;justify-content:space-between;gap:10px}.rv-sum .t{border-top:1px solid #E4DED4;padding-top:8px;margin-top:2px;font-weight:700;font-size:18px}"
+ +".rv-ph{display:flex;align-items:center;justify-content:space-between;gap:10px}.rv-ph small{font-size:12px;color:#6B655C;display:flex;align-items:center;gap:6px}.rv-sum{background:#F7F4EF;border-radius:12px;padding:14px 16px;display:grid;gap:6px;font-size:14px}.rv-sum div{display:flex;justify-content:space-between;gap:10px}.rv-sum div b{text-align:right}.rv-sum .t{border-top:1px solid #E4DED4;padding-top:8px;margin-top:2px;font-weight:700;font-size:18px}"
  +".rv-pms{display:grid;gap:8px}.rv-pms label{display:flex;align-items:center;gap:10px;border:1px solid #CFC7BA;border-radius:10px;padding:12px 14px;cursor:pointer;font-size:15px}.rv-pms label:has(input:checked){border-color:#C4521F;background:#FBF1EA}.rv-pms small{margin-left:auto;color:#6B655C;font-size:12.5px}.rv-pms input{accent-color:#C4521F;width:18px;height:18px}"
  +".rv-inv{display:grid;gap:10px}.rv-inv .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.rv-inv .seg label{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid #CFC7BA;border-radius:10px;padding:10px 6px;font-size:14px;cursor:pointer;text-align:center}.rv-inv .seg label:has(input:checked){border-color:#C4521F;background:#FBF1EA;font-weight:700}.rv-inv .seg input{position:absolute;opacity:0;pointer-events:none}.rv-inv .f{display:flex;flex-direction:column;gap:6px;font-size:14px}.rv-inv .f input{height:44px;border:1px solid #CFC7BA;border-radius:8px;padding:0 12px;font:inherit;font-size:16px}.rv-inv [hidden]{display:none!important}.rv-perr{color:#A23B2C;font-size:14px;min-height:1em}"
  +".rv-ok{width:64px;height:64px;border-radius:50%;background:#E6F3EA;color:#2F7A4F;display:grid;place-items:center;font-size:32px;margin:6px auto 0}.rv-ctr{text-align:center}.rv-big{width:100%;min-height:50px;font-size:16px}";
