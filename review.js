@@ -83,21 +83,23 @@ if(window.__report){var orig=window.__report;window.__report=function(){orig.app
 
 
 /* 付款後：設計師已拿到屋主和邱大師數位學生聊出的需求，屋主不用重講，只補丈量前還缺的資訊 */
-var HINTS=[["方便丈量的時間","方便丈量的時間：平日晚上／週末＿＿"],["房屋地址與坪數","房子在＿＿（縣市區域），室內約＿＿坪。"],["平面圖或現況照片","我有平面圖／現況照片，可以先傳給你參考。"],["彩色圖想調整的地方","彩色圖裡想調整的是：＿＿"],["需求有變動","跟之前和邱大師數位學生聊的相比，有變動的是：＿＿"]];
-var KNOW=[["成員","居住成員"],["房屋","屋況"],["主要困擾","主要困擾"],["生活重心","生活重心"],["預算","預算範圍"],["時程","希望入住"]];
+var HINTS=[["方便丈量的時間","方便丈量的時間：平日晚上／週末＿＿"],["需求有變動","跟之前和邱大師數位學生聊的相比，有變動的是：＿＿"]];
+var KNOW=[["成員","居住成員"],["房屋","屋況"],["地點坪數","地點與坪數"],["主要困擾","主要困擾"],["生活重心","生活重心"],["預算","預算範圍"],["時程","希望入住"],["平面圖","平面圖／照片"]];
 function handoff(rv,d){var nm=esc(d.name),ms=rv.msgs||[],F=(window.dbGet&&dbGet().front)||{},A=F.A||{};
   var known=KNOW.filter(function(k){return A[k[0]]&&A[k[0]].length;}).map(function(k){return '<div><span>'+k[1]+'</span><b>'+esc([].concat(A[k[0]]).join("、"))+'</b></div>';});
   var R=(window.dbGet&&dbGet().report)||{},kw=[].concat(R.keywords||[]).map(function(k){return typeof k==="string"?k:(k&&k.name)||"";}).filter(Boolean);
   if(kw.length)known.unshift('<div><span>風格關鍵字</span><b>'+esc(kw.join("、"))+'</b></div>');
   if(R.idea)known.unshift('<div><span>中心思想</span><b>'+esc(String(R.idea).replace(/^「|」$/g,""))+'</b></div>');
-  known.unshift('<div><span>確認風格</span><b>'+esc(rv.style)+'</b></div>');if(rv.note)known.push('<div><span>你的備註</span><b>'+esc(rv.note)+'</b></div>');
+  known.unshift('<div><span>確認風格</span><b>'+esc(rv.style)+'</b></div>');if(F.photo)known.push('<div><span>已上傳照片</span><b>1 張</b></div>');if(rv.note)known.push('<div><span>你的備註</span><b>'+esc(rv.note)+'</b></div>');
+  (rv.adj||[]).forEach(function(x){known.push('<div><span>彩色圖想調整</span><b>'+esc(x.t)+'</b></div>');});
   return '<div style="border-top:1px solid #E4DED4;padding-top:18px;display:flex;flex-direction:column;gap:14px">'
    +'<div class="rv-row" style="flex-wrap:nowrap;align-items:flex-start"><div class="rv-av">'+esc(d.name.slice(0,1))+'</div><div><h3 class="rv-h" style="font-size:20px">'+nm+'設計師接手你的案子了</h3>'
    +'<p class="rv-mute" style="margin-top:4px;line-height:1.8">你喜歡的樣子，接下來由'+nm+'設計師把它變成量身打造的設計稿。你和邱大師的數位學生聊出的需求，是依邱大師的設計理念一題一題整理出來的，已經完整交給設計師，不用再說一次；丈量前補上下面幾件事，那天就能直接開始討論。</p></div></div>'
    +'<details class="rv-more" open><summary>設計師已經知道的事（'+known.length+' 項）</summary><div class="rv-sum" style="font-size:13.5px">'+known.join("")+'</div><p class="rv-mute" style="font-size:12.5px;margin-top:6px">有變動的話，在下面告訴設計師就好。</p></details>'
    +(ms.length?'<div class="rv-log" style="font-size:13.5px;color:#4A4540">'+ms.map(function(m){return '<span><b>你</b>　'+esc(m.at)+'<br>'+esc(m.t).replace(/\n/g,"<br>")+'</span>';}).join("")+'<span style="color:#2F7A4F">'+nm+'設計師通常 1 個工作天內回覆，回覆後會通知你。</span></div>':'')
+   +'<div class="rv-ban" style="background:#F7F4EF;color:#1F1D1A;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><span><b>彩色圖有想調整的地方？</b><br><span class="rv-mute" style="font-size:13.5px">跟邱大師的數位學生說，它會依邱大師的理念整理好，交給設計師。</span></span><button class="rv-btn g" data-rv="adj">跟數位學生說 →</button></div>'
    +'<div><b style="font-size:15px">丈量前還需要你補充：點一下帶入</b><div class="rv-row" style="gap:8px;margin-top:8px">'+HINTS.map(function(h,k){return '<button class="rv-btn g" style="min-height:36px;padding:0 14px;font-size:13.5px;font-weight:500;border-radius:999px" data-rvh="'+k+'">'+h[0]+'</button>';}).join("")+'</div></div>'
-   +'<textarea class="rv-ta" id="rvMsg" style="min-height:96px" placeholder="例如：週六上午方便丈量；房子在新北市板橋區，室內約 28 坪。"></textarea>'
+   +'<textarea class="rv-ta" id="rvMsg" style="min-height:96px" placeholder="例如：週六上午方便丈量；小孩的房間想改成可以放上下舖。"></textarea>'
    +'<div class="rv-row"><button class="rv-btn" data-rv="msg">傳訊息給'+nm+'設計師</button><button class="rv-btn g" data-rv="book">預約丈量時間</button></div></div>';}
 /* ================= 設計師工作台：屋主諮詢裡的審核與報價 ================= */
 var who=function(){try{return localStorage.getItem("jc-rv-who")||"d1";}catch(e){return "d1";}};
@@ -134,6 +136,7 @@ document.addEventListener("click",function(e){var hb=e.target.closest("[data-rvh
   if(a==="accept"){if(!rv||rv.status!=="approved")return;rv.accepted=now();logIt(rv,"屋主接受報價");put(rv);window.__clientReview();toast("已接受報價，杰初業務會聯絡你安排丈量。");return;}
   if(a==="msg"){if(!rv||!rv.paid)return;var mb=document.getElementById("rvMsg"),tx=mb?mb.value.trim():"";if(!tx){toast("先寫幾句想跟設計師說的話，或點上面的提示帶入。");if(mb)mb.focus();return;}
     rv.msgs=rv.msgs||[];rv.msgs.push({at:now(),t:tx});logIt(rv,"屋主傳訊息給設計師："+tx.slice(0,30));put(rv);window.__clientReview();toast("已傳給設計師，回覆後會通知你。");return;}
+  if(a==="adj"){try{sessionStorage.setItem("jc-adj","1");}catch(x){}location.hash="#consult";return;}
   if(a==="book"){if(!rv||!rv.paid)return;var mb2=document.getElementById("rvMsg");if(mb2){mb2.value=(mb2.value?mb2.value+"\n":"")+"想預約現場丈量，方便的時間是：＿＿";mb2.focus();}toast("寫下方便的時間，傳給設計師就能約丈量。");return;}
   if(a==="pay"){if(!rv||rv.status!=="approved")return;payOpen(rv);return;}
   if(a==="ask"){toast("示範：開啟與設計師的對話。");return;}
