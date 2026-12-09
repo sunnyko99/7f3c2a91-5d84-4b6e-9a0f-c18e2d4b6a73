@@ -75,20 +75,12 @@ window.__clientReview=function(){var box=document.getElementById("rReview");if(!
      +'<details class="rv-more"'+(rv.note?'':'')+'><summary>'+(rv.note?"你給設計師的備註（可補充）":"補充說明給設計師")+'</summary><textarea class="rv-ta" id="rvNote2" placeholder="例如：長輩偶爾來住、想保留舊餐桌">'+esc(rv.note)+'</textarea><div class="rv-row" style="margin-top:8px"><button class="rv-btn g" data-rv="note">更新備註</button></div></details>'
      +'</div>';
   }else{var r=rv.rv,d=DN[rv.reviewer];
-    var two='<div class="rv-two"><div style="display:flex;flex-direction:column;gap:14px">'
-     +'<div class="rv-row" style="flex-wrap:nowrap"><div class="rv-av">'+esc(d.name.slice(0,1))+'</div><div><span class="rv-mute" style="font-size:12.5px">負責設計師</span><div style="font:700 19px \'Noto Serif TC\',serif">'+esc(d.name)+'</div><span class="rv-mute" style="font-size:13px">'+esc(d.firm)+'・'+d.yrs+' 年經驗・杰初合作設計師</span>'+(d.intro?'<p style="margin:6px 0 0;font-size:14px;color:#4A4540">'+esc(d.intro)+'</p>':'')+'</div></div>'
-     +'<div><b>確認風格</b>　'+esc(rv.style)+'</div><div><b>設計師意見</b><p style="margin:4px 0 0;font-size:15px;line-height:1.8">'+esc(r.note)+'</p></div>'
-     +(r.adjust?'<div><b>建議調整</b><p style="margin:4px 0 0;font-size:15px;line-height:1.8">'+esc(r.adjust)+'</p></div>':"")+'</div>'
-     +'<div><div class="rv-row rv-sp"><b>報價</b><span class="rv-mute" style="font-size:13px">'+esc(r.at)+' 報價・'+r.valid+' 天內有效</span></div>'+quote(r)
-     +'<p class="rv-mute" style="font-size:12.5px;margin-top:8px">初步報價，實際金額以現場丈量後的正式報價單為準。</p>'
-     +(rv.paid?'<div class="rv-ban" style="background:#E6F3EA;color:#1C4D31;margin-top:12px"><b>你已於 '+esc(rv.paid)+' 完成付款</b>'+(rv.order?'（訂單 '+esc(rv.order.no)+'，'+money(rv.order.amt)+(rv.order.method?'，'+esc(rv.order.method):'')+'）':'')+'。'+(rv.order&&rv.order.inv?'電子發票：'+esc(rv.order.inv.type==="手機條碼"?"手機條碼 "+rv.order.inv.code:rv.order.inv.type==="公司統編"?"統編 "+rv.order.inv.code:"寄到 "+rv.order.inv.email)+'。':'')+'</div>'
- :rv.accepted?'<div class="rv-ban" style="background:#E6F3EA;color:#1C4D31;margin-top:12px"><b>你已於 '+esc(rv.accepted)+' 接受報價</b>，杰初業務會聯絡你安排現場丈量。</div>'
- :'<div class="rv-row" style="margin-top:12px">'+(SHOW_BOOK?'<button class="rv-btn g" data-rv="accept">接受報價，預約丈量</button>':'')+'<button class="rv-btn" data-rv="pay">接受報價，付款取得設計稿</button><button class="rv-btn g" data-rv="ask">有問題，問設計師'+(function(){var l=ASK_MAX-preUsed(rv);return l===ASK_MAX?'':l?'（剩 '+l+' 次）':'（提問已用完）';})()+'</button></div>')+'</div></div>';
+    var two=twoCol(rv,d);
     if(rv.paid){var dn=esc(d.name);
       /* 付款後：依流程把「現在要做的事」（和設計師約丈量）放最上面，報價與付款收進明細 */
       h='<div class="rv-card">'+steps(rv.bookReq?6:5)+'<div class="rv-row rv-sp"><h3 class="rv-h">'+(rv.bookReq?'已送出丈量時間，等'+dn+'設計師確認':'付款完成，'+dn+'設計師接手你的案子了')+'</h3><span class="rv-chip" style="background:#E6F3EA;color:#2F7A4F">'+(rv.bookReq?'等待確認丈量':'已付款')+'</span></div>'
        +handoff(rv,d)
-       +'<details class="rv-more" style="border-top:1px solid #E4DED4;padding-top:14px"><summary>報價與付款明細'+(rv.order?'（訂單 '+esc(rv.order.no)+'・'+money(rv.order.amt)+'）':'')+'</summary>'+two+'</details></div>';}
+       +'<p class="rv-mute" style="border-top:1px solid #E4DED4;padding-top:14px;font-size:13.5px">報價與付款明細'+(rv.order?'（訂單 '+esc(rv.order.no)+'・'+money(rv.order.amt)+'）':'')+'在會員中心的付款紀錄。 <a href="#member-pay" style="color:#C4521F;font-weight:700">到付款紀錄看 ›</a></p></div>';}
     else h='<div class="rv-card">'+steps(rv.accepted?3:2)+'<div class="rv-row rv-sp"><h3 class="rv-h">設計師回報了：審核結果與報價</h3>'+chip("approved")+'</div>'+two+works(d)+'</div>';}
   box.innerHTML=h;fab();};
 /* 右下角客服鈕：收到報價後、付款前才出現；點開是「問設計師」小視窗 */
@@ -109,10 +101,27 @@ function fab(){var box=document.getElementById("rReview"),rv=get(),f=document.ge
   var ab=document.getElementById(pd?"rvChat":"rvAskB");if(ab)ab.scrollTop=ab.scrollHeight;}
 window.addEventListener("hashchange",function(){setTimeout(fab,60);});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&ASK_OPEN){ASK_OPEN=false;fab();var b=document.querySelector(".rv-fb");if(b)b.focus();}});
+/* 會員中心「付款紀錄」：設計稿訂單（報價與付款明細） */
+window.__rvOrder=function(){loadDz();var rv=get();if(!rv||!rv.paid||!rv.rv||!DN[rv.reviewer])return null;var d=DN[rv.reviewer],o=rv.order||{};
+  return {no:o.no||"",at:o.at||rv.paid,amt:o.amt||total(rv.rv),item:"設計稿設計費・"+d.name+"設計師",
+    html:'<div class="rv-row rv-sp" style="margin-bottom:12px"><h2 style="margin:0">設計稿訂單'+(o.no?'　<span class="rv-mute" style="font-size:14px;font-weight:400">'+esc(o.no)+'</span>':'')+'</h2><a href="#result" style="color:#C4521F;font-weight:700;font-size:14px">回到報告與設計師對話 ›</a></div>'+twoCol(rv,d)};};
+if(/^#member/.test(location.hash)&&window.__member)setTimeout(window.__member,0);
 if(window.__report){var orig=window.__report;window.__report=function(){orig.apply(this,arguments);window.__clientReview();};}
 
 
 
+/* 設計師＋報價（兩欄）：報告頁與會員中心「付款紀錄」共用 */
+function twoCol(rv,d){var r=rv.rv;
+    var two='<div class="rv-two"><div style="display:flex;flex-direction:column;gap:14px">'
+     +'<div class="rv-row" style="flex-wrap:nowrap"><div class="rv-av">'+esc(d.name.slice(0,1))+'</div><div><span class="rv-mute" style="font-size:12.5px">負責設計師</span><div style="font:700 19px \'Noto Serif TC\',serif">'+esc(d.name)+'</div><span class="rv-mute" style="font-size:13px">'+esc(d.firm)+'・'+d.yrs+' 年經驗・杰初合作設計師</span>'+(d.intro?'<p style="margin:6px 0 0;font-size:14px;color:#4A4540">'+esc(d.intro)+'</p>':'')+'</div></div>'
+     +'<div><b>確認風格</b>　'+esc(rv.style)+'</div><div><b>設計師意見</b><p style="margin:4px 0 0;font-size:15px;line-height:1.8">'+esc(r.note)+'</p></div>'
+     +(r.adjust?'<div><b>建議調整</b><p style="margin:4px 0 0;font-size:15px;line-height:1.8">'+esc(r.adjust)+'</p></div>':"")+'</div>'
+     +'<div><div class="rv-row rv-sp"><b>報價</b><span class="rv-mute" style="font-size:13px">'+esc(r.at)+' 報價・'+r.valid+' 天內有效</span></div>'+quote(r)
+     +'<p class="rv-mute" style="font-size:12.5px;margin-top:8px">初步報價，實際金額以現場丈量後的正式報價單為準。</p>'
+     +(rv.paid?'<div class="rv-ban" style="background:#E6F3EA;color:#1C4D31;margin-top:12px"><b>你已於 '+esc(rv.paid)+' 完成付款</b>'+(rv.order?'（訂單 '+esc(rv.order.no)+'，'+money(rv.order.amt)+(rv.order.method?'，'+esc(rv.order.method):'')+'）':'')+'。'+(rv.order&&rv.order.inv?'電子發票：'+esc(rv.order.inv.type==="手機條碼"?"手機條碼 "+rv.order.inv.code:rv.order.inv.type==="公司統編"?"統編 "+rv.order.inv.code:"寄到 "+rv.order.inv.email)+'。':'')+'</div>'
+ :rv.accepted?'<div class="rv-ban" style="background:#E6F3EA;color:#1C4D31;margin-top:12px"><b>你已於 '+esc(rv.accepted)+' 接受報價</b>，杰初業務會聯絡你安排現場丈量。</div>'
+ :'<div class="rv-row" style="margin-top:12px">'+(SHOW_BOOK?'<button class="rv-btn g" data-rv="accept">接受報價，預約丈量</button>':'')+'<button class="rv-btn" data-rv="pay">接受報價，付款取得設計稿</button><button class="rv-btn g" data-rv="ask">有問題，問設計師'+(function(){var l=ASK_MAX-preUsed(rv);return l===ASK_MAX?'':l?'（剩 '+l+' 次）':'（提問已用完）';})()+'</button></div>')+'</div></div>';
+    return two;}
 /* 設計師作品：3D 效果圖 ↔ 完工實景（設計師後台「我的公開資料」上傳 d.works；沒有時用示範圖） */
 var DEMO_WORKS={d1:[["living","客廳・中古屋翻新"],["dining","餐廳・收納整合"]],d2:[["bed","主臥・自然療癒"],["green","客廳・植物與木質"]],d3:[["green","客廳・大理石主牆"],["living","客廳・老屋改造"]]};
 function works(d){var W=(d.works&&d.works.length)?d.works.map(function(w){return {b:w.img3d,a:w.real,t:w.title||"",ds:w.desc||""};}):(DEMO_WORKS[d.id]||DEMO_WORKS.d1).map(function(w){return {b:"img/"+w[0]+"_3d.jpg",a:"img/"+w[0]+"_real.jpg",t:w[1],demo:true};});

@@ -125,7 +125,9 @@ function pLogin(m){var L=m.links||{},on=links(m);
      +(x?(on.length>1?'<button class="ob ghost" data-m="unbind:'+k+'">解除綁定</button>':'<span class="mute">目前的登入方式</span>'):'<button class="ob" data-m="bind:'+k+'">綁定 '+SSO_N[k]+'</button>')+'</li>';}).join("")
    +'</ul><p class="mute">至少要保留一種登入方式。示範版的綁定只在這台瀏覽器模擬；正式版 LINE／Google 會跳轉到官方授權頁，手機與 Email 會實際發送驗證碼。</p>');}
 function pPlan(m){return card('<h2>我的方案</h2><p>目前方案：<b>'+planName(m.plan)+'</b>　'+(m.plan==="free"?'':'當期渲染用量 '+used()+' / '+QQ()+' 張　')+'剩餘點數 '+m.points+' 點</p>')+planCards(m);}
-function pPay(m){return card('<h2>付款紀錄</h2>'+(m.pays.length?'<table class="tb"><thead><tr><th>日期</th><th>項目</th><th>金額</th><th>狀態</th></tr></thead><tbody>'+m.pays.map(function(p){return '<tr><td>'+p.d+'</td><td>'+esc(p.t)+'</td><td>NT$'+p.a.toLocaleString()+'</td><td>'+p.s+'</td></tr>';}).join("")+'</tbody></table>':'<div class="empty">目前沒有付款紀錄。第一階段完全免費。</div>'));}
+function pPay(m){var o=window.__rvOrder&&window.__rvOrder(),L=(o?[{d:o.at,t:o.item+(o.no?"（訂單 "+o.no+"）":""),a:o.amt,s:"已付款（示範）"}]:[]).concat(m.pays||[]);
+  return card('<h2>付款紀錄</h2>'+(L.length?'<table class="tb"><thead><tr><th>日期</th><th>項目</th><th>金額</th><th>狀態</th></tr></thead><tbody>'+L.map(function(p){return '<tr><td>'+esc(p.d)+'</td><td>'+esc(p.t)+'</td><td>NT$'+(+p.a||0).toLocaleString()+'</td><td>'+esc(p.s)+'</td></tr>';}).join("")+'</tbody></table>':'<div class="empty">目前沒有付款紀錄。第一階段完全免費。</div>'))
+   +(o?card(o.html):'');}
 function pInvoice(m){var v=m.inv||{type:"手機條碼",code:""};return card('<h2>發票／載具設定</h2><form id="mInv" class="fm"><label>發票類型<select id="mInvT">'+["手機條碼","自然人憑證","公司統編","捐贈發票"].map(function(t){return '<option'+(v.type===t?" selected":"")+'>'+t+'</option>';}).join("")+'</select></label><label>載具號碼／統編／捐贈碼<input id="mInvC" value="'+esc(v.code||"")+'" placeholder="例如 /ABC1234"></label><div><button class="ob">儲存</button></div></form><p class="mute">付費方案開通後，電子發票會依這裡的設定開立。</p>');}
 function pNotice(m){var L=notes();return card('<div class="ch"><h2>通知中心</h2><button class="ob ghost" data-m="readall">全部標為已讀</button></div><ul class="nl big">'+L.map(nItem).join("")+'</ul>');}
 
