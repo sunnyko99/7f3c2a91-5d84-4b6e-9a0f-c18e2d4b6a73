@@ -84,8 +84,9 @@ window.__clientReview=function(){var box=document.getElementById("rReview");if(!
   box.innerHTML=h;try{if(sessionStorage.getItem("jc-chat")&&rv&&rv.status==="approved"){sessionStorage.removeItem("jc-chat");ASK_OPEN=true;}}catch(x){}fab();};
 /* 右下角客服鈕：收到報價後、付款前才出現；點開是「問設計師」小視窗 */
 function fab(){var box=document.getElementById("rReview"),rv=get(),f=document.getElementById("rvFab");
-  var on=box&&box.offsetParent!==null&&rv&&rv.status==="approved"&&!rv.accepted&&DN[rv.reviewer];
-  if(!on){if(f)f.remove();return;}
+  var here=(box&&box.offsetParent!==null)||(ASK_OPEN&&/^#member/.test(location.hash));/* 會員中心：按「和設計師對話」就地彈出，不換頁 */
+  var on=here&&rv&&rv.status==="approved"&&!rv.accepted&&DN[rv.reviewer];
+  if(!on){if(f)f.remove();if(!(box&&box.offsetParent!==null))ASK_OPEN=false;return;}
   if(!f){f=document.createElement("div");f.id="rvFab";document.body.appendChild(f);}
   var d=DN[rv.reviewer],left=ASK_MAX-preUsed(rv),ms=rv.msgs||[],wait=ms.length&&ms[ms.length-1].from!=="d";
   var pd=!!rv.paid,ta=document.getElementById(pd?"rvMsg":"rvAskT"),draft=ta?ta.value:"",pk=document.getElementById("rvPick"),pkOn=pk&&pk.style.display==="flex",pkV=pkOn&&document.getElementById("rvWhen").value,newD=pd&&ms.length>SEEN&&ms[ms.length-1].from==="d";if(ASK_OPEN)SEEN=ms.length;
@@ -116,7 +117,9 @@ window.__rvSummary=function(){loadDz();var D=(window.dbGet&&dbGet())||{},rv=get(
   S.cur=rv.bookReq?6:5;S.title=rv.bookReq?"已送出丈量時間，等"+d.name+"設計師確認":"付款完成，"+d.name+"設計師接手你的案子了";
   S.desc=rv.bookReq?"設計師確認後會通知你。有變動可以直接在對話裡告訴設計師。":"下一步：和設計師約現場丈量時間。你和數位學生聊出的需求已經交給設計師，不用再說一次。";
   S.ctas=[[rv.bookReq?"和設計師對話":"和設計師約丈量","chat",1],["看報告與彩色渲染圖","#result",0]];S.order=rv.order;return S;};
-document.addEventListener("click",function(e){var g=e.target.closest("[data-rvgo]");if(!g)return;e.preventDefault();try{sessionStorage.setItem("jc-chat","1");}catch(x){}location.hash="#result";});
+document.addEventListener("click",function(e){var g=e.target.closest("[data-rvgo]");if(!g)return;e.preventDefault();loadDz();var rv=get();
+  if(/^#member/.test(location.hash)&&rv&&rv.status==="approved"&&!rv.accepted&&DN[rv.reviewer]){ASK_OPEN=true;fab();var ta=document.getElementById(rv.paid?"rvMsg":"rvAskT");if(ta)ta.focus({preventScroll:true});return;}
+  try{sessionStorage.setItem("jc-chat","1");}catch(x){}location.hash="#result";});
 if(/^#member/.test(location.hash)&&window.__member)setTimeout(window.__member,0);
 if(window.__report){var orig=window.__report;window.__report=function(){orig.apply(this,arguments);window.__clientReview();};}
 
