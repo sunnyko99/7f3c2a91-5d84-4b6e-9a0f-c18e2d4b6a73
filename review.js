@@ -38,6 +38,12 @@ css.textContent=".rv-chip{display:inline-flex;align-items:center;gap:6px;font-si
  +".rv-x{border:0;background:none;font-size:18px;color:#6B655C;cursor:pointer}.rv-log{font-size:12.5px;color:#6B655C;display:grid;gap:2px;border-left:2px solid #E4DED4;padding-left:10px}"
  +"#rReview:empty,#stReview:empty{display:none}"+".rv-steps{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:0;padding:0;list-style:none;counter-reset:st}.rv-steps li{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:#9A938A;text-align:center}.rv-steps li::before{counter-increment:st;content:counter(st);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#F2EEE8;color:#9A938A;font-weight:700;font-size:13px;position:relative;z-index:1}.rv-steps li::after{content:'';position:absolute;top:14px;left:calc(50% + 18px);right:calc(-50% + 18px);height:2px;background:#E4DED4}.rv-steps li:last-child::after{display:none}.rv-steps li.done{color:#4A4540}.rv-steps li.done::before{content:'✓';background:#E6F3EA;color:#2F7A4F}.rv-steps li.done::after{background:#9CC7AC}.rv-steps li.cur{color:#1F1D1A;font-weight:700}.rv-steps li.cur::before{background:#C4521F;color:#fff}.rv-steps li.err::before{background:#A23B2C;color:#fff;content:'!'}"+".rv-info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.rv-info div{background:#F7F4EF;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.6}.rv-info span{display:block;font-size:12.5px;color:#6B655C}"+".rv-next{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:14.5px;line-height:1.7;color:#4A4540}.rv-next li{display:flex;gap:10px}.rv-next i{flex:none;width:22px;height:22px;border-radius:50%;background:#FBF0E0;color:#9A5B12;font:700 12px/22px sans-serif;text-align:center;font-style:normal}"+".rv-more summary{cursor:pointer;color:#C4521F;font-weight:700;font-size:14px}.rv-more[open] summary{margin-bottom:10px}.rv-lnk{border:0;background:none;padding:0;color:#6B655C;font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}"+"#rRenders.rv-mini{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))!important;gap:12px!important}#rRenders.rv-mini .rsk,#rRenders.rv-mini figcaption{display:none}#rRenders.rv-mini .rlk,#rRenders.rv-mini .rchip{font-size:11px}"
  +"@media(max-width:760px){.rv-info{grid-template-columns:minmax(0,1fr)}.rv-steps li{font-size:11.5px}.rv-steps li::after{left:calc(50% + 15px);right:calc(-50% + 15px)}.rv-two,.rv-lock{grid-template-columns:minmax(0,1fr)}.rv-qi{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 30px}.rv-qi .nm,.rv-qi .s{grid-column:1/3}.rv-qi .s{text-align:left}.rv-qi.h{display:none}}";
+css.textContent+="#rvFab{position:fixed;right:24px;bottom:24px;z-index:90;display:flex;flex-direction:column;align-items:flex-end;gap:12px;font-family:'Noto Sans TC',sans-serif}"
+ +".rv-fb{width:60px;height:60px;border-radius:50%;border:0;background:#C4521F;color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 24px rgba(31,29,26,.25);transition:transform .15s}.rv-fb:hover{transform:scale(1.06)}.rv-fb:focus-visible{outline:3px solid #1F1D1A;outline-offset:3px}"
+ +".rv-fbn{position:absolute;right:-2px;bottom:44px;min-width:22px;height:22px;border-radius:11px;background:#1F1D1A;color:#fff;font:700 12px/22px sans-serif;text-align:center;border:2px solid #fff;pointer-events:none}"
+ +".rv-fbt{opacity:0;transition:opacity .15s;position:absolute;right:72px;bottom:10px;background:#fff;border:1px solid #E4DED4;border-radius:12px;padding:6px 12px;font-size:13.5px;font-weight:700;color:#1F1D1A;white-space:nowrap;box-shadow:0 4px 14px rgba(31,29,26,.1);pointer-events:none}#rvFab:hover .rv-fbt,.rv-fb:focus-visible~.rv-fbt{opacity:1}.rv-fbt em{display:block;font-style:normal;font-weight:400;font-size:12px;color:#6B655C}"
+ +".rv-pop{width:min(400px,calc(100vw - 32px));box-shadow:0 16px 48px rgba(31,29,26,.25);border-radius:16px}.rv-pop .rv-chat{max-height:min(560px,calc(100vh - 140px))}.rv-pop .rv-chb{flex:1;min-height:180px;max-height:none}"
+ +"@media(max-width:760px){#rvFab{right:16px;bottom:16px}.rv-fbt{display:none}.rv-pop{width:calc(100vw - 32px)}}";
 document.head.appendChild(css);
 
 function quote(r){return '<table class="rv-q"><thead><tr><th>項目</th><th class="n">數量</th><th class="n">小計</th></tr></thead><tbody>'+r.items.map(function(i){return '<tr><td>'+esc(i.n)+'<div class="rv-mute" style="font-size:12.5px">'+money(i.p)+' / '+esc(i.u)+'</div></td><td class="n">'+esc(i.q)+' '+esc(i.u)+'</td><td class="n">'+money(i.q*i.p)+'</td></tr>';}).join("")+'</tbody><tfoot><tr><td colspan="2">合計（含稅）</td><td class="n">'+money(total(r))+'</td></tr></tfoot></table>';}
@@ -83,8 +89,24 @@ window.__clientReview=function(){var box=document.getElementById("rReview");if(!
       h='<div class="rv-card">'+steps(rv.bookReq?6:5)+'<div class="rv-row rv-sp"><h3 class="rv-h">'+(rv.bookReq?'已送出丈量時間，等'+dn+'設計師確認':'付款完成，'+dn+'設計師接手你的案子了')+'</h3><span class="rv-chip" style="background:#E6F3EA;color:#2F7A4F">'+(rv.bookReq?'等待確認丈量':'已付款')+'</span></div>'
        +handoff(rv,d)
        +'<details class="rv-more" style="border-top:1px solid #E4DED4;padding-top:14px"><summary>報價與付款明細'+(rv.order?'（訂單 '+esc(rv.order.no)+'・'+money(rv.order.amt)+'）':'')+'</summary>'+two+'</details></div>';}
-    else h='<div class="rv-card">'+steps(rv.accepted?3:2)+'<div class="rv-row rv-sp"><h3 class="rv-h">設計師回報了：審核結果與報價</h3>'+chip("approved")+'</div>'+two+(rv.accepted?'':preAsk(rv,d))+works(d)+'</div>';}
-  box.innerHTML=h;};
+    else h='<div class="rv-card">'+steps(rv.accepted?3:2)+'<div class="rv-row rv-sp"><h3 class="rv-h">設計師回報了：審核結果與報價</h3>'+chip("approved")+'</div>'+two+works(d)+'</div>';}
+  box.innerHTML=h;fab();};
+/* 右下角客服鈕：收到報價後、付款前才出現；點開是「問設計師」小視窗 */
+function fab(){var box=document.getElementById("rReview"),rv=get(),f=document.getElementById("rvFab");
+  var on=box&&box.offsetParent!==null&&rv&&rv.status==="approved"&&!rv.paid&&!rv.accepted&&DN[rv.reviewer];
+  if(!on){if(f)f.remove();return;}
+  if(!f){f=document.createElement("div");f.id="rvFab";document.body.appendChild(f);}
+  var d=DN[rv.reviewer],left=ASK_MAX-preUsed(rv),ms=rv.msgs||[],wait=ms.length&&ms[ms.length-1].from!=="d";
+  var ta=document.getElementById("rvAskT"),draft=ta?ta.value:"";
+  f.innerHTML=(ASK_OPEN?'<div class="rv-pop" role="dialog" aria-label="問'+esc(d.name)+'設計師">'+preAsk(rv,d)+'</div>':'')
+   +'<button class="rv-fb" data-rv="'+(ASK_OPEN?'askx':'ask')+'" aria-label="'+(ASK_OPEN?'關閉對話':'問設計師，還可以問 '+left+' 次')+'">'
+   +(ASK_OPEN?'<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'
+     :'<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="2.5" y="12.5" width="4" height="6" rx="1.6"/><rect x="17.5" y="12.5" width="4" height="6" rx="1.6"/><path d="M19.5 18.5c0 1.6-1.6 2.5-4 2.5h-2"/></svg>')
+   +'</button>'+(!ASK_OPEN?'<span class="rv-fbt">問設計師<em>'+(left?'還可以問 '+left+' 次':'提問已用完')+'</em></span>'+(left?'<span class="rv-fbn">'+left+'</span>':''):'');
+  var t2=document.getElementById("rvAskT");if(t2&&draft)t2.value=draft;
+  var ab=document.getElementById("rvAskB");if(ab)ab.scrollTop=ab.scrollHeight;}
+window.addEventListener("hashchange",function(){setTimeout(fab,60);});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&ASK_OPEN){ASK_OPEN=false;fab();var b=document.querySelector(".rv-fb");if(b)b.focus();}});
 if(window.__report){var orig=window.__report;window.__report=function(){orig.apply(this,arguments);window.__clientReview();};}
 
 
@@ -115,8 +137,8 @@ var ASK_MAX=3,ASK_OPEN=false;
 function preUsed(rv){return ((rv&&rv.msgs)||[]).filter(function(m){return m.pre&&m.from!=="d";}).length;}
 function bubbles(ms,d){return ms.map(function(m){var me=m.from!=="d";return me?'<div class="rv-m r"><div><span class="bb">'+esc(m.t).replace(/\n/g,"<br>")+'</span><span class="tm">'+esc(m.at)+'・已送出</span></div></div>'
   :'<div class="rv-m l"><div class="rv-av sm">'+esc(d.name.slice(0,1))+'</div><div><span class="bb">'+esc(m.t).replace(/\n/g,"<br>")+'</span><span class="tm">'+esc(m.at)+'</span></div></div>';}).join("");}
-function preAsk(rv,d){var ms=rv.msgs||[],used=preUsed(rv),left=ASK_MAX-used,nm=esc(d.name);if(!ASK_OPEN&&!ms.length)return '';
-  return '<div class="rv-chat" id="rvAsk"><div class="rv-chd"><div class="rv-av sm">'+esc(d.name.slice(0,1))+'</div><div><b>問'+nm+'設計師</b><span>付款前可以先問 '+ASK_MAX+' 次，設計師通常 1–3 個工作天內回覆</span></div><span class="rv-chip" style="margin-left:auto;'+(left?'color:#9A5B12;background:#FBF0E0':'color:#6B655C;background:#F2EEE8')+'">還可以問 '+left+' 次</span></div>'
+function preAsk(rv,d){var ms=rv.msgs||[],used=preUsed(rv),left=ASK_MAX-used,nm=esc(d.name);
+  return '<div class="rv-chat" id="rvAsk"><div class="rv-chd"><div class="rv-av sm">'+esc(d.name.slice(0,1))+'</div><div><b>問'+nm+'設計師</b><span>付款前可以先問 '+ASK_MAX+' 次，設計師通常 1–3 個工作天內回覆</span></div><span class="rv-chip" style="margin-left:auto;font-size:12px;padding:3px 10px;'+(left?'color:#9A5B12;background:#FBF0E0':'color:#6B655C;background:#F2EEE8')+'">還可以問 '+left+' 次</span></div>'
    +'<div class="rv-chb" id="rvAskB">'+(ms.length?bubbles(ms,d):'<div class="rv-sys" style="color:#6B655C;background:#fff">對報價、設計費或風格有疑問，都可以先問</div>')
    +(ms.length&&ms[ms.length-1].from!=="d"?'<div class="rv-sys">已通知'+nm+'設計師，回覆後會通知你</div>':'')+'</div>'
    +(left>0?'<div class="rv-chf"><div class="rv-chi"><textarea class="rv-ta" id="rvAskT" rows="2" placeholder="例如：設計費包含幾次修改？丈量要另外收費嗎？"></textarea><button class="rv-btn" data-rv="asksend" aria-label="送出問題">送出</button></div><span class="rv-mute" style="font-size:12.5px">一次問清楚比較划算：每送出一則算 1 次，可以把幾個問題寫在同一則。</span></div>'
@@ -179,9 +201,10 @@ document.addEventListener("click",function(e){var hb=e.target.closest("[data-rvh
     var mb2=document.getElementById("rvMsg");if(mb2){var line="想預約現場丈量，方便的時間是："+txt;mb2.value=(mb2.value.replace(/\s+$/,"")?mb2.value.replace(/\s+$/,"")+"\n":"")+line;mb2.focus();}
     document.getElementById("rvPick").style.display="none";toast("已帶入時間，按「傳訊息」送給設計師。");return;}
   if(a==="pay"){if(!rv||rv.status!=="approved")return;payOpen(rv);return;}
-  if(a==="ask"){if(!rv||rv.status!=="approved")return;ASK_OPEN=true;window.__clientReview();var ak=document.getElementById("rvAsk");if(ak){ak.scrollIntoView({behavior:"smooth",block:"center"});var ta=document.getElementById("rvAskT");if(ta)ta.focus({preventScroll:true});}var ab=document.getElementById("rvAskB");if(ab)ab.scrollTop=ab.scrollHeight;return;}
+  if(a==="ask"){if(!rv||rv.status!=="approved")return;ASK_OPEN=true;fab();var ta=document.getElementById("rvAskT");if(ta)ta.focus({preventScroll:true});return;}
+  if(a==="askx"){ASK_OPEN=false;fab();return;}
   if(a==="asksend"){if(!rv||rv.status!=="approved"||rv.paid)return;if(preUsed(rv)>=ASK_MAX){toast("付款前的 "+ASK_MAX+" 次提問已經用完。");return;}var at=document.getElementById("rvAskT"),q=at?at.value.trim():"";if(!q){toast("先寫下想問設計師的問題。");if(at)at.focus();return;}
-    rv.msgs=rv.msgs||[];rv.msgs.push({at:now(),t:q,pre:true});var lf=ASK_MAX-preUsed(rv);logIt(rv,"屋主付款前提問（第 "+(ASK_MAX-lf)+" 次）："+q.slice(0,30));put(rv);window.__clientReview();var ab2=document.getElementById("rvAskB");if(ab2)ab2.scrollTop=ab2.scrollHeight;toast(lf?"已送給設計師，還可以問 "+lf+" 次。":"已送給設計師。付款前的提問次數已用完。");return;}
+    rv.msgs=rv.msgs||[];rv.msgs.push({at:now(),t:q,pre:true});var lf=ASK_MAX-preUsed(rv);logIt(rv,"屋主付款前提問（第 "+(ASK_MAX-lf)+" 次）："+q.slice(0,30));put(rv);at.value="";window.__clientReview();toast(lf?"已送給設計師，還可以問 "+lf+" 次。":"已送給設計師。付款前的提問次數已用完。");return;}
   if(a==="note"){if(!rv)return;var n2=document.getElementById("rvNote2");rv.note=n2?n2.value.trim():"";logIt(rv,"屋主更新給設計師的備註");put(rv);window.__clientReview();toast("已更新備註，設計師會看到。");return;}
   if(a==="cancel"){if(!rv||rv.status!=="pending")return;put(null);window.__clientReview();toast("已取消送審，可以重新選擇風格。");return;}
   if(!rv)return;
