@@ -75,7 +75,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-who]
 document.addEventListener("keydown",function(e){if(e.key==="Escape")document.querySelectorAll(".who.open").forEach(function(w){w.classList.remove("open");});});
 
 /* ---------- 會員中心 ---------- */
-var NAV=[["","首頁"],["account","我的資料"],["login","登入方式"],["pay","付款與發票"],["notice","通知"]];
+var NAV=[["","首頁"],["account","我的資料與需求"],["login","登入方式"],["pay","付款與發票"],["notice","通知"]];
 var ICON={account:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',login:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',pay:'<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19"/>',"":'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',notice:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/>'};
 window.__member=function(){var box=$("mBody"),nav=$("mNav");if(!box)return;var m=mem();if(!m||!isMember()){box.innerHTML="";return;}
   /* 付費會員且已有報告：右上按鈕直接開報告，不用再回對話多按一步 */
