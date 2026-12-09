@@ -114,10 +114,10 @@ function mini(cur,err){var N=window.__rvStepNames||[],t=N.length||7,done=cur>=t,
   return '<div class="mpg" role="group" aria-label="進度"><div class="mpt"><span>'+(done?'7 步都完成了':'第 '+(i+1)+' / '+t+' 步')+'</span><b'+(err?' class="err"':'')+'>'+esc(done?'已約好丈量':(N[i]||''))+(err?'・需要調整':'')+'</b></div>'
    +'<div class="mpb" aria-hidden="true"><i style="width:'+Math.round((done?t:i+(err?0:.5))/t*100)+'%"></i></div></div>';}
 function pHome(m){var L=notes().slice(0,5),S=window.__rvSummary&&window.__rvSummary(),d=S&&S.d;
-  var btn=function(c){return c[1]==="chat"?'<button class="ob'+(c[2]?'':' ghost')+'" data-rvgo="chat">'+esc(c[0])+'</button>':'<a class="ob'+(c[2]?'':' ghost')+'" href="'+c[1]+'">'+esc(c[0])+'</a>';};
+  var btn=function(c){return '<a class="ob'+(c[2]?'':' ghost')+'" href="'+c[1]+'">'+esc(c[0])+'</a>';};
   var main=S?card('<div class="ch"><h2>我的案子</h2>'+(S.idle?'':'<a href="#result">看報告 ›</a>')+'</div>'+(S.idle?'':mini(S.cur,S.err))
      +'<div class="mcs"><b>'+esc(S.title)+'</b>'+(S.desc?'<p>'+esc(S.desc)+'</p>':'')+'<div class="mcb">'+S.ctas.map(btn).join("")+'</div></div>'+(function(){var H=window.__homeFill&&window.__homeFill();if(S.idle||!H||H.filled>=H.all)return '';return '<a class="mhf" href="#member-account-house"><span>房屋資料已填 '+H.filled+' / '+H.all+' 項，補完整一點，設計師估價會更準 <b>去補充 ›</b></span><i><s style="width:'+Math.round(H.filled/H.all*100)+'%"></s></i></a>';})(),"mcase"):'';
-  var dz=d?card('<div class="ch"><h2>負責設計師</h2></div><div class="mdz"><span class="mav">'+esc(d.name.slice(0,1))+'</span><div><b>'+esc(d.name)+'</b><span class="mute">'+esc(d.firm||"")+(d.yrs?'・'+d.yrs+' 年經驗':'')+'・杰初合作設計師</span>'+(d.intro?'<p>'+esc(d.intro)+'</p>':'')+'</div></div><div><button class="ob ghost" data-rvgo="chat">和'+esc(d.name)+'設計師對話</button></div>'):'';
+  var dz=d?card('<div class="ch"><h2>負責設計師</h2></div><div class="mdz"><span class="mav">'+esc(d.name.slice(0,1))+'</span><div><b>'+esc(d.name)+'</b><span class="mute">'+esc(d.firm||"")+(d.yrs?'・'+d.yrs+' 年經驗':'')+'・杰初合作設計師</span>'+(d.intro?'<p>'+esc(d.intro)+'</p>':'')+'</div></div>'):'';
   var o=window.__rvOrder&&window.__rvOrder();
   var pay=card('<div class="ch"><h2>付款紀錄</h2><a href="#member-pay">全部紀錄 ›</a></div>'+(o?'<div class="mpy"><div><b>'+esc(o.item)+'</b><span class="mute">'+esc(o.at)+(o.no?'・訂單 '+esc(o.no):'')+'</span></div><div class="r"><b>NT$'+(+o.amt||0).toLocaleString()+'</b><span class="ok">已付款</span></div></div>'
      :'<p class="mute" style="margin:0">目前沒有付款紀錄。需求訪談和風格概念報告都是免費的；接受設計師報價後，才需要支付設計稿費用。</p>'));
