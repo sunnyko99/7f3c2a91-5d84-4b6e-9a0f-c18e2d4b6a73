@@ -15,7 +15,7 @@ window.dbLogout=function(){var d=shared();if(d.member){d.member.out=true;try{loc
    尚未綁定任何服務的舊會員（手機註冊）第一次登入時自動綁定。 */
 window.dbLogin=function(provider,prof){var d=shared(),m=d.member;if(!m||!prof||!prof.uid)return false;var L=m.links||{};
   if(L[provider]){if(L[provider].uid!==prof.uid)return false;}
-  else if(!L.line&&!L.google){L[provider]={uid:prof.uid,name:prof.name||m.name,email:prof.email||"",at:Date.now()};m.links=L;if(!m.email&&prof.email)m.email=prof.email;}
+  else if(!Object.keys(L).length){L[provider]={uid:prof.uid,name:prof.name||m.name,email:prof.email||"",at:Date.now()};m.links=L;if(!m.email&&prof.email)m.email=prof.email;}
   else return false;
   delete m.out;m.lastLogin=Date.now();m.lastVia=provider;try{localStorage.setItem(STORE,JSON.stringify(d));sessionStorage.removeItem(DRAFT);}catch(e){}return true;};
 var draftMode=function(){return !!window.FRONT_DRAFT&&!window.isMember();};

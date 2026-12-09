@@ -115,13 +115,13 @@ function progress(){var d=dbGet(),f=d.front||{},steps=[["需求訪談",f.done],[
 function nItem(n){var m=mem(),nw=m.read.indexOf(n.id)<0;return '<li><button data-m="read:'+n.id+'" data-go="'+n.go+'">'+(nw?'<em>New</em>':'<em class="old">已讀</em>')+'<span class="d">'+n.d+'</span><span class="t">'+esc(n.t)+'</span></button></li>';}
 
 function pAccount(m){return card('<h2>個人帳號設置</h2><form id="mAcc" class="fm"><label>姓名<input id="mName" value="'+esc(m.name)+'"></label><label>手機（選填，預約諮詢時聯絡用）<input id="mPhone" type="tel" inputmode="numeric" value="'+esc(m.phone||"")+'" placeholder="09xxxxxxxx"></label><label>Email（選填）<input id="mMail" type="email" value="'+esc(m.email||"")+'" placeholder="name@example.com"></label><label>居住縣市（選填）<select id="mCity">'+["","台北市","新北市","桃園市","新竹縣市","台中市","台南市","高雄市","其他"].map(function(c){return '<option'+(m.city===c?" selected":"")+'>'+c+'</option>';}).join("")+'</select></label><label class="ck"><input id="mMkt" type="checkbox"'+(m.mkt?" checked":"")+'>願意收到設計案例與活動消息</label><div><button class="ob">儲存</button></div></form><p class="mute">加入日期：'+ymd(m.joinedAt||Date.now())+'</p>');}
-var SSO_N={line:"LINE",google:"Google"};
+var SSO_N={line:"LINE",google:"Google",phone:"手機號碼",email:"Email"};
 function links(m){var L=m.links||{};return Object.keys(SSO_N).filter(function(k){return L[k];});}
 function pLogin(m){var L=m.links||{},on=links(m);
-  return card('<h2>登入方式</h2><p>杰初使用 LINE 或 Google 帳號登入，不需要記密碼。綁定兩種之後，用哪一個都能登入同一個會員。</p><ul class="nl big">'
-   +Object.keys(SSO_N).map(function(k){var x=L[k];return '<li style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0"><span><b>'+SSO_N[k]+'</b><br><span class="mute">'+(x?'已綁定：'+esc(x.name||m.name)+(x.email?'（'+esc(x.email)+'）':''):'尚未綁定')+'</span></span>'
+  return card('<h2>登入方式</h2><p>杰初可以用 LINE、Google、手機號碼或 Email 登入，手機和 Email 用簡訊／信件驗證碼登入，都不需要記密碼。綁定多種之後，用哪一種都能登入同一個會員。</p><ul class="nl big">'
+   +Object.keys(SSO_N).map(function(k){var x=L[k];return '<li style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0"><span><b>'+SSO_N[k]+'</b><br><span class="mute">'+(x?'已綁定：'+((k==='phone'||k==='email')?esc(x.phone||x.email||''):esc(x.name||m.name)+(x.email?'（'+esc(x.email)+'）':'')):'尚未綁定')+'</span></span>'
      +(x?(on.length>1?'<button class="ob ghost" data-m="unbind:'+k+'">解除綁定</button>':'<span class="mute">目前的登入方式</span>'):'<button class="ob" data-m="bind:'+k+'">綁定 '+SSO_N[k]+'</button>')+'</li>';}).join("")
-   +'</ul><p class="mute">至少要保留一種登入方式。示範版的綁定只在這台瀏覽器模擬；正式版會跳轉到 LINE／Google 授權。</p>');}
+   +'</ul><p class="mute">至少要保留一種登入方式。示範版的綁定只在這台瀏覽器模擬；正式版 LINE／Google 會跳轉到官方授權頁，手機與 Email 會實際發送驗證碼。</p>');}
 function pPlan(m){return card('<h2>我的方案</h2><p>目前方案：<b>'+planName(m.plan)+'</b>　'+(m.plan==="free"?'':'當期渲染用量 '+used()+' / '+QQ()+' 張　')+'剩餘點數 '+m.points+' 點</p>')+planCards(m);}
 function pPay(m){return card('<h2>付款紀錄</h2>'+(m.pays.length?'<table class="tb"><thead><tr><th>日期</th><th>項目</th><th>金額</th><th>狀態</th></tr></thead><tbody>'+m.pays.map(function(p){return '<tr><td>'+p.d+'</td><td>'+esc(p.t)+'</td><td>NT$'+p.a.toLocaleString()+'</td><td>'+p.s+'</td></tr>';}).join("")+'</tbody></table>':'<div class="empty">目前沒有付款紀錄。第一階段完全免費。</div>'));}
 function pInvoice(m){var v=m.inv||{type:"手機條碼",code:""};return card('<h2>發票／載具設定</h2><form id="mInv" class="fm"><label>發票類型<select id="mInvT">'+["手機條碼","自然人憑證","公司統編","捐贈發票"].map(function(t){return '<option'+(v.type===t?" selected":"")+'>'+t+'</option>';}).join("")+'</select></label><label>載具號碼／統編／捐贈碼<input id="mInvC" value="'+esc(v.code||"")+'" placeholder="例如 /ABC1234"></label><div><button class="ob">儲存</button></div></form><p class="mute">付費方案開通後，電子發票會依這裡的設定開立。</p>');}
@@ -134,7 +134,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-m]")
   if(k.indexOf("sub:")===0){var p=k.slice(4);if(p==="vip"){$("modal").classList.add("on");return;}if(p==="free"){m.plan="free";saveMem(m);toast("已改回免費體驗（示範）。");refresh();return;}var pr=PLANS.filter(function(x){return x.key===p;})[0];m.plan=p;m.pays=m.pays||[];m.pays.unshift({d:ymd(Date.now()),t:planName(p)+"（"+(STATE.yearly?"年繳":"月繳")+"）",a:STATE.yearly?pr.y*12:pr.m,s:"示範・未實際扣款"});saveMem(m);var rp=dbGet().report;if(rp&&rp.renders&&rp.renders.length){rp.fresh=true;rp.gen=rp.renders.length;if(window.dbSet)dbSet({report:rp});}
     toast("已切換為「"+planName(p)+"」（示範，未實際付款）。AI 已用你的回答生成彩色渲染圖，到報告頁看看。");refresh();return;}
   if(k==="buy"){toast("示範版：正式版會前往付款頁購買點數。");return;}
-  if(k.indexOf("bind:")===0){var p=k.slice(5);m.links=m.links||{};m.links[p]={uid:p[0]+Date.now().toString(36),name:m.name,email:p==="google"?(m.email||""):"",at:Date.now()};saveMem(m);toast("已綁定 "+SSO_N[p]+"，之後也能用它登入（示範）。");refresh();return;}
+  if(k.indexOf("bind:")===0){var p=k.slice(5);if((p==="phone"||p==="email")&&window.__bindOtp){window.__bindOtp(p);return;}m.links=m.links||{};m.links[p]={uid:p[0]+Date.now().toString(36),name:m.name,email:p==="google"?(m.email||""):"",at:Date.now()};saveMem(m);toast("已綁定 "+SSO_N[p]+"，之後也能用它登入（示範）。");refresh();return;}
   if(k.indexOf("unbind:")===0){var q=k.slice(7);if(links(m).length<2){toast("至少要保留一種登入方式。");return;}delete m.links[q];saveMem(m);toast("已解除 "+SSO_N[q]+" 綁定。");refresh();return;}
   if(k==="soon")toast("示範版：正式版開放帳號綁定。");});
 document.addEventListener("submit",function(e){var m=mem();if(!m)return;

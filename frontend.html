@@ -151,6 +151,10 @@ button:hover{filter:brightness(0.96)}
 .sso.line{background:#06C755;color:#fff;border:none}.sso.line:hover{background:#05B34C}
 .sso.google{background:#fff;color:#1F1D1A;border:1px solid #CFC7BA}.sso.google:hover{background:#F7F4EF}
 .sso:focus-visible,.auth .pri:focus-visible{outline:3px solid #1F1D1A;outline-offset:2px}
+.aor{display:flex;align-items:center;gap:12px;font-size:13px;color:#6B655C}.aor::before,.aor::after{content:"";flex:1;height:1px;background:#E4DED4}
+.alt2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sso.alt{background:#fff;color:#1F1D1A;border:1px solid #CFC7BA;font-size:15px}.sso.alt:hover{background:#F7F4EF}
+.auth [hidden]{display:none!important}.auth .otp input{letter-spacing:.5em;text-align:center;font-size:20px!important}.auth .demo{padding:8px 12px;border-radius:8px;background:#EAEDE6;color:#3B4538;font-size:13px}
+.auth .row2{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.auth .lk{border:none;background:none;padding:0;color:#C4521F;font:inherit;font-size:14px;font-weight:700;cursor:pointer}.auth .lk:disabled{color:#9A938A;cursor:default}
 .op-h{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid #E4DED4;font-weight:700}
 .op-h i{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-style:normal;color:#fff;font-size:12px}
 .op-acct{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:1px solid #CFC7BA;border-radius:10px;background:#fff;font:inherit;text-align:left;cursor:pointer}.op-acct:hover{background:#F7F4EF}
@@ -463,10 +467,12 @@ button:hover{filter:brightness(0.96)}
 <div id="authModal" class="mask"><div class="auth" role="dialog" aria-modal="true" aria-labelledby="authTitle">
 <section data-step="pick">
 <h3 id="authTitle">登入／註冊</h3>
-<p id="authSub">用 LINE 或 Google 帳號就能登入，第一次使用會自動建立會員，不用記密碼。</p>
+<p id="authSub">用 LINE、Google、手機號碼或 Email 都能登入，第一次使用會自動建立會員，不用記密碼。</p>
 <button type="button" class="sso line" data-sso="line"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 3C6.5 3 2 6.6 2 11c0 3.9 3.5 7.2 8.3 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.5s5.9-3.5 8-6c1.4-1.6 2-3.2 2-4.8C22 6.6 17.5 3 12 3z"/><path fill="#06C755" d="M6.6 13.4h2v-.9H7.6V9h-.9v4.4zm2.6 0h.9V9h-.9v4.4zm1.8 0h.9v-2.7l1.9 2.7h.8V9h-.9v2.7L11.8 9H11v4.4zm4.4 0h2.1v-.9h-1.2v-.9h1.2v-.9h-1.2v-.8h1.2V9h-2.1v4.4z"/></svg>使用 LINE 繼續</button>
 <button type="button" class="sso google" data-sso="google"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.4 5.7c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>使用 Google 繼續</button>
-<p class="fine">杰初只會取得你的名稱、大頭貼（Google 另含 Email），不會用你的帳號發文。</p>
+<div class="aor">或</div>
+<div class="alt2"><button type="button" class="sso alt" data-otp="phone"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>手機號碼</button><button type="button" class="sso alt" data-otp="email"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg>Email</button></div>
+<p class="fine">手機和 Email 用一次性驗證碼登入，不用設定密碼。LINE／Google 只會取得你的名稱、大頭貼（Google 另含 Email），不會用你的帳號發文。</p>
 <div class="acts"><button type="button" class="btn-ghost" data-auth="close">先逛逛</button></div>
 </section>
 <section data-step="oauth" hidden>
@@ -481,6 +487,22 @@ button:hover{filter:brightness(0.96)}
 </form>
 <p class="fine">示範版：這一步模擬 LINE／Google 的授權畫面。正式版會跳轉到官方登入頁。</p>
 </section>
+<section data-step="otp" hidden>
+<h3 id="otpTitle">用手機號碼繼續</h3>
+<p id="otpSub"></p>
+<form id="otpForm" novalidate>
+<div class="col" style="gap:14px">
+<label id="otpIdLb"><span id="otpIdTx">手機號碼</span><input id="otpId"></label>
+<div id="otpCodeRow" class="col" style="gap:10px" hidden>
+<label class="otp">驗證碼（6 位數）<input id="otpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"></label>
+<div class="demo" id="otpDemo"></div>
+<div class="row2"><span class="fine" id="otpSent"></span><button type="button" class="lk" id="otpResend">重新傳送</button></div>
+</div>
+<span id="otpErr" class="err" role="alert"></span>
+<div class="acts"><button type="button" class="btn-ghost" data-auth="back" id="otpBack">返回</button><button type="submit" class="pri" id="otpGo">傳送驗證碼</button></div>
+</div>
+</form>
+</section>
 <section data-step="finish" hidden>
 <form id="finForm" novalidate>
 <h3>完成註冊</h3>
@@ -494,7 +516,7 @@ button:hover{filter:brightness(0.96)}
 </section>
 </div></div>
 <script>window.FRONT_DRAFT=true;</script>
-<script src="kb.js?v=20261209a"></script>
+<script src="kb.js?v=20261209c"></script>
 <script>
 function route(){
   var h=(location.hash||"#home").slice(1);
@@ -577,23 +599,24 @@ $("bookForm").onsubmit=function(e){e.preventDefault();var nm=this.querySelector(
    正式版：startSSO() 改為跳轉官方授權頁（LINE Login v2.1／Google Identity Services），
    由後端用授權碼換取並驗證 id_token，再以回傳的使用者 ID（sub）呼叫 ssoDone()。 */
 var regNext,AUTH={mode:"login",p:null,prof:null};
-var SSO={line:{n:"LINE",c:"#06C755",scope:"名稱與大頭貼"},google:{n:"Google",c:"#4285F4",scope:"名稱、大頭貼與 Email"}};
+var SSO={line:{n:"LINE",c:"#06C755",scope:"名稱與大頭貼"},google:{n:"Google",c:"#4285F4",scope:"名稱、大頭貼與 Email"},phone:{n:"手機號碼"},email:{n:"Email"}};
 function authStep(s){document.querySelectorAll("#authModal [data-step]").forEach(function(x){x.hidden=x.getAttribute("data-step")!==s;});
   var f=document.querySelector('#authModal [data-step="'+s+'"] input:not([type=checkbox]),#authModal [data-step="'+s+'"] button');setTimeout(function(){if(f&&!f.closest("[hidden]"))f.focus();},50);}
 function openAuth(mode,next){regNext=next||regNext||null;AUTH.mode=mode;
   $("authTitle").textContent=mode==="reg"?"先註冊會員，再開始 AI 設計引導":"登入／註冊";
-  $("authSub").textContent=mode==="reg"?"用 LINE 或 Google 帳號一鍵註冊，免費、不用記密碼。註冊後邱大師 AI 才會開始引導你，對話與需求會自動保存，隨時回來接著聊；已經是會員的話，選同一種帳號就會直接登入。":"用 LINE 或 Google 帳號就能登入，接著上次的對話與報告。第一次使用會自動建立會員，不用記密碼。";
+  $("authSub").textContent=mode==="reg"?"用 LINE、Google、手機號碼或 Email 註冊，免費、不用記密碼。註冊後邱大師 AI 才會開始引導你，對話與需求會自動保存，隨時回來接著聊；已經是會員的話，選同一種方式就會直接登入。":"用 LINE、Google、手機號碼或 Email 登入，接著上次的對話與報告。第一次使用會自動建立會員，不用記密碼。";
   $("authModal").classList.add("on");authStep("pick");}
 function openReg(next){openAuth("reg",next);}
 function openLogin(next){openAuth("login",next);}
-function closeAuth(){$("authModal").classList.remove("on");regNext=null;}
+function closeAuth(){$("authModal").classList.remove("on");regNext=null;AUTH.bind=false;clearInterval(OTP.t);}
 function closeReg(){closeAuth();}
 function saveState(){var on=isMember();$("laterNote").textContent=on?"對話會自動保存，隨時回來接著聊。":"先註冊會員，下次回來就能接著聊。";}
-$("authModal").onclick=function(e){if(e.target===this){closeAuth();return;}var b=e.target.closest("[data-auth],[data-sso],[data-acct]");if(!b)return;
-  if(b.hasAttribute("data-sso"))startSSO(b.getAttribute("data-sso"));
+$("authModal").onclick=function(e){if(e.target===this){closeAuth();return;}var b=e.target.closest("[data-auth],[data-sso],[data-acct],[data-otp]");if(!b)return;
+  if(b.hasAttribute("data-otp"))startOTP(b.getAttribute("data-otp"));
+  else if(b.hasAttribute("data-sso"))startSSO(b.getAttribute("data-sso"));
   else if(b.hasAttribute("data-acct")){if(b.getAttribute("data-acct")==="other")oauthForm();else ssoDone(AUTH.p,ssoKnown(AUTH.p));}
   else if(b.getAttribute("data-auth")==="close")closeAuth();
-  else if(b.getAttribute("data-auth")==="back")authStep("pick");};
+  else if(b.getAttribute("data-auth")==="back"){if(AUTH.bind){closeAuth();return;}authStep("pick");}};
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&$("authModal").classList.contains("on"))closeAuth();});
 $("later").onclick=function(){if(isMember())toast("已保存對話，下次回來可以接著聊。");else openReg(null);};
 /* 這台瀏覽器上已有、且可用這個服務登入的帳號（舊的手機會員第一次用 LINE／Google 登入時會自動綁定） */
@@ -612,23 +635,58 @@ $("opForm").onsubmit=function(e){e.preventDefault();var p=AUTH.p,nm=$("opName").
 /* 授權完成：已綁定的帳號直接登入，新帳號進入「完成註冊」 */
 function ssoDone(p,prof){AUTH.prof=prof;
   if(!prof.fresh&&dbLogin(p,prof)){afterLogin();return;}
-  $("finSub").textContent="已透過 "+SSO[p].n+" 驗證「"+prof.name+"」。最後確認一下稱呼和資料保存同意，就完成了。";
+  $("finSub").textContent=(p==="phone"||p==="email")?"已驗證"+(p==="phone"?"手機 ":" Email ")+prof.id+"。最後填一下稱呼並確認資料保存同意，就完成了。":"已透過 "+SSO[p].n+" 驗證「"+prof.name+"」。最後確認一下稱呼和資料保存同意，就完成了。";
   $("finName").value=prof.name;$("regErr").textContent="";$("regAgree").checked=false;$("regMkt").checked=false;authStep("finish");}
 $("finForm").onsubmit=function(e){e.preventDefault();var p=AUTH.p,prof=AUTH.prof,nm=$("finName").value.trim();
   if(!nm){$("regErr").textContent="請填寫稱呼。";$("finName").focus();return;}
   if(!$("regAgree").checked){$("regErr").textContent="需要同意保存資料，才能為你產出並保留報告。";return;}
-  var links={};links[p]={uid:prof.uid,name:prof.name,email:prof.email||"",at:Date.now()};
-  var dj=dbJoin({name:nm,email:prof.email||"",phone:"",mkt:$("regMkt").checked,via:SSO[p].n,links:links,joinedAt:Date.now()});
+  var links={};links[p]={uid:prof.uid,name:prof.name||nm,email:prof.email||"",phone:prof.phone||"",at:Date.now()};
+  var dj=dbJoin({name:nm,email:prof.email||"",phone:prof.phone||"",mkt:$("regMkt").checked,via:SSO[p].n,links:links,joinedAt:Date.now()});
   /* 新會員從空白開始：清掉畫面上前一個帳號的回答、對話與報告 */
   var F=(dj.front&&dj.front.kind==="qiu")?dj.front:{};A=F.A||{};qi=F.qi||0;QA=F.qa||[];PHOTO=F.photo||null;DB=dj;editing=false;started=false;$("chat").innerHTML="";$("chips").innerHTML="";
   saveAll();saveState();renderWho();renderStages();renderProfile();
   var bfi=$("bookForm").querySelectorAll("input");bfi[0].value=nm;bfi[1].value="";
-  var go=regNext;closeAuth();toast("已用 "+SSO[p].n+" 完成註冊，邱大師 AI 開始引導你。");if(go){if(location.hash===go)route();location.hash=go;}maybeStart();};
+  var go=regNext;closeAuth();toast("已用"+(/^[A-Za-z]/.test(SSO[p].n)?" "+SSO[p].n+" ":SSO[p].n)+"完成註冊，邱大師 AI 開始引導你。");if(go){if(location.hash===go)route();location.hash=go;}maybeStart();};
 function afterLogin(){var d=dbGet(),F=(d.front&&d.front.kind==="qiu")?d.front:{};A=F.A||{};qi=F.qi||0;QA=F.qa||[];PHOTO=F.photo||null;DB=d;
   var mb=d.member,bf=$("bookForm").querySelectorAll("input");bf[0].value=mb.name;if(mb.phone)bf[1].value=mb.phone;
   var go=regNext;$("authModal").classList.remove("on");regNext=null;saveState();renderWho();renderStages();renderProfile();
   if(started){$("chat").innerHTML="";replay();ask();}
   toast("歡迎回來，"+mb.name+"。");if(go){if(location.hash===go)route();location.hash=go;}maybeStart();}
+/* ---------- 手機號碼／Email：一次性驗證碼（OTP）登入或註冊 ----------
+   示範版不會真的發簡訊或寄信，驗證碼直接顯示在畫面上。
+   正式版：POST /auth/otp/send {channel,id} → 後端產生 6 位數驗證碼（5 分鐘有效、60 秒內不可重送、同號碼每日上限），
+   以簡訊／Email 送出；POST /auth/otp/verify {channel,id,code} → 驗證成功回傳登入憑證，比對錯誤 5 次即作廢。 */
+var OTP={p:null,id:"",code:"",left:0,t:null};
+function otpNorm(p,v){v=String(v||"").trim();return p==="phone"?v.replace(/[\s-]/g,"").replace(/^\+?886/,"0"):v.toLowerCase();}
+function otpValid(p,v){return p==="phone"?/^09\d{8}$/.test(v):/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);}
+function startOTP(p,bind){AUTH.p=p;AUTH.bind=!!bind;OTP.p=p;OTP.id="";OTP.code="";clearInterval(OTP.t);
+  var ph=p==="phone";$("otpTitle").textContent=(bind?"綁定":"用")+(ph?"手機號碼":" Email ")+(bind?"":"繼續");
+  $("otpSub").textContent=ph?"輸入手機號碼，我們會傳一組 6 位數驗證碼簡訊給你。第一次使用會自動建立會員。":"輸入 Email，我們會寄一組 6 位數驗證碼給你。第一次使用會自動建立會員。";
+  if(bind)$("otpSub").textContent=ph?"驗證這支手機後，之後也能用手機號碼登入同一個會員。":"驗證這個 Email 後，之後也能用 Email 登入同一個會員。";
+  $("otpIdTx").textContent=ph?"手機號碼":"Email";var i=$("otpId");i.type=ph?"tel":"email";i.inputMode=ph?"numeric":"email";i.autocomplete=ph?"tel":"email";i.placeholder=ph?"09xxxxxxxx":"name@example.com";i.value="";i.readOnly=false;
+  $("otpCodeRow").hidden=true;$("otpCode").value="";$("otpErr").textContent="";$("otpGo").textContent="傳送驗證碼";$("otpBack").textContent=bind?"取消":"返回";
+  if(bind)$("authModal").classList.add("on");authStep("otp");}
+function otpSend(){var p=OTP.p;OTP.code=String(Math.floor(100000+Math.random()*900000));OTP.left=60;
+  $("otpDemo").textContent="示範版不會真的"+(p==="phone"?"發簡訊":"寄信")+"，驗證碼是："+OTP.code;
+  $("otpSent").textContent="已傳送到 "+OTP.id;$("otpCodeRow").hidden=false;$("otpId").readOnly=true;$("otpGo").textContent="驗證並繼續";$("otpErr").textContent="";$("otpCode").value="";setTimeout(function(){$("otpCode").focus();},50);
+  var r=$("otpResend");function tick(){r.disabled=OTP.left>0;r.textContent=OTP.left>0?OTP.left+" 秒後可重新傳送":"重新傳送";OTP.left--;if(OTP.left<-1)clearInterval(OTP.t);}clearInterval(OTP.t);tick();OTP.t=setInterval(tick,1000);}
+$("otpResend").onclick=function(){if(OTP.left<=0){otpSend();toast("已重新傳送驗證碼。");}};
+$("otpForm").onsubmit=function(e){e.preventDefault();var p=OTP.p;
+  if($("otpCodeRow").hidden){var v=otpNorm(p,$("otpId").value);
+    if(!otpValid(p,v)){$("otpErr").textContent=p==="phone"?"請輸入 09 開頭的 10 碼手機號碼。":"請輸入正確的 Email。";$("otpId").focus();return;}
+    OTP.id=v;otpSend();return;}
+  var c=$("otpCode").value.replace(/\D/g,"");
+  if(c!==OTP.code){$("otpErr").textContent="驗證碼不正確，請再確認一次。";$("otpCode").focus();return;}
+  clearInterval(OTP.t);var uid=p+":"+OTP.id,m=dbShared().member,L=(m&&m.links)||{};
+  if(AUTH.bind){m.links=L;L[p]={uid:uid,name:m.name,email:p==="email"?OTP.id:"",phone:p==="phone"?OTP.id:"",at:Date.now()};
+    if(p==="phone"&&!m.phone)m.phone=OTP.id;if(p==="email"&&!m.email)m.email=OTP.id;
+    var d=dbShared();d.member=m;try{localStorage.setItem(STORE,JSON.stringify(d));}catch(x){}
+    closeAuth();toast("已綁定"+(p==="phone"?"手機號碼":" Email ")+"，之後也能用它登入。");if(window.__member)window.__member();return;}
+  var prof={uid:uid,id:OTP.id,name:"",email:p==="email"?OTP.id:"",phone:p==="phone"?OTP.id:""};
+  /* 這台瀏覽器上的會員已綁定同一支手機／Email → 直接登入 */
+  if(m&&L[p]&&L[p].uid===uid){prof.name=m.name;ssoDone(p,prof);return;}
+  prof.fresh=true;ssoDone(p,prof);};
+window.__bindOtp=function(p){startOTP(p,true);};
 window.__sso=startSSO;
 (function(){var m=dbShared().member;if(m&&!m.out){var bf=$("bookForm").querySelectorAll("input");bf[0].value=m.name;if(m.phone)bf[1].value=m.phone;}})();
 saveState();
@@ -640,7 +698,7 @@ renderStages();renderProfile();maybeStart();
 
 </script>
 <script src="front.js?v=20261209b"></script>
-<script src="member.js?v=20261209b"></script>
+<script src="member.js?v=20261209c"></script>
 <script src="review.js?v=20261209a"></script>
 </body>
 </html>
