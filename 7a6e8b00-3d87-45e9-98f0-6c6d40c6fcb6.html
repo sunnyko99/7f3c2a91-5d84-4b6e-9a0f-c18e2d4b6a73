@@ -694,7 +694,7 @@ renderStages();renderProfile();maybeStart();
 
 </script>
 <script src="front.js?v=20261209e"></script>
-<script src="member.js?v=20261209n"></script>
+<script src="member.js?v=20261209o"></script>
 <script src="review.js?v=20261209zs"></script>
 <script src="rdkit.js?v=20261208e"></script>
 <script>
@@ -717,7 +717,7 @@ var SPEC={
   rules:['審核通過（approved）前，GET /me/review 不回傳設計師與報價欄位，要在後端擋，不能只靠前端隱藏','review.status：pending 等待報價中 → reviewing 設計師審核中 → approved 已公開；reviewing 可 returned 退回（屋主看到原因、可重新送審）；approved 可由審核人撤回回到 reviewing','只有領件的審核設計師能通過、退回、撤回；報價合計由後端計算','免費與付費是二選一：付費會員看彩色，取代線稿','各方案每期 AI 張數：免費 0、進階 100、專業 300；超過改扣點數','線稿只用後台「已上架」的圖'],
   api:['POST /ai/report','POST /ai/renders {style, space, tone}','POST /me/points/use {n}','POST /me/review {style, note}','GET /me/review','POST /studio/reviews/:id/claim | approve {note, adjust, items[], valid_days} | return {reason} | revoke']},
  member:{t:'會員中心・首頁',r:'#member',perm:'會員（未登入會先跳登入）',d:['member','case（預約進度）','notices'],
-  f:[['進度','預約狀態（同步自業務後台）'],['快捷','繼續與 AI 大師對話 / 查看我的風格概念報告（付費且有報告時）']],
+  f:[['進度','預約狀態（同步自業務後台）'],['快捷','繼續與 AI 大師對話 / 回到我的報告（已付款時）']],
   rules:['業務後台改預約狀態時，會員中心與右上角通知數即時更新'],api:['GET /me','GET /me/case']},
  'member-account':{t:'個人帳號設置',r:'#member-account',perm:'會員',d:['member'],f:[['欄位','姓名、手機、Email']],rules:['修改後即時存檔'],api:['PATCH /me']},
  'member-login':{t:'登入方式',r:'#member-login',perm:'會員',d:['member.links'],f:[['綁定','LINE、Google、手機號碼、Email（後兩者需先通過驗證碼）']],rules:['每種方式只能綁一個帳號；至少保留一種登入方式；舊會員第一次登入自動綁定','同一支手機／同一個 Email 只能屬於一位會員'],api:['POST /me/links/:provider','DELETE /me/links/:provider','POST /auth/otp/send {channel: phone|email, id}','POST /auth/otp/verify {channel, id, code}']},
