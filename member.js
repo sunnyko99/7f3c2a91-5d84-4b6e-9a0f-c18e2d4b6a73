@@ -166,7 +166,7 @@ function pHome2(){var F=dbGet().front||{},A=F.A||{},g=String(hv(A,"格局")).mat
     var L=[""].concat(f[3].length?f[3]:hq(k));if(v&&L.indexOf(v)<0)L.push(v);return '<label>'+f[1]+sel(id,L,v)+'</label>';};
   var filled=0,all=0;HOME_F.forEach(function(g){g[1].forEach(function(f){all++;if(hv(A,f[0]))filled++;});});
   var ro=HOME_RO.filter(function(k){return hv(A,k[0]);});
-  return (card('<div class="ch"><h2>我的房子與需求</h2></div><p class="mute" style="margin:0">買房、找設計師常會問到的房屋資料都在這裡。您和邱大師數位學生聊過的會先帶入；填得越完整，設計師估價和丈量就越準。存檔後設計師看到的資料會一起更新。</p>'
+  return (card('<div class="ch"><h2>我的房子與需求</h2></div>'
    +(function(){var T=[["房子與需求",filled+' / '+all,"0"]];if(ro.length)T.push(["其他聊過的",ro.length+" 項","ro"]);
      var cur=T.some(function(t){return String(t[2])===String(HTAB);})?String(HTAB):"0";
      return '<div class="htb" role="tablist" aria-label="我的房子與需求分類">'+T.map(function(t){var on=String(t[2])===cur;return '<button type="button" role="tab" class="htb-b'+(on?' on':'')+'" aria-selected="'+on+'" data-htab="'+t[2]+'">'+t[0]+'<small>'+t[1]+'</small></button>';}).join("")+'</div>'
