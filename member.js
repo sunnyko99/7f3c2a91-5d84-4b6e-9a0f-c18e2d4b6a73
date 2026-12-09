@@ -10,8 +10,8 @@ var NEWS=[                           /* 平台公告（示範內容，正式版�
   {d:"2026-11-20",t:"【功能更新】風格概念報告新增色票與大師提醒"},
   {d:"2026-11-05",t:"【維護通知】11/08（六）02:00～04:00 系統維護"}];
 var PLANS=[
-  {n:"免費體驗",m:0,y:0,f:["AI 需求訪談與風格概念報告","依你的風格挑選預設範例圖","設計師平面方案回覆"],key:"free"},
-  {n:"進階方案",m:499,y:399,f:["AI 依你的回答生成彩色渲染圖，每期 100 張","多種風格與氛圍比較","報告可分享給家人"],hot:true,key:"plus"},
+  {n:"免費體驗",m:0,y:0,f:["AI 需求訪談與風格概念報告","依您的風格挑選預設範例圖","設計師平面方案回覆"],key:"free"},
+  {n:"進階方案",m:499,y:399,f:["AI 依您的回答生成彩色渲染圖，每期 100 張","多種風格與氛圍比較","報告可分享給家人"],hot:true,key:"plus"},
   {n:"專業方案",m:999,y:799,f:["每期渲染圖 300 張","局部修改與材質鎖定","優先預約設計師"],key:"pro"},
   {n:"深度設計委託",custom:true,f:["邱大師團隊到府丈量","完整設計與施工圖","軟裝與工程統籌"],key:"vip"}];
 var STATE={yearly:true};
@@ -28,18 +28,18 @@ function signedToday(m){return m.ck.last===ymd(Date.now());}
 
 /* 會員通知：由真實進度產生，加上平台公告 */
 /* 業務後台改預約狀態時，屋主會收到的通知 */
-var BOOK_MSG={"已聯絡":"杰初專人已與你聯絡，確認深度設計諮詢的細節。","已安排丈量":"已為你安排現場丈量，專人會再跟你確認時間與地點。","成交":"感謝你的委託！案件已成立，接下來進入丈量與工程規劃。","取消":"你的深度設計諮詢預約已取消。需要的話，可以在報告頁重新預約。"};
+var BOOK_MSG={"已聯絡":"杰初專人已與您聯絡，確認深度設計諮詢的細節。","已安排丈量":"已為您安排現場丈量，專人會再跟您確認時間與地點。","成交":"感謝您的委託！案件已成立，接下來進入丈量與工程規劃。","取消":"您的深度設計諮詢預約已取消。需要的話，可以在報告頁重新預約。"};
 var BOOK_STEP=["待聯絡","已聯絡","已安排丈量","成交"];
 function bookCard(d){var c=d.case;if(!c)return '<p class="mute" style="margin:0 0 12px">還沒有預約深度設計諮詢。<a href="#result">去預約 ›</a></p>';var st=c.st||"待聯絡";
   if(st==="取消")return '<p style="margin:0 0 12px"><b>預約諮詢：</b>已取消　<a href="#result">重新預約 ›</a></p>';var i=BOOK_STEP.indexOf(st);
   return '<p style="margin:0 0 6px"><b>預約諮詢</b>（'+esc(c.slot||"")+'）</p><ol class="prog" style="margin-bottom:14px">'+BOOK_STEP.map(function(s,j){return '<li class="'+(j<=i?"ok":"")+'"><i>'+(j<=i?"✓":"")+'</i>'+(s==="成交"?"確認委託":s)+'</li>';}).join("")+'</ol>';}
 function notes(){var d=dbGet(),m=mem(),L=[];if(!m)return L;
   L.push({id:"join",ts:m.joinedAt||0,d:ymd(m.joinedAt||Date.now()),t:"歡迎加入杰初！AI 需求訪談與風格概念報告都免費。",go:"#consult"});
-  if(d.report)L.push({id:"report",d:ymd((d.front&&d.front.at)||Date.now()),t:"你的風格概念報告已完成，可以分享給家人。",go:"#result"});
+  if(d.report)L.push({id:"report",d:ymd((d.front&&d.front.at)||Date.now()),t:"您的風格概念報告已完成，可以分享給家人。",go:"#result"});
   var pl=(d.studio&&d.studio.plans)||[];pl.forEach(function(p,i){if(p.sent)L.push({id:"plan"+i,d:ymd(Date.now()),t:"設計師送來第 "+(i+1)+" 輪平面方案，請選一個最喜歡的。",go:"#result"});});
-  if(d.final&&d.final.plan)L.push({id:"final",d:ymd(Date.now()),t:"平面定案已準備好，等你確認。",go:"#result"});
+  if(d.final&&d.final.plan)L.push({id:"final",d:ymd(Date.now()),t:"平面定案已準備好，等您確認。",go:"#result"});
   if(d.s2&&d.s2.soft&&d.s2.soft.sent)L.push({id:"soft",d:ymd(Date.now()),t:"軟裝方案已啟動：藝術品、傢俱與飾品方向。",go:"#result"});
-  if(d.case)L.push({id:"book",ts:d.case.at||0,d:ymd(d.case.at||Date.now()),t:"已收到你的深度設計諮詢預約，專人會盡快聯絡。",go:""});
+  if(d.case)L.push({id:"book",ts:d.case.at||0,d:ymd(d.case.at||Date.now()),t:"已收到您的深度設計諮詢預約，專人會盡快聯絡。",go:""});
   if(d.case)(d.case.hist||[]).forEach(function(h){var t=BOOK_MSG[h.st];if(t)L.push({id:"bk"+h.t,ts:h.t,d:ymd(h.t),t:t,go:"#member"});});
   NEWS.forEach(function(n,i){L.push({id:"news"+i,d:n.d,t:n.t,go:"",sys:true});});
   return L.sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:(b.ts||0)-(a.ts||0);});}
@@ -70,7 +70,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-who]
   if(k==="toggle"){var w=b.closest(".who"),o=w.classList.contains("open");window.renderWho();w=b.isConnected?b.closest(".who"):w;if(!o)w.classList.add("open");}
   else if(k==="login")openLogin(null);
   else if(k==="checkin")checkin();
-  else if(k==="refer"){var u=location.href.split("#")[0]+"#home";if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){toast("推薦連結已複製。好友註冊後，你會得到 10 點（示範）。");},function(){toast("示範版：正式版會產生你的專屬推薦連結。");});else toast("示範版：正式版會產生你的專屬推薦連結。");}
+  else if(k==="refer"){var u=location.href.split("#")[0]+"#home";if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){toast("推薦連結已複製。好友註冊後，您會得到 10 點（示範）。");},function(){toast("示範版：正式版會產生您的專屬推薦連結。");});else toast("示範版：正式版會產生您的專屬推薦連結。");}
   else if(k==="logout"){dbLogout();window.renderWho();saveState();toast("已登出。再次登入就能接著上次的對話。");if(/^#(consult|result|member)/.test(location.hash))location.hash="#home";}});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")document.querySelectorAll(".who.open").forEach(function(w){w.classList.remove("open");});});
 
@@ -162,7 +162,7 @@ function pHome2(){var F=dbGet().front||{},A=F.A||{},g=String(hv(A,"格局")).mat
     var L=[""].concat(f[3].length?f[3]:hq(k));if(v&&L.indexOf(v)<0)L.push(v);return '<label>'+f[1]+sel(id,L,v)+'</label>';};
   var filled=0,all=0;HOME_F.forEach(function(g){g[1].forEach(function(f){all++;if(hv(A,f[0]))filled++;});});
   var ro=HOME_RO.filter(function(k){return hv(A,k[0]);});
-  return (card('<div class="ch"><h2>我的房子與需求</h2><span class="mute" style="font-size:13px">已填 '+filled+' / '+all+' 項</span></div><p class="mute" style="margin:0">買房、找設計師常會問到的房屋資料都在這裡。你和邱大師數位學生聊過的會先帶入；填得越完整，設計師估價和丈量就越準。存檔後設計師看到的資料會一起更新。</p>'
+  return (card('<div class="ch"><h2>我的房子與需求</h2><span class="mute" style="font-size:13px">已填 '+filled+' / '+all+' 項</span></div><p class="mute" style="margin:0">買房、找設計師常會問到的房屋資料都在這裡。您和邱大師數位學生聊過的會先帶入；填得越完整，設計師估價和丈量就越準。存檔後設計師看到的資料會一起更新。</p>'
    +'<form id="mHome" class="hfm">'+HOME_F.map(function(g){return '<fieldset><legend>'+g[0]+'</legend><div class="hgr">'+g[1].map(fld).join("")+'</div></fieldset>';}).join("")+'<div><button class="ob">儲存</button></div></form>'
    +(ro.length?'<div class="hro"><b>其他聊過的</b>'+ro.map(function(k){return '<div><span>'+k[1]+'</span>'+esc(hv(A,k[0]))+'</div>';}).join("")+'<a href="#consult">想改這些，回去和邱大師的數位學生多聊幾題 ›</a></div>'
      :(F.done?'':'<p class="mute" style="margin:0">還沒和數位學生聊過？<a href="#consult">現在開始 ›</a></p>')))).replace('<section class="mcard','<section id="mHouse" class="mcard');}
@@ -198,7 +198,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-m]")
   if(k.indexOf("read:")===0){var id=k.slice(5);if(m.read.indexOf(id)<0){m.read.push(id);saveMem(m);}var go=b.getAttribute("data-go");if(go)location.hash=go;else refresh();return;}
   if(k==="readall"){m.read=notes().map(function(n){return n.id;});saveMem(m);toast("已全部標為已讀。");refresh();return;}
   if(k.indexOf("sub:")===0){var p=k.slice(4);if(p==="vip"){$("modal").classList.add("on");return;}if(p==="free"){m.plan="free";saveMem(m);toast("已改回免費體驗（示範）。");refresh();return;}var pr=PLANS.filter(function(x){return x.key===p;})[0];m.plan=p;m.pays=m.pays||[];m.pays.unshift({d:ymd(Date.now()),t:planName(p)+"（"+(STATE.yearly?"年繳":"月繳")+"）",a:STATE.yearly?pr.y*12:pr.m,s:"示範・未實際扣款"});saveMem(m);var rp=dbGet().report;if(rp&&rp.renders&&rp.renders.length){rp.fresh=true;rp.gen=rp.renders.length;if(window.dbSet)dbSet({report:rp});}
-    toast("已切換為「"+planName(p)+"」（示範，未實際付款）。AI 已用你的回答生成彩色渲染圖，到報告頁看看。");refresh();return;}
+    toast("已切換為「"+planName(p)+"」（示範，未實際付款）。AI 已用您的回答生成彩色渲染圖，到報告頁看看。");refresh();return;}
   if(k==="buy"){toast("示範版：正式版會前往付款頁購買點數。");return;}
   if(k.indexOf("bind:")===0){var p=k.slice(5);if((p==="phone"||p==="email")&&window.__bindOtp){window.__bindOtp(p);return;}m.links=m.links||{};m.links[p]={uid:p[0]+Date.now().toString(36),name:m.name,email:p==="google"?(m.email||""):"",at:Date.now()};saveMem(m);toast("已綁定 "+SSO_N[p]+"，之後也能用它登入（示範）。");refresh();return;}
   if(k.indexOf("unbind:")===0){var q=k.slice(7);if(links(m).length<2){toast("至少要保留一種登入方式。");return;}delete m.links[q];saveMem(m);toast("已解除 "+SSO_N[q]+" 綁定。");refresh();return;}
