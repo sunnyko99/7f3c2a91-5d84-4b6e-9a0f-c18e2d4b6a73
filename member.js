@@ -117,10 +117,10 @@ function nItem(n){var m=mem(),nw=m.read.indexOf(n.id)<0;return '<li><button data
 var CITY=["","台北市","新北市","基隆市","桃園市","新竹市","新竹縣","苗栗縣","台中市","彰化縣","南投縣","雲林縣","嘉義市","嘉義縣","台南市","高雄市","屏東縣","宜蘭縣","花蓮縣","台東縣","澎湖縣","金門縣","連江縣","海外"];
 function sel(id,L,v){return '<select id="'+id+'">'+L.map(function(c){return '<option value="'+esc(c)+'"'+((v||"")===c?" selected":"")+'>'+(c||"請選擇")+'</option>';}).join("")+'</select>';}
 function pAccount(m){return card('<h2>個人帳號設置</h2><form id="mAcc" class="fm"><label>姓名<input id="mName" value="'+esc(m.name)+'"></label><label>手機（設計師與顧問聯絡用）<input id="mPhone" type="tel" inputmode="numeric" value="'+esc(m.phone||"")+'" placeholder="09xxxxxxxx"></label><label>Email（選填）<input id="mMail" type="email" value="'+esc(m.email||"")+'" placeholder="name@example.com"></label><label>性別（選填）'+sel("mGender",["","女","男","不透露"],m.gender)+'</label><label>年齡層（選填）'+sel("mAge",["","25 歲以下","26–35 歲","36–45 歲","46–55 歲","56 歲以上"],m.age)+'</label><label>居住縣市（選填）'+sel("mCity",CITY.indexOf(m.city||"")<0&&m.city?CITY.concat([m.city]):CITY,m.city)+'</label><label class="ck"><input id="mMkt" type="checkbox"'+(m.mkt?" checked":"")+'>願意收到設計案例與活動消息</label><div><button class="ob">儲存</button></div></form><p class="mute">加入日期：'+ymd(m.joinedAt||Date.now())+'</p>');}
-var SSO_N={line:"LINE",google:"Google",phone:"手機號碼",email:"Email"};
+var SSO_N={phone:"手機號碼",line:"LINE",google:"Google",email:"Email"};
 function links(m){var L=m.links||{};return Object.keys(SSO_N).filter(function(k){return L[k];});}
 function pLogin(m){var L=m.links||{},on=links(m);
-  return card('<h2>登入方式</h2><p>杰初可以用 LINE、Google、手機號碼或 Email 登入，手機和 Email 用簡訊／信件驗證碼登入，都不需要記密碼。綁定多種之後，用哪一種都能登入同一個會員。</p><ul class="nl big">'
+  return card('<h2>登入方式</h2><p>杰初可以用手機號碼、LINE、Google 或 Email 登入，手機和 Email 用簡訊／信件驗證碼登入，都不需要記密碼。綁定多種之後，用哪一種都能登入同一個會員。</p><ul class="nl big">'
    +Object.keys(SSO_N).map(function(k){var x=L[k];return '<li style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0"><span><b>'+SSO_N[k]+'</b><br><span class="mute">'+(x?'已綁定：'+((k==='phone'||k==='email')?esc(x.phone||x.email||''):esc(x.name||m.name)+(x.email?'（'+esc(x.email)+'）':'')):'尚未綁定')+'</span></span>'
      +(x?(on.length>1?'<button class="ob ghost" data-m="unbind:'+k+'">解除綁定</button>':'<span class="mute">目前的登入方式</span>'):'<button class="ob" data-m="bind:'+k+'">綁定 '+SSO_N[k]+'</button>')+'</li>';}).join("")
    +'</ul><p class="mute">至少要保留一種登入方式。示範版的綁定只在這台瀏覽器模擬；正式版 LINE／Google 會跳轉到官方授權頁，手機與 Email 會實際發送驗證碼。</p>');}
