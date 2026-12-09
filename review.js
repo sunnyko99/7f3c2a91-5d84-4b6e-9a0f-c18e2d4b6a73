@@ -105,7 +105,7 @@ window.__rvOrder=function(){loadDz();var rv=get();if(!rv||!rv.paid||!rv.rv||!DN[
   return {no:o.no||"",at:o.at||rv.paid,amt:o.amt||total(rv.rv),item:"設計稿設計費・"+d.name+"設計師",
     html:'<div class="rv-row rv-sp" style="margin-bottom:12px"><h2 style="margin:0">設計稿訂單'+(o.no?'　<span class="rv-mute" style="font-size:14px;font-weight:400">'+esc(o.no)+'</span>':'')+'</h2><a href="#result" style="color:#C4521F;font-weight:700;font-size:14px">回到報告與設計師對話 ›</a></div>'+twoCol(rv,d)};};
 /* 會員中心首頁「我的案子」：依目前進度回傳標題、說明、按鈕（和報告頁同一套 7 步） */
-window.__rvSteps=steps;
+window.__rvSteps=steps;window.__rvStepNames=STEPS;
 window.__rvSummary=function(){loadDz();var D=(window.dbGet&&dbGet())||{},rv=get(),sty=styleOf(),d=rv&&rv.reviewer&&DN[rv.reviewer],S={d:null};
   if(!sty&&!D.report){S.cur=0;S.title="從和邱大師的數位學生聊聊開始";S.desc="回答幾題關於你的家和生活習慣，就能拿到風格概念報告和範例圖。";S.ctas=[["開始對話","#consult",1]];S.idle=1;return S;}
   if(!rv){S.cur=0;S.title="確認喜歡的風格，送設計師報價";S.desc="你的風格概念報告已經完成。確認風格後，杰初合作設計師會給你意見和初步報價。";S.ctas=[["去報告確認風格","#result",1]];return S;}
