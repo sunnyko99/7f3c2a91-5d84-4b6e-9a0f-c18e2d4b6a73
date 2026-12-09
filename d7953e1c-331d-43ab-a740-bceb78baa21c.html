@@ -323,9 +323,11 @@ function pPool(me){var P=pool();
 /* ---------- 我的案件 ---------- */
 var filt="all";
 function pMine(me,id){if(id){var c=caseById(id);if(!c||c.reviewer!==me.id)return '<div class="ban bad">這個案件不在你的名下。</div>';return detail(c,me);}
-  var M=mine(me.id),F={all:"全部",reviewing:"審核中",approved:"等屋主付款",paid:"已付款",booked:"已約丈量",returned:"已退回"};
-  var L=M.filter(function(c){return filt==="all"||stOf(c)===filt;});
-  return '<div class="tabs">'+Object.keys(F).map(function(k){var n=k==="all"?M.length:M.filter(function(c){return stOf(c)===k;}).length;return '<button data-filt="'+k+'" aria-pressed="'+(filt===k)+'">'+F[k]+' '+n+'</button>';}).join("")+'</div>'
+  var M=mine(me.id),F={all:"全部",reviewing:"審核中",approved:"等屋主付款",paid:"已付款（含已約丈量）",booked:"已約丈量",returned:"已退回"};
+  /* 「已付款」是累計：付過款的都算，往下走到「已約丈量」也還找得到 */
+  var inF=function(c,k){return k==="all"||(k==="paid"?!!c.paid&&c.status==="approved":stOf(c)===k);};
+  var L=M.filter(function(c){return inF(c,filt);});
+  return '<div class="tabs">'+Object.keys(F).map(function(k){var n=M.filter(function(c){return inF(c,k);}).length;return '<button data-filt="'+k+'" aria-pressed="'+(filt===k)+'">'+F[k]+' '+n+'</button>';}).join("")+'</div>'
    +'<div class="box">'+(L.length?'<table class="t stack"><thead><tr><th>案件</th><th>風格</th><th>狀態</th><th class="n">報價合計</th><th>最後更新</th></tr></thead><tbody>'+L.map(function(c){var r=c.rv||c.edit;return '<tr class="clk" data-go="#mine/'+c.id+'"><td><b>'+esc(c.owner)+'</b><div class="muted sm">'+(c.live?'前台送審':esc(c.id))+'・'+esc(c.area)+'</div></td><td>'+esc(c.style)+'</td><td>'+chip(c)+'</td><td class="n">'+(r&&total(r)?money(total(r)):'<span class="muted">—</span>')+'</td><td class="sm muted">'+esc((c.log||[]).slice(-1)[0]?c.log.slice(-1)[0].at:"")+'</td></tr>';}).join("")+'</tbody></table>':'<p class="muted">沒有案件。到<a href="#pool">待接案</a>接一件吧。</p>')+'</div>';}
 function chatBox(c){var ms=c.msgs||[],used=preUsed(c),k=0;
   var list=ms.map(function(m,i){var d=m.from==="d",sep=c.paid&&!m.pre&&(i===0||ms[i-1].pre)?'<div class="sys">'+esc(c.paid)+'・屋主已付款</div>':'';if(m.pre&&!d)k++;
