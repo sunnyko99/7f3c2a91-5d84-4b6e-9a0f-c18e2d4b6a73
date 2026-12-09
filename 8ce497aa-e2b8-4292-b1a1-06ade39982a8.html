@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>【內部】杰初 AI 設計師｜設計師審核與前台呈現</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--ink:#1c2420;--mute:#5d6762;--line:#dde3de;--tint:#eef2ee;--deep:#2f3d37;--brass:#a8823f;--ok:#2f7a4f;--okbg:#e6f3ea;--warn:#9a5b12;--warnbg:#fbf0e0;--bad:#a23b2c;--badbg:#f9e7e3;--blue:#2f6bf6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans TC",system-ui,sans-serif}
+h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.2;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.top{position:sticky;top:0;z-index:20;background:var(--deep);color:#f2f4f1;display:flex;align-items:center;gap:16px;padding:10px max(3vw,14px);flex-wrap:wrap}
+.top h1{font-size:18px;white-space:nowrap}
+.top .tabs{display:flex;gap:4px;background:rgba(255,255,255,.1);padding:4px;border-radius:12px}
+.top .tabs button{border:0;background:transparent;color:#dfe5e1;padding:7px 14px;border-radius:9px;font-weight:500}
+.top .tabs button[aria-pressed=true]{background:#fff;color:var(--deep);font-weight:700}
+.top .sp{flex:1}
+.top .reset{border:1px solid rgba(255,255,255,.35);background:transparent;color:#f2f4f1;border-radius:9px;padding:6px 12px;font-size:13px}
+main{max-width:1120px;margin:0 auto;padding:24px max(3vw,14px) 120px}
+.hint{background:var(--tint);border-radius:12px;padding:10px 14px;color:var(--mute);font-size:14px;margin-bottom:20px}
+.btn{border:0;border-radius:10px;padding:11px 20px;font-weight:700;background:var(--deep);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.brass{background:var(--brass)}
+.btn.ghost{background:#fff;color:var(--deep);border:1px solid var(--line)}
+.btn.danger{background:#fff;color:var(--bad);border:1px solid #e5c2bb}
+.card{border:1px solid var(--line);border-radius:16px;padding:20px;background:#fff}
+.muted{color:var(--mute)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.s-draft{background:#eef0f2;color:#5b6470}.s-pending{background:var(--warnbg);color:var(--warn)}.s-reviewing{background:#e3ecfe;color:#1f57db}.s-approved{background:var(--okbg);color:var(--ok)}.s-returned{background:var(--badbg);color:var(--bad)}
+/* 進度 */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0 22px;counter-reset:s}
+.steps div{border-top:4px solid var(--line);padding-top:8px;font-size:13.5px;color:var(--mute)}
+.steps div b{display:block;color:var(--ink);font-size:14.5px}
+.steps div.done{border-color:var(--deep)}.steps div.now{border-color:var(--brass)}.steps div.now b{color:var(--brass)}
+/* 風格 */
+.styles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.sty{text-align:left;border:2px solid var(--line);border-radius:14px;background:#fff;padding:0;overflow:hidden;display:grid}
+.sty[aria-pressed=true]{border-color:var(--brass);box-shadow:0 0 0 3px #f1e6cf}
+.sty .sw{height:92px;display:grid;grid-template-columns:2fr 1fr 1fr}
+.sty .tx{padding:12px 14px}
+.sty .tx b{font-family:"Noto Serif TC",serif;font-size:18px}
+.sty .tx span{display:block;color:var(--mute);font-size:13.5px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+label.f{display:grid;gap:6px;font-weight:500;font-size:14px}
+input[type=text],input[type=number],select,textarea{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff;width:100%}
+textarea{min-height:84px;resize:vertical}
+.banner{border-radius:12px;padding:14px 16px;margin-bottom:16px}
+.banner.bad{background:var(--badbg);color:#6d2419}.banner.warn{background:var(--warnbg);color:#5d380b}.banner.ok{background:var(--okbg);color:#1c4d31}
+.wait{display:grid;place-items:center;text-align:center;gap:10px;padding:44px 20px}
+.wait .ring{width:54px;height:54px;border-radius:50%;border:4px solid var(--tint);border-top-color:var(--brass);animation:sp 1.2s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.wait .ring{animation:none}}
+.locked{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}
+.locked div{border:1px dashed var(--line);border-radius:12px;padding:14px;color:var(--mute);font-size:14px;text-align:left}
+.locked div b{display:block;color:var(--ink)}
+/* 結果 */
+.result{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px}
+.dz{display:flex;gap:14px;align-items:center}
+.av{width:56px;height:56px;border-radius:50%;background:var(--deep);color:#fff;display:grid;place-items:center;font:700 22px "Noto Serif TC",serif;flex:none}
+.dz b{font-size:18px;font-family:"Noto Serif TC",serif}
+table.q{width:100%;border-collapse:collapse;font-size:14.5px}
+table.q td,table.q th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.q td.n,table.q th.n{text-align:right;white-space:nowrap}
+table.q tfoot td{font-weight:700;font-size:17px;border-bottom:0;color:var(--deep)}
+.quote-hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+/* 設計師端 */
+.ws{display:grid;grid-template-columns:320px minmax(0,1fr);gap:18px;align-items:start}
+.list{display:grid;gap:8px}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.filters button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-size:13px}
+.filters button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+.item{text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px;display:grid;gap:4px}
+.item[aria-current=true]{border-color:var(--brass);box-shadow:0 0 0 2px #f1e6cf}
+.item .t{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.kv{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 12px;font-size:14.5px}
+.kv dt{color:var(--mute)}.kv dd{margin:0}
+.qi{display:grid;grid-template-columns:minmax(0,2fr) 90px 70px 120px 120px 34px;gap:8px;align-items:center}
+.qi.h{font-size:12.5px;color:var(--mute);font-weight:700}
+.qi .sum{text-align:right;font-weight:700}
+.x{border:0;background:transparent;color:var(--mute);font-size:18px}
+.sec{display:grid;gap:14px}
+.log{font-size:13px;color:var(--mute);display:grid;gap:3px;border-left:2px solid var(--line);padding-left:10px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;background:var(--deep);color:#fff;padding:10px 18px;border-radius:10px;transition:.25s;z-index:60;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+/* RD */
+.vsw{position:fixed;right:18px;bottom:18px;z-index:50;display:flex;gap:10px;align-items:center;background:#fff;border:2px solid var(--blue);border-radius:14px;padding:8px 12px;box-shadow:0 10px 30px rgba(47,107,246,.25);font-size:14px}
+.vsw b{color:#1f57db}
+.vsw .seg{display:flex;gap:3px;background:#eceef2;border-radius:10px;padding:3px}
+.vsw .seg button{border:0;background:transparent;padding:6px 14px;border-radius:8px;font-weight:700;color:#475569}
+.vsw .seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.rd h2{font-size:22px;margin:28px 0 10px}.rd h2:first-child{margin-top:0}
+.rd table{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}
+.rd th,.rd td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.rd th{background:var(--tint)}
+.rd code{background:#f1f3f5;padding:1px 5px;border-radius:5px;font-size:13px}
+.rd .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:700}
+.rd .flow span{padding:6px 12px;border-radius:999px}
+.rd .note{background:#e3ecfe;color:#173d94;border-radius:10px;padding:10px 14px;font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:900px){.ws{grid-template-columns:minmax(0,1fr)}.result{grid-template-columns:minmax(0,1fr)}.styles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.styles{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.locked{grid-template-columns:minmax(0,1fr)}
+  .qi{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 34px}.qi.h{display:none}.qi .nm{grid-column:1/3}.qi .sum{grid-column:1/3;text-align:left}
+  .kv{grid-template-columns:minmax(0,1fr)}.kv dt{font-size:12.5px;margin-top:4px}.top h1{font-size:16px}.vsw{left:12px;right:12px;justify-content:space-between}}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>杰初 AI 設計師・審核流程</h1>
+  <div class="tabs" role="group" aria-label="切換端">
+    <button data-view="front" aria-pressed="true">屋主前台</button>
+    <button data-view="studio" aria-pressed="false">設計師審核</button>
+  </div>
+  <span class="sp"></span>
+  <button class="reset" id="reset">重設示範資料</button>
+</div>
+
+<main id="app"></main>
+<div class="toast" id="toast" role="status"></div>
+<div class="vsw" id="vsw"><b>檢視</b><div class="seg"><button data-m="user" aria-pressed="true">使用者</button><button data-m="rd" aria-pressed="false">RD</button></div></div>
+
+<script>
+(function(){
+"use strict";
+/* ============ 資料（原型：存在這台瀏覽器；正式版改為後端資料庫） ============ */
+var KEY="jc-ai-v2-review";
+var STYLES=[
+ {k:"modern",n:"新極簡",d:"留白、線條俐落、收納藏起來",c:["#eceae5","#c7c2b8","#2f2f2c"]},
+ {k:"japandi",n:"侘寂",d:"礦物塗料、手感材質、低彩度",c:["#d9d0c3","#a7957f","#5b4d3f"]},
+ {k:"nordic",n:"日式北歐",d:"淺木、棉麻、明亮好生活",c:["#f2ece1","#d6bf98","#8a9a86"]},
+ {k:"hotel",n:"現代奢華",d:"石材、金屬細節、飯店感",c:["#e8e3dc","#3b3a38","#b08d57"]},
+ {k:"deco",n:"新裝飾主義",d:"幾何、對稱、深色與黃銅",c:["#20323a","#b48a4a","#e9e1d2"]},
+ {k:"natural",n:"自然療癒",d:"綠意、木頭、柔和光線",c:["#e6ebdf","#8fa27e","#6b5440"]}];
+var SN={};STYLES.forEach(function(s){SN[s.k]=s;});
+/* 外部合作設計師（非杰初員工） */
+var DESIGNERS=[{id:"d1",name:"陳以安",firm:"以安空間設計",yrs:12},{id:"d2",name:"林知夏",firm:"夏木設計工作室",yrs:8},{id:"d3",name:"王澄",firm:"澄境室內設計",yrs:15}];
+var DN={};DESIGNERS.forEach(function(d){DN[d.id]=d;});
+var ST={draft:"選擇風格中",pending:"待審核",reviewing:"審核中",approved:"已通過・已公開",returned:"退回修改"};
+var MY="C-1024";
+
+function seed(){var t=Date.now(),h=3600e3;return {who:"d1",cases:[
+ {id:MY,owner:"林小姐",area:"台北市信義區",ping:28,house:"10–30 年中古屋",budget:"200–300 萬",idea:"「好收、安心、容得下朋友」",style:null,note:"",status:"draft",log:[]},
+ {id:"C-1019",owner:"王先生",area:"新北市板橋區",ping:35,house:"新成屋",budget:"300–400 萬",idea:"「能專心、明亮」",style:"nordic",note:"書房希望可以兼客房",status:"pending",submittedAt:t-5*h,log:[{at:t-5*h,t:"屋主確認風格「日式北歐」並送審"}]},
+ {id:"C-1011",owner:"張小姐",area:"台中市西屯區",ping:42,house:"30 年以上老屋",budget:"400 萬以上",idea:"「安心、好收」",style:"japandi",note:"",status:"approved",submittedAt:t-50*h,reviewer:"d3",
+  review:{note:"老屋先處理管線與防水，侘寂的礦物塗料很適合修飾老牆面。",adjust:"建議廚房改開放式，採光會好很多。",items:[{n:"室內設計費",q:42,u:"坪",p:6000},{n:"工程預估（含水電、木作、塗裝）",q:1,u:"式",p:3600000}],valid:30,at:t-30*h},
+  log:[{at:t-50*h,t:"屋主確認風格「侘寂」並送審"},{at:t-31*h,t:"王澄 開始審核"},{at:t-30*h,t:"王澄 審核通過，結果已公開到前台"}]}]};}
+var D;function load(){try{D=JSON.parse(localStorage.getItem(KEY));}catch(e){}if(!D||!D.cases)D=seed();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}}
+load();
+window.addEventListener("storage",function(e){if(e.key===KEY){load();render();}});
+
+var esc=function(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});};
+var $=function(s){return document.querySelector(s);};
+var money=function(n){return "NT$ "+Math.round(n||0).toLocaleString("zh-TW");};
+var when=function(t){return t?new Date(t).toLocaleString("zh-TW",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}):"";};
+var total=function(r){return (r&&r.items||[]).reduce(function(s,i){return s+(+i.q||0)*(+i.p||0);},0);};
+var chip=function(s){return '<span class="chip s-'+s+'">'+ST[s]+'</span>';};
+var byId=function(id){return D.cases.filter(function(c){return c.id===id;})[0];};
+function toast(t){var e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove("on");},2600);}
+function logIt(c,t){c.log=c.log||[];c.log.push({at:Date.now(),t:t});}
+
+var view="front",mode="user",sel=null,filt="todo",draftPick=null;
+var Q=new URLSearchParams(location.search);if(Q.get("mode")==="rd")mode="rd";if(Q.get("view")==="studio")view="studio";
+
+/* ============ 屋主前台 ============ */
+function steps(c){var s=c.status,i={draft:0,returned:0,pending:1,reviewing:1,approved:3}[s];
+  var L=[["確認設計風格","挑一個方向送出"],["送交設計師審核","合作設計師確認可行性"],["設計師審核",s==="reviewing"?"設計師正在看你的案子":"通過後才會公開"],["前台公開結果","設計師與報價"]];
+  if(s==="reviewing")i=2;
+  return '<div class="steps">'+L.map(function(x,k){return '<div class="'+(k<i?"done":k===i?"now":"")+'"><b>'+(k+1)+'. '+x[0]+'</b>'+x[1]+'</div>';}).join("")+'</div>';}
+
+function renderFront(){var c=byId(MY),h='<div class="hint">示範身分：屋主 '+esc(c.owner)+'（案件 '+c.id+'）。審核通過前，前台只看得到「審核中」，看不到設計師與報價。</div>';
+  h+='<div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="font-size:26px">我的設計方向</h2>'+chip(c.status)+'</div>'+steps(c);
+  if(c.status==="draft"||c.status==="returned"){
+    if(draftPick==null)draftPick=c.style;
+    if(c.status==="returned")h+='<div class="banner bad"><b>設計師 '+esc(DN[c.reviewer]?DN[c.reviewer].name:"")+' 請你調整後再送一次</b><br>'+esc(c.returnNote)+'</div>';
+    h+='<p class="muted" style="margin:0 0 14px">AI 大師根據你的回答整理出中心思想 '+esc(c.idea)+'。選一個最接近的風格，確認後會送交合作設計師審核。</p><div class="styles">'+
+      STYLES.map(function(s){return '<button class="sty" data-pick="'+s.k+'" aria-pressed="'+(draftPick===s.k)+'"><div class="sw">'+s.c.map(function(x){return '<i style="background:'+x+'"></i>';}).join("")+'</div><div class="tx"><b>'+s.n+'</b><span>'+s.d+'</span></div></button>';}).join("")+
+      '</div><label class="f" style="margin-top:18px">想讓設計師知道的事（選填）<textarea id="fnote" placeholder="例如：長輩偶爾來住、想保留舊餐桌">'+esc(c.note)+'</textarea></label>'+
+      '<div class="row" style="margin-top:16px"><button class="btn brass" id="submit" '+(draftPick?"":"disabled")+'>確認風格並送交設計師審核</button><span class="muted" style="font-size:13.5px">'+(draftPick?"已選「"+SN[draftPick].n+"」":"請先選一個風格")+'</span></div>';
+  } else if(c.status==="pending"||c.status==="reviewing"){
+    h+='<div class="card"><div class="wait"><div class="ring" aria-hidden="true"></div><h3 style="font-size:21px">'+(c.status==="reviewing"?"設計師正在審核你的案子":"已送出，等待設計師審核")+'</h3>'+
+      '<p class="muted" style="margin:0;max-width:46ch">你選的是「'+esc(SN[c.style].n)+'」。設計師審核通過後，這裡會顯示負責設計師與報價，我們也會用 LINE 通知你。</p><p class="muted" style="margin:0;font-size:13px">送出時間 '+when(c.submittedAt)+'</p></div>'+
+      '<div class="locked"><div><b>負責設計師</b>審核通過後公開</div><div><b>設計費與工程預估</b>審核通過後公開</div></div></div>';
+  } else {
+    var r=c.review,d=DN[c.reviewer],s=SN[c.style];
+    h+='<div class="banner ok"><b>設計師已審核通過</b>　'+when(r.at)+' 公開・報價 '+r.valid+' 天內有效</div><div class="result"><div class="sec">'+
+      '<div class="card"><div class="row" style="justify-content:space-between"><div><span class="muted" style="font-size:13px">確認的風格</span><h3 style="font-size:24px">'+esc(s.n)+'</h3></div><div style="display:flex;width:120px;height:44px;border-radius:8px;overflow:hidden">'+s.c.map(function(x){return '<i style="flex:1;background:'+x+'"></i>';}).join("")+'</div></div>'+
+      '<p style="margin:12px 0 0"><b>設計師意見</b><br>'+esc(r.note)+'</p>'+(r.adjust?'<p style="margin:10px 0 0"><b>建議調整</b><br>'+esc(r.adjust)+'</p>':"")+'</div>'+
+      '<div class="card"><div class="dz"><div class="av">'+esc(d.name.slice(0,1))+'</div><div><span class="muted" style="font-size:13px">負責設計師</span><br><b>'+esc(d.name)+'</b><div class="muted" style="font-size:13.5px">'+esc(d.firm)+'・'+d.yrs+' 年經驗・杰初合作設計師</div></div></div></div></div>'+
+      '<div class="card"><div class="quote-hd"><h3 style="font-size:20px">報價</h3><span class="muted" style="font-size:13px">有效至 '+new Date(r.at+r.valid*864e5).toLocaleDateString("zh-TW")+'</span></div>'+quoteTable(r)+
+      '<p class="muted" style="font-size:12.5px;margin:10px 0 14px">此為依目前資料的初步報價，實際金額以現場丈量後的正式報價單為準。</p><div class="row"><button class="btn brass" id="accept">接受報價，預約丈量</button><button class="btn ghost" id="ask">有問題，問設計師</button></div></div></div>';}
+  return h;}
+function quoteTable(r){return '<table class="q"><thead><tr><th>項目</th><th class="n">數量</th><th class="n">小計</th></tr></thead><tbody>'+r.items.map(function(i){return '<tr><td>'+esc(i.n)+'<div class="muted" style="font-size:12.5px">'+money(i.p)+' / '+esc(i.u)+'</div></td><td class="n">'+esc(i.q)+' '+esc(i.u)+'</td><td class="n">'+money(i.q*i.p)+'</td></tr>';}).join("")+'</tbody><tfoot><tr><td colspan="2">合計（未稅）</td><td class="n">'+money(total(r))+'</td></tr></tfoot></table>';}
+
+/* ============ 設計師審核 ============ */
+var FILT={todo:["待處理",["pending","reviewing"]],approved:["已通過",["approved"]],returned:["已退回",["returned"]],all:["全部",null]};
+function renderStudio(){var me=DN[D.who];
+  var list=D.cases.filter(function(c){return c.status!=="draft"&&(!FILT[filt][1]||FILT[filt][1].indexOf(c.status)>=0);}).sort(function(a,b){return (b.submittedAt||0)-(a.submittedAt||0);});
+  if(!sel||!byId(sel)||byId(sel).status==="draft")sel=list[0]?list[0].id:null;
+  var h='<div class="hint row" style="justify-content:space-between"><span>示範：以合作設計師身分登入。屋主送審後會出現在「待處理」；通過後才公開到屋主前台。</span><label class="row" style="gap:8px">登入設計師<select id="who" style="width:auto">'+DESIGNERS.map(function(d){return '<option value="'+d.id+'"'+(d.id===D.who?" selected":"")+'>'+d.name+'（'+d.firm+'）</option>';}).join("")+'</select></label></div>';
+  var cnt=function(k){return D.cases.filter(function(c){return c.status!=="draft"&&(!FILT[k][1]||FILT[k][1].indexOf(c.status)>=0);}).length;};
+  h+='<div class="ws"><div><div class="filters">'+Object.keys(FILT).map(function(k){return '<button data-f="'+k+'" aria-pressed="'+(filt===k)+'">'+FILT[k][0]+' '+cnt(k)+'</button>';}).join("")+'</div><div class="list">'+
+    (list.length?list.map(function(c){return '<button class="item" data-sel="'+c.id+'" aria-current="'+(c.id===sel)+'"><div class="t"><b>'+esc(c.owner)+'・'+esc(c.area)+'</b>'+chip(c.status)+'</div><span class="muted" style="font-size:13px">'+c.id+'・'+c.ping+' 坪・'+esc(SN[c.style].n)+'・送出 '+when(c.submittedAt)+'</span></button>';}).join(""):'<p class="muted">這個分類沒有案件。'+(byId(MY).status==="draft"?"（到「屋主前台」送出一筆試試）":"")+'</p>')+'</div></div><div>'+(sel?detail(byId(sel),me):"")+'</div></div>';
+  return h;}
+function detail(c,me){var s=SN[c.style],ro=c.status==="approved"||c.status==="returned";
+  var r=c.edit||c.review||{note:"",adjust:"",items:[{n:"室內設計費",q:c.ping,u:"坪",p:6000},{n:"工程預估",q:1,u:"式",p:0}],valid:30};
+  var h='<div class="card sec"><div class="row" style="justify-content:space-between"><h2 style="font-size:22px">'+esc(c.owner)+' 的案件 <span class="muted" style="font-size:15px">'+c.id+'</span></h2>'+chip(c.status)+'</div>'+
+   '<dl class="kv"><dt>屋主確認風格</dt><dd><b>'+esc(s.n)+'</b>　<span class="muted">'+esc(s.d)+'</span></dd><dt>中心思想</dt><dd>'+esc(c.idea)+'</dd><dt>房屋</dt><dd>'+esc(c.area)+'・'+esc(c.house)+'・'+c.ping+' 坪</dd><dt>預算</dt><dd>'+esc(c.budget)+'</dd><dt>屋主補充</dt><dd>'+(c.note?esc(c.note):'<span class="muted">（無）</span>')+'</dd></dl>';
+  if(c.status==="pending")return h+'<div class="row"><button class="btn" id="start">開始審核（屋主會看到「審核中」）</button></div>'+logs(c)+'</div>';
+  if(ro){var by=DN[c.reviewer];
+    h+=c.status==="approved"?'<div class="banner ok"><b>'+esc(by.name)+' 已通過・已公開到屋主前台</b>　'+when(c.review.at)+'</div><p style="margin:0"><b>審核意見</b><br>'+esc(c.review.note)+'</p>'+(c.review.adjust?'<p style="margin:0"><b>建議調整</b><br>'+esc(c.review.adjust)+'</p>':"")+quoteTable(c.review)+
+      '<div class="row"><button class="btn danger" id="revoke">撤回公開並重新報價</button><span class="muted" style="font-size:13px">撤回後屋主前台會回到「審核中」</span></div>'
+      :'<div class="banner bad"><b>'+esc(by.name)+' 已退回屋主修改</b><br>'+esc(c.returnNote)+'</div><p class="muted" style="margin:0">等屋主調整風格後重新送審，會再回到「待處理」。</p>';
+    return h+logs(c)+'</div>';}
+  if(c.reviewer!==D.who)return h+'<div class="banner warn" style="margin:0">此案由 <b>'+esc(DN[c.reviewer].name)+'</b> 審核中，只有審核人可以通過或退回。</div>'+logs(c)+'</div>';
+  /* reviewing：可編輯 */
+  h+='<div class="banner warn" style="margin:0">審核人：<b>'+esc(DN[c.reviewer].name)+'</b>　通過後，屋主前台會顯示審核人姓名與以下報價。</div>'+
+   '<label class="f">審核意見（屋主看得到）<textarea id="rnote" placeholder="這個風格放在這間房子可不可行、要注意什麼">'+esc(r.note)+'</textarea></label>'+
+   '<label class="f">建議調整（選填）<textarea id="radj" style="min-height:60px">'+esc(r.adjust||"")+'</textarea></label>'+
+   '<div><b>報價</b><div class="qi h" style="margin-top:8px"><span>項目</span><span>單價</span><span>數量</span><span>單位</span><span style="text-align:right">小計</span><span></span></div><div id="items" style="display:grid;gap:8px;margin-top:6px">'+
+   r.items.map(function(i,k){return '<div class="qi" data-i="'+k+'"><input class="nm" type="text" data-k="n" value="'+esc(i.n)+'" aria-label="項目"><input type="number" min="0" data-k="p" value="'+esc(i.p)+'" aria-label="單價"><input type="number" min="0" data-k="q" value="'+esc(i.q)+'" aria-label="數量"><input type="text" data-k="u" value="'+esc(i.u)+'" aria-label="單位"><span class="sum">'+money(i.q*i.p)+'</span><button class="x" data-del="'+k+'" aria-label="刪除">×</button></div>';}).join("")+
+   '</div><div class="row" style="justify-content:space-between;margin-top:10px"><button class="btn ghost" id="add" style="padding:7px 14px">＋ 新增項目</button><b style="font-size:18px">合計 <span id="tot">'+money(total(r))+'</span></b></div></div>'+
+   '<label class="f" style="max-width:220px">報價有效天數<input type="number" id="rvalid" min="1" value="'+esc(r.valid)+'"></label>'+
+   '<div class="row"><button class="btn brass" id="approve">審核通過，公開到前台</button><button class="btn danger" id="return">退回屋主修改</button></div>'+logs(c)+'</div>';
+  return h;}
+function logs(c){return c.log&&c.log.length?'<div class="log">'+c.log.slice().reverse().map(function(l){return '<span>'+when(l.at)+'　'+esc(l.t)+'</span>';}).join("")+'</div>':"";}
+function readEdit(c){var r={note:$("#rnote").value.trim(),adjust:$("#radj").value.trim(),valid:Math.max(1,+$("#rvalid").value||30),items:[]};
+  document.querySelectorAll("#items .qi").forEach(function(row){var o={};row.querySelectorAll("[data-k]").forEach(function(i){o[i.dataset.k]=i.type==="number"?(+i.value||0):i.value.trim();});r.items.push(o);});
+  c.edit=r;return r;}
+
+/* ============ RD 規格 ============ */
+function renderRD(){return '<div class="rd">'+
+ '<h2>6. 設計師審核與前台呈現流程</h2><p>屋主在前台確認設計風格 → 送交合作設計師審核 → 審核通過後才把結果公開到前台，並同時呈現設計師名稱與對應報價。本頁為內部原型（<code>?view=studio</code> 直接開設計師端、<code>?mode=rd</code> 直接開本文件）。</p>'+
+ '<div class="note">關鍵規則：<b>審核通過（approved）以前，前台 API 不回傳設計師與報價欄位</b>。不能只靠前端隱藏，要在後端擋。</div>'+
+ '<h2>狀態</h2><div class="flow"><span class="s-draft">draft 選擇風格中</span>→<span class="s-pending">pending 待審核</span>→<span class="s-reviewing">reviewing 審核中</span>→<span class="s-approved">approved 已通過・已公開</span></div><p class="muted">reviewing 也可以 → <b>returned 退回修改</b> → 屋主重新選擇並送審 → pending。approved 可由設計師「撤回公開」→ reviewing（前台回到審核中）。</p>'+
+ '<table><thead><tr><th>動作</th><th>誰</th><th>從 → 到</th><th>條件／副作用</th></tr></thead><tbody>'+
+ '<tr><td>確認風格並送審</td><td>屋主（會員）</td><td>draft / returned → pending</td><td>必選 1 個風格；記 submitted_at；通知設計師端</td></tr>'+
+ '<tr><td>開始審核</td><td>合作設計師</td><td>pending → reviewing</td><td>reviewer_id = 目前設計師（領件，避免兩人同時審）；前台顯示「審核中」</td></tr>'+
+ '<tr><td>審核通過</td><td>reviewer 本人</td><td>reviewing → approved</td><td>必填審核意見；至少一個報價項目且合計 &gt; 0；記 published_at；LINE 通知屋主</td></tr>'+
+ '<tr><td>退回修改</td><td>reviewer 本人</td><td>reviewing → returned</td><td>必填退回原因（前台顯示）；LINE 通知屋主</td></tr>'+
+ '<tr><td>撤回公開</td><td>reviewer 本人</td><td>approved → reviewing</td><td>前台立即隱藏設計師與報價；保留原報價為草稿</td></tr></tbody></table>'+
+ '<h2>前台各狀態顯示</h2><table><thead><tr><th>狀態</th><th>屋主前台看到</th><th>看不到</th></tr></thead><tbody>'+
+ '<tr><td>draft</td><td>風格選擇、補充說明、送審按鈕</td><td>—</td></tr><tr><td>returned</td><td>退回原因、退回設計師名、可重新選擇</td><td>報價</td></tr>'+
+ '<tr><td>pending / reviewing</td><td>已選風格、送出時間、「審核中」</td><td>設計師、報價、審核意見</td></tr>'+
+ '<tr><td>approved</td><td>風格、審核意見、建議調整、<b>設計師名稱（姓名、事務所、年資）</b>、<b>報價明細與合計、有效期</b>、接受報價／問設計師</td><td>—</td></tr></tbody></table>'+
+ '<h2>資料欄位（design_review）</h2><table><thead><tr><th>欄位</th><th>說明</th></tr></thead><tbody>'+
+ '<tr><td><code>case_id</code> · <code>member_id</code></td><td>案件、屋主</td></tr><tr><td><code>style_key</code> · <code>owner_note</code></td><td>屋主確認的風格、補充說明</td></tr>'+
+ '<tr><td><code>status</code></td><td>draft / pending / reviewing / approved / returned</td></tr><tr><td><code>reviewer_id</code></td><td>合作設計師（外部合作，非杰初員工）</td></tr>'+
+ '<tr><td><code>review_note</code> · <code>adjust_note</code> · <code>return_note</code></td><td>審核意見、建議調整、退回原因</td></tr>'+
+ '<tr><td><code>quote_items[]</code></td><td>{name, unit_price, qty, unit}；合計由後端計算，不信任前端</td></tr>'+
+ '<tr><td><code>quote_valid_days</code></td><td>報價有效天數，前台顯示到期日 = published_at + 天數</td></tr>'+
+ '<tr><td><code>submitted_at</code> · <code>published_at</code> · <code>log[]</code></td><td>時間與歷程（誰在何時做了什麼）</td></tr></tbody></table>'+
+ '<h2>建議 API</h2><table><tbody><tr><td><code>POST /cases/{id}/style</code></td><td>屋主送審</td></tr><tr><td><code>GET /cases/{id}/review</code></td><td>前台查詢：非 approved 只回 status、style、submitted_at（returned 另回 return_note）</td></tr>'+
+ '<tr><td><code>GET /studio/reviews?status=</code></td><td>設計師端列表（只列可接案的案件）</td></tr><tr><td><code>POST /studio/reviews/{id}/claim</code> · <code>/approve</code> · <code>/return</code> · <code>/revoke</code></td><td>設計師動作，伺服器檢查 reviewer 身分與狀態</td></tr></tbody></table>'+
+ '<h2>待討論</h2><ul><li>同一案件是否讓多位設計師各自報價，讓屋主比較？（目前：一案一位審核設計師）</li><li>報價是否含稅、是否要拆設計費／監工費／工程費的固定模板</li><li>審核時限（例如 2 個工作天未審自動轉給其他設計師）</li><li>接受報價後是否直接進入預約丈量與業務後台跟進</li></ul></div>';}
+
+/* ============ 繪製與事件 ============ */
+function render(){document.querySelectorAll(".tabs button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.view===view));});
+  document.querySelectorAll(".vsw button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.m===mode));});
+  $(".top .tabs").hidden=mode==="rd";$("#reset").hidden=mode==="rd";
+  $("#app").innerHTML=mode==="rd"?renderRD():view==="front"?renderFront():renderStudio();}
+
+document.addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;var c;
+  if(t.dataset.view){view=t.dataset.view;render();scrollTo(0,0);return;}
+  if(t.dataset.m){mode=t.dataset.m;render();scrollTo(0,0);return;}
+  if(t.id==="reset"){if(confirm("把示範資料重設回初始狀態？")){localStorage.removeItem(KEY);load();sel=null;draftPick=null;render();toast("已重設");}return;}
+  if(t.dataset.pick){draftPick=t.dataset.pick;var n=$("#fnote");byId(MY).note=n?n.value:"";render();return;}
+  if(t.id==="submit"){c=byId(MY);c.style=draftPick;c.note=$("#fnote").value.trim();c.status="pending";c.submittedAt=Date.now();delete c.returnNote;
+    logIt(c,"屋主確認風格「"+SN[c.style].n+"」並送審");save();render();toast("已送交設計師審核");return;}
+  if(t.id==="accept"){toast("示範：接下來會帶到預約丈量");return;}
+  if(t.id==="ask"){toast("示範：開啟與設計師的對話");return;}
+  if(t.dataset.f){filt=t.dataset.f;sel=null;render();return;}
+  if(t.dataset.sel){sel=t.dataset.sel;render();return;}
+  c=byId(sel);if(!c)return;
+  if(t.id==="start"){c.status="reviewing";c.reviewer=D.who;logIt(c,DN[D.who].name+" 開始審核");save();render();toast("已領件，屋主前台顯示「審核中」");return;}
+  if(t.id==="add"){var r=readEdit(c);r.items.push({n:"",q:1,u:"式",p:0});render();return;}
+  if(t.dataset.del!=null){r=readEdit(c);r.items.splice(+t.dataset.del,1);render();return;}
+  if(t.id==="approve"){r=readEdit(c);r.items=r.items.filter(function(i){return i.n&&i.q*i.p>0;});
+    if(!r.note){toast("請填寫審核意見");$("#rnote").focus();return;}
+    if(!total(r)){toast("請至少填一個有金額的報價項目");return;}
+    r.at=Date.now();c.review=r;delete c.edit;c.status="approved";logIt(c,DN[c.reviewer].name+" 審核通過，結果已公開到前台（合計 "+money(total(r))+"）");save();filt="approved";render();toast("已公開到屋主前台");return;}
+  if(t.id==="return"){r=readEdit(c);var why=prompt("退回原因（屋主會看到）",r.adjust||"");if(why==null)return;why=why.trim();if(!why){toast("請填寫退回原因");return;}
+    c.returnNote=why;c.status="returned";logIt(c,DN[c.reviewer].name+" 退回屋主修改："+why);if(c.id===MY)draftPick=null;save();filt="returned";render();toast("已退回屋主");return;}
+  if(t.id==="revoke"){if(!confirm("撤回後屋主前台會回到「審核中」，確定？"))return;c.edit=c.review;delete c.review;c.status="reviewing";logIt(c,DN[c.reviewer].name+" 撤回公開，重新報價");save();filt="todo";render();toast("已撤回公開");}
+});
+document.addEventListener("input",function(e){if(!e.target.closest("#items"))return;var c=byId(sel),r=readEdit(c);
+  document.querySelectorAll("#items .qi").forEach(function(row,k){var i=r.items[k];row.querySelector(".sum").textContent=money(i.q*i.p);});$("#tot").textContent=money(total(r));});
+document.addEventListener("change",function(e){if(e.target.id==="who"){D.who=e.target.value;save();render();toast("已切換為 "+DN[D.who].name);}});
+render();
+})();
+</script>
+</body>
+</html>
