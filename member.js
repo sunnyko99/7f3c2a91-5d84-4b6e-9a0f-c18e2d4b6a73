@@ -53,13 +53,12 @@ window.renderWho=function(){var m=mem(),on=isMember();
     w.innerHTML='<button class="avb" data-who="toggle" aria-haspopup="true" aria-label="'+esc(m.name)+' 的會員選單">'+esc(short(m.name))+(n?'<i class="dot"></i>':'')+'</button>'
      +'<a class="mc" href="#member"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.5a6.5 6.5 0 0 1 11 0"/></svg>會員中心</a>'
      +'<div class="pop" role="dialog" aria-label="會員選單">'
-     +'<div class="ph"><span class="avb lg">'+esc(short(m.name))+'</span><div class="pn"><b>'+esc(m.name)+'</b><span>'+planName(m.plan)+' <em>'+(m.plan==="free"?"FREE":"PRO")+'</em></span></div><a class="ob" href="#member-plan">訂閱方案</a></div>'
-     +(m.plan==="free"?'<div class="use"><span>渲染圖</span><span>預設範例圖・升級後 AI 生成</span></div>':'<div class="use"><span>當期渲染用量</span><span><b>'+u+'</b> / '+QQ()+' 張</span></div><div class="bar"><i style="width:'+(u/QQ()*100)+'%"></i></div>')
-     +'<div class="pts"><span>Ⓟ 剩餘點數：<b>'+m.points+'</b> 點</span><a class="ob sm" href="#member-plan">購買</a></div>'
-     +(m.plan==="free"?'<a class="promo" href="#member-plan"><b>想看你家的彩色渲染？</b><span>升級進階方案，AI 依你的回答生成，每期 100 張（示範價格）</span><span class="pc"><s>月繳 NT$499</s><em>年繳 NT$399／月</em></span></a>':'')
+     +'<div class="ph"><span class="avb lg">'+esc(short(m.name))+'</span><div class="pn"><b>'+esc(m.name)+'</b><span>杰初會員</span></div></div>'
+     +(function(){var S=window.__rvSummary&&window.__rvSummary();return S?'<a class="pcase" href="#member"><span>我的案子</span><b>'+esc(S.title)+'</b></a>':'';})()
      +'<div class="pl"><a href="#member">會員中心</a><a href="#result">我的風格報告</a><a href="#member-notice">通知'+(n?' <em>'+n+'</em>':'')+'</a></div>'
      +'<button class="out" data-who="logout"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/></svg>登出</button>'
      +'</div>';});};
+(function(){var c=document.createElement("style");c.textContent=".who .pcase{display:flex;flex-direction:column;gap:2px;margin:4px 0 2px;padding:10px 12px;border-radius:12px;background:#F7F4EF;color:#1F1D1A;text-decoration:none;font-size:14px;line-height:1.5}.who .pcase span{font-size:12px;color:#6B655C}.who .pcase:hover{background:#F2EEE8}";document.head.appendChild(c);})();
 function planName(k){var p=PLANS.filter(function(x){return x.key===k;})[0];return p?p.n:"免費體驗";}
 
 function checkin(){var m=mem();if(!m||signedToday(m))return;var k=streak(m)%7;m.points+=CHECKIN[k];m.ck={streak:streak(m)+1,last:ymd(Date.now())};saveMem(m);toast("簽到成功，獲得 "+CHECKIN[k]+" 點！");refresh();}
