@@ -91,7 +91,7 @@ function handoff(rv,d){var nm=esc(d.name),ms=rv.msgs||[],F=(window.dbGet&&dbGet(
   return '<div style="border-top:1px solid #E4DED4;padding-top:18px;display:flex;flex-direction:column;gap:14px">'
    +'<div class="rv-row" style="flex-wrap:nowrap;align-items:flex-start"><div class="rv-av">'+esc(d.name.slice(0,1))+'</div><div><h3 class="rv-h" style="font-size:20px">'+nm+'設計師接手你的案子了</h3>'
    +'<p class="rv-mute" style="margin-top:4px;line-height:1.8">你喜歡的樣子，接下來由'+nm+'設計師把它變成量身打造的設計稿。你和 AI 大師聊過的需求，設計師都看過了，不用再說一次；丈量前補上下面幾件事，那天就能直接開始討論。</p></div></div>'
-   +'<details class="rv-more"><summary>設計師已經知道的事（'+known.length+' 項）</summary><div class="rv-sum" style="font-size:13.5px">'+known.join("")+'</div><p class="rv-mute" style="font-size:12.5px;margin-top:6px">有變動的話，在下面告訴設計師就好。</p></details>'
+   +'<details class="rv-more" open><summary>設計師已經知道的事（'+known.length+' 項）</summary><div class="rv-sum" style="font-size:13.5px">'+known.join("")+'</div><p class="rv-mute" style="font-size:12.5px;margin-top:6px">有變動的話，在下面告訴設計師就好。</p></details>'
    +(ms.length?'<div class="rv-log" style="font-size:13.5px;color:#4A4540">'+ms.map(function(m){return '<span><b>你</b>　'+esc(m.at)+'<br>'+esc(m.t).replace(/\n/g,"<br>")+'</span>';}).join("")+'<span style="color:#2F7A4F">'+nm+'設計師通常 1 個工作天內回覆，回覆後會通知你。</span></div>':'')
    +'<div><b style="font-size:15px">丈量前還需要你補充：點一下帶入</b><div class="rv-row" style="gap:8px;margin-top:8px">'+HINTS.map(function(h,k){return '<button class="rv-btn g" style="min-height:36px;padding:0 14px;font-size:13.5px;font-weight:500;border-radius:999px" data-rvh="'+k+'">'+h[0]+'</button>';}).join("")+'</div></div>'
    +'<textarea class="rv-ta" id="rvMsg" style="min-height:96px" placeholder="例如：週六上午方便丈量；房子在新北市板橋區，室內約 28 坪。"></textarea>'
