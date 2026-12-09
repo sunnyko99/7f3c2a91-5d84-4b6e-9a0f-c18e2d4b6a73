@@ -2,7 +2,7 @@
    資料來源：前台 front.A（訪談答案＋會員中心「我的房子與需求」存回同一份）、front.photo（上傳的平面圖／現況照片）、front.qa（問邱大師）。
    示範案件沒有真實對話，用 demo() 依案件欄位組出示範資料，畫面上標「示範資料」。 */
 (function(){
-var HF=[["房屋基本資料",[["地點坪數","地點與坪數"],["建物類型","建物類型"],["房屋","屋況／屋齡"],["權狀坪數","權狀坪數"],["室內實坪","室內實坪"],["格局","格局"],["樓層","樓層"],["座向","採光面／座向"],["陽台","陽台"],["車位","車位"]]],
+var HF=[["房屋基本資料",[["地點坪數","地點與坪數"],["地址","詳細地址"],["建物類型","建物類型"],["房屋","屋況／屋齡"],["權狀坪數","權狀坪數"],["室內實坪","室內實坪"],["格局","格局"],["樓層","樓層"],["座向","採光面／座向"],["陽台","陽台"],["車位","車位"]]],
   ["現況與施工限制",[["室內高度","室內高度"],["漏水壁癌","漏水／壁癌"],["水電管線","水電管線"],["裝修規定","大樓裝修規定"],["施工居住","施工期間"]]],
   ["生活與預算",[["成員","居住成員"],["生活重心","生活重心"],["主要困擾","主要困擾"],["文化藝術","收藏與藝術品"],["喜歡的感覺","喜歡的感覺"],["風格偏好","心動的風格"],["預算","預算範圍"],["時程","希望入住"],["平面圖","平面圖／照片"]]]];
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -11,9 +11,10 @@ function qs(){try{return (window.getKB&&getKB().questions)||[];}catch(e){return 
 function photos(f){return [].concat(f.photos||[]).concat(f.photo?[f.photo]:[]).filter(Boolean);}
 
 /* 房屋資訊與上傳資料 */
-function house(f){var A=f.A||{},miss=[],n=0;
+/* opt.hideAddr：設計師在屋主付款前看不到詳細地址（和手機一樣屬於個資，付款後約丈量才需要） */
+function house(f,opt){opt=opt||{};var A=f.A||{},miss=[],n=0;
   var h=HF.map(function(g){var rows=g[1].filter(function(x){var v=val(A,x[0]);if(!v)miss.push(x[1]);return !!v;});n+=rows.length;
-    return rows.length?'<div class="ji-g"><b>'+g[0]+'</b><dl>'+rows.map(function(x){return '<dt>'+x[1]+'</dt><dd>'+esc(val(A,x[0]))+'</dd>';}).join("")+'</dl></div>':'';}).join("");
+    return rows.length?'<div class="ji-g"><b>'+g[0]+'</b><dl>'+rows.map(function(x){return '<dt>'+x[1]+'</dt><dd>'+(x[0]==="地址"&&opt.hideAddr?'<span class="ji-lk">已填，屋主付款後顯示</span>':esc(val(A,x[0])))+'</dd>';}).join("")+'</dl></div>':'';}).join("");
   var P=photos(f);
   return '<section class="ji-box" aria-label="房屋資訊與上傳資料"><div class="ji-h"><h3>房屋資訊與上傳資料</h3><span>已填 '+n+' / '+(n+miss.length)+' 項'+(f.demo?'・示範資料':'')+'</span></div>'
    +(n?'<div class="ji-gs">'+h+'</div>':'<p class="ji-m">屋主還沒填房屋資料。</p>')
@@ -37,10 +38,10 @@ function demo(o){var A={},put=function(k,v){if(v&&v!=="—"&&v!=="未填")A[k]=[
   var Q=qs();(o.answers||[]).forEach(function(a){for(var i=0;i<Q.length;i++){if((Q[i].opts||[]).indexOf(a)>=0){A[Q[i].key]=(A[Q[i].key]||[]).concat(a);return;}}A["主要困擾"]=(A["主要困擾"]||[]).concat(a);});
   if(!o.answers){put("成員","夫妻＋1 個小孩");put("生活重心","客廳追劇、陪小孩玩");put("主要困擾",["收納不足","玄關雜亂"]);put("喜歡的感覺","放鬆、溫暖");}
   if(o.note)A["主要困擾"]=(A["主要困擾"]||[]).concat(o.note);
-  put("建物類型","電梯大樓");put("格局","3 房 2 廳 2 衛");
+  put("建物類型","電梯大樓");if(o.addr)put("地址",o.addr);put("格局","3 房 2 廳 2 衛");
   return {A:A,qi:Q.length,done:true,qa:[],demo:true};}
 
-function box(f){f=f||{};return '<div class="ji">'+house(f)+chat(f)+'</div>';}
+function box(f,opt){f=f||{};return '<div class="ji">'+house(f,opt)+chat(f)+'</div>';}
 
 /* 放大照片 */
 document.addEventListener("click",function(e){var b=e.target.closest("[data-ji-img]");if(b){var src=b.querySelector("img").src,w=document.createElement("div");w.className="ji-lb";w.setAttribute("role","dialog");w.setAttribute("aria-label","照片放大");
@@ -59,7 +60,7 @@ var c=document.createElement("style");c.textContent=
 +".ji-chat{display:grid;gap:8px;max-height:520px;overflow:auto;padding:12px;background:#F7F4EF;border-radius:12px;margin-top:8px}"
 +".ji-ai{display:flex;gap:8px;align-items:flex-start;max-width:85%}.ji-ai i{flex:none;width:26px;height:26px;border-radius:50%;background:#1F1D1A;color:#fff;font-style:normal;font-size:12px;display:grid;place-items:center}"
 +".ji-ai p,.ji-me p{margin:0;padding:8px 12px;border-radius:12px;line-height:1.6}.ji-ai p{background:#fff;border:1px solid #E4DED4}.ji-me{display:flex;justify-content:flex-end}.ji-me p{background:#1F1D1A;color:#fff;max-width:80%}.ji-me.sk p{background:#EFEAE2;color:#6B655C}"
-+".ji-sep{text-align:center;font-size:12px;color:#6B655C;margin:6px 0}"
++".ji-lk{color:#6B655C}.ji-sep{text-align:center;font-size:12px;color:#6B655C;margin:6px 0}"
 +".ji-lb{position:fixed;inset:0;z-index:200;background:rgba(31,29,26,.8);display:flex;align-items:center;justify-content:center;padding:24px;cursor:zoom-out}.ji-lb img{max-width:100%;max-height:100%;border-radius:8px}.ji-lb button{position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;font-size:24px;cursor:pointer}"
 +"@media(max-width:520px){.ji-box{padding:16px}.ji-ai,.ji-me p{max-width:100%}}";
 document.head.appendChild(c);
