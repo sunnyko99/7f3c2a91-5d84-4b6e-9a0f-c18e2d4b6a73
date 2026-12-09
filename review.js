@@ -55,7 +55,7 @@ window.__clientReview=function(){var box=document.getElementById("rReview");if(!
     h='<div class="rv-card">'+steps(0,!!rv)+(rv?'<div class="rv-ban" style="background:#F9E7E3;color:#6D2419"><b>設計師 '+esc(DN[rv.reviewer]?DN[rv.reviewer].name:"")+' 請你調整後再送一次</b><br>'+esc(rv.returnNote)+'</div>':"")
      +'<div class="rv-row rv-sp"><h3 class="rv-h">喜歡上面這組「'+esc(sty)+'」範例圖的方向嗎？</h3></div>'
      +'<p class="rv-mute">確認後會送交杰初合作設計師，設計師看過你的回答與範例圖，會給你意見和初步報價。通常 1–2 個工作天內回覆，回覆後會通知你。</p>'
-     +(function(){var k=needs(null,sty);return '<div style="display:flex;flex-direction:column;gap:8px"><b style="font-size:15px">你和邱大師數位學生聊出的需求</b><div class="rv-sum" style="font-size:13.5px">'+k.join("")+'</div><p class="rv-mute" style="font-size:12.5px;margin:0">這些會和範例圖一起交給設計師。想補充的，寫在下面就好。</p></div>';})()
+     +(function(){var k=needs(null,sty);return '<details class="rv-more"><summary>你和邱大師數位學生聊出的需求（'+k.length+' 項）</summary><div class="rv-sum" style="font-size:13.5px">'+k.join("")+'</div><p class="rv-mute" style="font-size:12.5px;margin:6px 0 0">這些會和範例圖一起交給設計師。想補充的，寫在下面就好。</p></details>';})()
      +'<textarea class="rv-ta" id="rvNote" placeholder="想讓設計師知道的事（選填），例如：長輩偶爾來住、想保留舊餐桌">'+esc(rv?rv.note:"")+'</textarea>'
      +'<div class="rv-row"><button class="rv-btn" data-rv="submit">確認「'+esc(sty)+'」，送設計師報價</button><a class="rv-lnk" href="#consult">想換風格，先回去跟邱大師的數位學生多聊幾題</a></div></div>';
   }else if(rv.status==="pending"||rv.status==="reviewing"){var rd=rv.status==="reviewing",d=rd&&DN[rv.reviewer];
