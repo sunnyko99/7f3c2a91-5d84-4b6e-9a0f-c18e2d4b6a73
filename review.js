@@ -26,7 +26,7 @@ css.textContent=".rv-chip{display:inline-flex;align-items:center;gap:6px;font-si
  +".rv-card{border:1px solid #E4DED4;border-radius:16px;background:#fff;padding:22px;display:flex;flex-direction:column;gap:14px}"
  +".rv-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.rv-sp{justify-content:space-between}"
  +".rv-mute{color:#6B655C;font-size:14px;margin:0}.rv-h{margin:0;font-family:'Noto Serif TC',serif;font-size:21px}"
- +".rv-btn{min-height:46px;padding:0 20px;border-radius:10px;border:0;background:#C4521F;color:#fff;font:inherit;font-weight:700;cursor:pointer}.rv-btn.g{background:#fff;color:#1F1D1A;border:1px solid #CFC7BA}.rv-btn.d{background:#fff;color:#A23B2C;border:1px solid #E5C2BB}"
+ +".rv-btn{min-height:46px;padding:0 20px;border-radius:10px;border:0;background:#C4521F;color:#fff;font:inherit;font-weight:700;cursor:pointer}.rv-btn.k{background:#1F1D1A;color:#fff}.rv-btn.k:hover{background:#3A3631}.rv-btn.g{background:#fff;color:#1F1D1A;border:1px solid #CFC7BA}.rv-btn.d{background:#fff;color:#A23B2C;border:1px solid #E5C2BB}"
  +".rv-ta{width:100%;min-height:70px;border:1px solid #CFC7BA;border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;box-sizing:border-box;resize:vertical}"
  +".rv-lock{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.rv-lock div{border:1px dashed #CFC7BA;border-radius:12px;padding:14px;color:#6B655C;font-size:14px}.rv-lock b{display:block;color:#1F1D1A}"
  +".rv-wait{display:flex;gap:16px;align-items:center}.rv-ring{width:40px;height:40px;flex:none;border-radius:50%;border:4px solid #F2EEE8;border-top-color:#C4521F;animation:rvsp 1.2s linear infinite}@keyframes rvsp{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.rv-ring{animation:none}}"
@@ -66,14 +66,16 @@ window.__clientReview=function(){var box=document.getElementById("rReview");if(!
      +'<details class="rv-more"'+(rv.note?'':'')+'><summary>'+(rv.note?"你給設計師的備註（可補充）":"補充說明給設計師")+'</summary><textarea class="rv-ta" id="rvNote2" placeholder="例如：長輩偶爾來住、想保留舊餐桌">'+esc(rv.note)+'</textarea><div class="rv-row" style="margin-top:8px"><button class="rv-btn g" data-rv="note">更新備註</button></div></details>'
      +'</div>';
   }else{var r=rv.rv,d=DN[rv.reviewer];
-    h='<div class="rv-card">'+steps(rv.accepted?3:2)+'<div class="rv-row rv-sp"><h3 class="rv-h">設計師回報了：審核結果與報價</h3>'+chip("approved")+'</div>'
+    h='<div class="rv-card">'+steps(rv.accepted||rv.paid?3:2)+'<div class="rv-row rv-sp"><h3 class="rv-h">設計師回報了：審核結果與報價</h3>'+chip("approved")+'</div>'
      +'<div class="rv-two"><div style="display:flex;flex-direction:column;gap:14px">'
      +'<div class="rv-row" style="flex-wrap:nowrap"><div class="rv-av">'+esc(d.name.slice(0,1))+'</div><div><span class="rv-mute" style="font-size:12.5px">負責設計師</span><div style="font:700 19px \'Noto Serif TC\',serif">'+esc(d.name)+'</div><span class="rv-mute" style="font-size:13px">'+esc(d.firm)+'・'+d.yrs+' 年經驗・杰初合作設計師</span>'+(d.intro?'<p style="margin:6px 0 0;font-size:14px;color:#4A4540">'+esc(d.intro)+'</p>':'')+'</div></div>'
      +'<div><b>確認風格</b>　'+esc(rv.style)+'</div><div><b>設計師意見</b><p style="margin:4px 0 0;font-size:15px;line-height:1.8">'+esc(r.note)+'</p></div>'
      +(r.adjust?'<div><b>建議調整</b><p style="margin:4px 0 0;font-size:15px;line-height:1.8">'+esc(r.adjust)+'</p></div>':"")+'</div>'
      +'<div><div class="rv-row rv-sp"><b>報價</b><span class="rv-mute" style="font-size:13px">'+esc(r.at)+' 報價・'+r.valid+' 天內有效</span></div>'+quote(r)
      +'<p class="rv-mute" style="font-size:12.5px;margin-top:8px">初步報價，實際金額以現場丈量後的正式報價單為準。</p>'
-     +(rv.accepted?'<div class="rv-ban" style="background:#E6F3EA;color:#1C4D31;margin-top:12px"><b>你已於 '+esc(rv.accepted)+' 接受報價</b>，杰初業務會聯絡你安排現場丈量。</div>':'<div class="rv-row" style="margin-top:12px"><button class="rv-btn" data-rv="accept">接受報價，預約丈量</button><button class="rv-btn g" data-rv="ask">有問題，問設計師</button></div>')+'</div></div></div>';}
+     +(rv.paid?'<div class="rv-ban" style="background:#E6F3EA;color:#1C4D31;margin-top:12px"><b>你已於 '+esc(rv.paid)+' 接受報價並完成付款</b>（示範，未實際扣款）。設計師會依你的需求繪製設計稿，完成後會通知你回來查看。</div>'
+ :rv.accepted?'<div class="rv-ban" style="background:#E6F3EA;color:#1C4D31;margin-top:12px"><b>你已於 '+esc(rv.accepted)+' 接受報價</b>，杰初業務會聯絡你安排現場丈量。</div>'
+ :'<div class="rv-row" style="margin-top:12px"><button class="rv-btn" data-rv="accept">接受報價，預約丈量</button><button class="rv-btn k" data-rv="pay">接受報價，付款取得設計稿</button><button class="rv-btn g" data-rv="ask">有問題，問設計師</button></div>')+'</div></div></div>';}
   box.innerHTML=h;};
 if(window.__report){var orig=window.__report;window.__report=function(){orig.apply(this,arguments);window.__clientReview();};}
 
@@ -109,6 +111,7 @@ document.addEventListener("click",function(e){var t=e.target.closest("[data-rv],
   if(a==="submit"){var sty=styleOf();if(!sty)return;var n=document.getElementById("rvNote");
     rv={status:"pending",style:sty,note:n?n.value.trim():"",submittedAt:now(),log:(rv&&rv.log)||[]};logIt(rv,"屋主確認「"+sty+"」風格並送審");put(rv);window.__clientReview();toast("已送交設計師，等待報價中。");return;}
   if(a==="accept"){if(!rv||rv.status!=="approved")return;rv.accepted=now();logIt(rv,"屋主接受報價");put(rv);window.__clientReview();toast("已接受報價，杰初業務會聯絡你安排丈量。");return;}
+  if(a==="pay"){if(!rv||rv.status!=="approved")return;rv.paid=now();logIt(rv,"屋主接受報價並付款（示範）："+money(total(rv.rv)));put(rv);window.__clientReview();toast("示範版：正式版會前往付款頁。付款完成後，設計師開始繪製設計稿。");return;}
   if(a==="ask"){toast("示範：開啟與設計師的對話。");return;}
   if(a==="note"){if(!rv)return;var n2=document.getElementById("rvNote2");rv.note=n2?n2.value.trim():"";logIt(rv,"屋主更新給設計師的備註");put(rv);window.__clientReview();toast("已更新備註，設計師會看到。");return;}
   if(a==="cancel"){if(!rv||rv.status!=="pending")return;put(null);window.__clientReview();toast("已取消送審，可以重新選擇風格。");return;}
