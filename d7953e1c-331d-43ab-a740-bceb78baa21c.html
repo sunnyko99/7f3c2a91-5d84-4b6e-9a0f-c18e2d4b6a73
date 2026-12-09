@@ -73,6 +73,13 @@ table.t tr.clk{cursor:pointer}table.t tr.clk:hover td{background:var(--tint)}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
 .tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 13px;font-size:13.5px}
 .tabs button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+.dtabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:14px 0 16px;overflow-x:auto;scrollbar-width:none}
+.dtabs::-webkit-scrollbar{display:none}
+.dtabs button{flex:none;border:0;background:none;padding:11px 16px;font:inherit;font-size:15px;font-weight:600;color:var(--mute,#6b6b6b);border-bottom:3px solid transparent;margin-bottom:-1px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.dtabs button[aria-selected=true]{color:var(--deep);border-bottom-color:var(--brass)}
+.dtabs button:hover{color:var(--deep)}
+.dtabs .dot{min-width:8px;height:8px;border-radius:99px;background:#C4521F;display:inline-block}
+.dpane{display:grid;gap:16px}.dpane[hidden]{display:none}
 .kv{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px 14px;font-size:14.5px}.kv dt{color:var(--mute)}.kv dd{margin:0}
 label.f{display:grid;gap:6px;font-weight:500;font-size:14px}
 input[type=text],input[type=email],input[type=tel],input[type=number],select,textarea{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff;width:100%}
@@ -341,28 +348,39 @@ function chatBox(c){var ms=c.msgs||[],used=preUsed(c),k=0;
    +(c.paid||ms.length?'<div class="reply"><textarea id="rpT" placeholder="'+(needReply(c)?"回覆屋主…":"傳訊息給屋主…")+'"></textarea><div class="row"><button class="btn brass" data-act="reply">'+(needReply(c)?"回覆":"傳送")+'</button>'+(needReply(c)?'<span class="muted sm">屋主在等你回覆</span>':'')+'</div></div>':'')
    +rdn('訊息存在 case.messages[]：{at, text, from: owner|designer, pre}。pre=付款前（屋主每則算 1 次，上限 3）。屋主傳「想預約現場丈量，方便的時間是：…」時前台記 book_requested_at；設計師按「確認這個時間」寫入 book_confirmed_at、book_time，並自動回一則確認訊息。正式版要通知屋主（LINE／簡訊）。')+'</div>';}
 function quote(r){return '<table class="t"><thead><tr><th>項目</th><th class="n">數量</th><th class="n">小計</th></tr></thead><tbody>'+r.items.map(function(i){return '<tr><td>'+esc(i.n)+'<div class="muted sm">'+money(i.p)+' / '+esc(i.u)+'</div></td><td class="n">'+esc(i.q)+' '+esc(i.u)+'</td><td class="n">'+money(i.q*i.p)+'</td></tr>';}).join("")+'<tr><td colspan="2"><b>合計（含稅）</b></td><td class="n"><b>'+money(total(r))+'</b></td></tr></tbody></table>';}
+var DTAB={};
 function detail(c,me){
-  var h='<div class="row between">'+chip(c)+'<span class="muted sm">送出 '+esc(c.submittedAt)+'</span></div><div class="box"><dl class="kv"><dt>屋主確認風格</dt><dd><b>'+esc(c.style)+'</b></dd><dt>房屋</dt><dd>'+esc(c.area)+'・'+esc(c.house)+(c.ping?'・'+esc(c.ping)+' 坪':'')+'</dd><dt>預算</dt><dd>'+esc(c.budget)+'</dd><dt>屋主補充</dt><dd>'+(c.note?esc(c.note):'<span class="muted">（無）</span>')+'</dd>'
+  var top='<div class="row between">'+chip(c)+'<span class="muted sm">送出 '+esc(c.submittedAt)+'</span></div>';
+  /* 屋主需求：基本資料＋房屋資訊與上傳資料＋和數位學生的對話 */
+  var need='<div class="box"><dl class="kv"><dt>屋主確認風格</dt><dd><b>'+esc(c.style)+'</b></dd><dt>房屋</dt><dd>'+esc(c.area)+'・'+esc(c.house)+(c.ping?'・'+esc(c.ping)+' 坪':'')+'</dd><dt>預算</dt><dd>'+esc(c.budget)+'</dd><dt>屋主補充</dt><dd>'+(c.note?esc(c.note):'<span class="muted">（無）</span>')+'</dd>'
    +'<dt>聯絡方式</dt><dd>'+(c.paid?esc(c.owner)+'・'+esc(c.phone||"（未填）"):'<span class="muted">屋主付款後顯示</span>')+'</dd></dl></div>'
    +rdn('屋主手機在付款（paid_at）之前不回傳給設計師（個資保護）；付款後才開放。付款前屋主可以問設計師 3 次（每則屋主訊息算 1 次），設計師回覆不限次數。')
-   +(window.JCIntake?'<div style="margin:16px 0">'+JCIntake.box(c.live?(D().front||{}):JCIntake.demo({area:c.area,ping:c.ping,house:c.house,budget:c.budget,style:c.style,note:c.note,addr:c.area?c.area+"（示範地址）":""}),{hideAddr:!c.paid})+'</div>'+rdn('房屋資訊與 AI 對話來自前台 front.A（訪談＋會員中心「我的房子與需求」）、front.photo（上傳照片）、front.qa（問邱大師）。設計師付款前就看得到（估價需要），但不含手機；詳細地址（front.A.地址）付款後才回傳給設計師，付款前只顯示「已填」。示範案件為依欄位組出的示範資料。'):'');
+   +(window.JCIntake?'<div>'+JCIntake.box(c.live?(D().front||{}):JCIntake.demo({area:c.area,ping:c.ping,house:c.house,budget:c.budget,style:c.style,note:c.note,addr:c.area?c.area+"（示範地址）":""}),{hideAddr:!c.paid})+'</div>'+rdn('房屋資訊與 AI 對話來自前台 front.A（訪談＋會員中心「我的房子與需求」）、front.photo（上傳照片）、front.qa（問邱大師）。設計師付款前就看得到（估價需要），但不含手機；詳細地址（front.A.地址）付款後才回傳給設計師，付款前只顯示「已填」。示範案件為依欄位組出的示範資料。'):'');
+  var hist='<div class="box"><div class="log">'+(c.log||[]).slice().reverse().map(function(l){return '<span>'+esc(l.at)+'　'+esc(l.t)+'</span>';}).join("")+'</div></div>';
+  var T=[],ban="";
   if(c.status==="approved"){var r=c.rv,o=c.order||{},bw=bookWhen(c);
-    if(!c.paid)h+='<div class="ban info">已於 '+esc(r.at)+' 公開到屋主前台，等屋主付款設計稿費 '+money(total(r))+'。報價 '+r.valid+' 天內有效；屋主付款前可以問你 '+ASK_MAX+' 次，目前問了 '+preUsed(c)+' 次。</div>';
-    else if(c.bookOk)h+='<div class="ban ok"><b>已約好現場丈量：'+esc(c.bookOk.when)+'</b>　'+esc(c.bookOk.at)+' 確認，屋主前台已顯示。</div>';
-    else h+='<div class="ban ok"><b>屋主已於 '+esc(c.paid)+' 付款設計稿費 '+money(o.amt||total(r))+'</b>'+(o.no?'（訂單 '+esc(o.no)+'）':'')+'，彩色渲染圖已開放給屋主。下一步：和屋主約現場丈量。</div>'
-      +(bw?'<div class="box" style="display:grid;gap:10px;border-color:var(--brass);background:#fbf7ef"><b>屋主想約現場丈量：'+esc(bw)+'</b><p class="muted sm">確認後屋主前台會顯示「已約丈量」。這個時間不行的話，在下面對話回覆其他時間。</p><div class="row"><button class="btn brass" data-act="bookOk">確認這個時間</button></div></div>':'');
-    h+=chatBox(c);
-    h+='<details class="box"'+(c.paid?'':' open')+'><summary style="cursor:pointer;font-weight:700">'+(c.paid?'審核意見與設計稿報價（屋主已付款）':'審核意見與設計稿報價')+'</summary><div style="display:grid;gap:12px;margin-top:12px"><div><b>審核意見</b><p class="muted" style="margin-top:4px">'+esc(r.note)+'</p></div>'+(r.adjust?'<div><b>建議調整</b><p class="muted" style="margin-top:4px">'+esc(r.adjust)+'</p></div>':"")+quote(r)
-     +(c.paid?"":'<div class="row"><button class="btn danger" data-act="revoke">撤回並重新報價</button><span class="muted sm">撤回後屋主前台回到「等待報價中」；屋主付款後就不能撤回。</span></div>')+'</div></details>';}
-  else if(c.status==="returned")h+='<div class="ban bad">已退回屋主：'+esc(c.returnNote)+'</div><p class="muted">屋主調整風格後重新送審，會再出現在待接案。</p>';
+    if(!c.paid)ban='<div class="ban info">已於 '+esc(r.at)+' 公開到屋主前台，等屋主付款設計稿費 '+money(total(r))+'。報價 '+r.valid+' 天內有效；屋主付款前可以問你 '+ASK_MAX+' 次，目前問了 '+preUsed(c)+' 次。</div>';
+    else if(c.bookOk)ban='<div class="ban ok"><b>已約好現場丈量：'+esc(c.bookOk.when)+'</b>　'+esc(c.bookOk.at)+' 確認，屋主前台已顯示。</div>';
+    else ban='<div class="ban ok"><b>屋主已於 '+esc(c.paid)+' 付款設計稿費 '+money(o.amt||total(r))+'</b>'+(o.no?'（訂單 '+esc(o.no)+'）':'')+'，彩色渲染圖已開放給屋主。下一步：和屋主約現場丈量。</div>'
+      +(bw?'<div class="box" style="display:grid;gap:10px;border-color:var(--brass);background:#fbf7ef"><b>屋主想約現場丈量：'+esc(bw)+'</b><p class="muted sm">確認後屋主前台會顯示「已約丈量」。這個時間不行的話，到「對話」分頁回覆其他時間。</p><div class="row"><button class="btn brass" data-act="bookOk">確認這個時間</button></div></div>':'');
+    var qbox='<div class="box" style="display:grid;gap:12px"><div><b>審核意見</b><p class="muted" style="margin-top:4px">'+esc(r.note)+'</p></div>'+(r.adjust?'<div><b>建議調整</b><p class="muted" style="margin-top:4px">'+esc(r.adjust)+'</p></div>':"")+quote(r)
+     +(c.paid?'<p class="muted sm">屋主已付款，報價不能再修改。</p>':'<div class="row"><button class="btn danger" data-act="revoke">撤回並重新報價</button><span class="muted sm">撤回後屋主前台回到「等待報價中」；屋主付款後就不能撤回。</span></div>')+'</div>';
+    T=[["chat","和屋主的對話",chatBox(c),needReply(c)],["quote","審核與報價",qbox],["need","屋主需求",need],["log","歷程",hist]];}
+  else if(c.status==="returned"){ban='<div class="ban bad">已退回屋主：'+esc(c.returnNote)+'</div><p class="muted">屋主調整風格後重新送審，會再出現在待接案。</p>';
+    T=[["need","屋主需求",need],["log","歷程",hist]];}
   else{var e=c.edit||tplFor(me,c);
-    h+='<div class="box" style="display:grid;gap:14px"><div class="ban warn">按「審核通過」後，屋主前台才會顯示你的姓名、事務所與以下設計稿報價。屋主付款的金額就是這份報價的合計；工程費在現場丈量後另外報價，不要放進來。</div>'
+    var ed='<div class="box" style="display:grid;gap:14px"><div class="ban warn">按「審核通過」後，屋主前台才會顯示你的姓名、事務所與以下設計稿報價。屋主付款的金額就是這份報價的合計；工程費在現場丈量後另外報價，不要放進來。先看「屋主需求」分頁，再回來填。</div>'
      +'<label class="f">審核意見（屋主看得到）<textarea id="rN" placeholder="這個風格放在屋主的房子可不可行、要注意什麼">'+esc(e.note)+'</textarea></label>'
      +'<label class="f">建議調整（選填）<textarea id="rA" style="min-height:56px">'+esc(e.adjust)+'</textarea></label>'
      +itemsEditor(e.items)+'<label class="f" style="max-width:200px">報價有效天數<input type="number" id="rV" min="1" value="'+esc(e.valid)+'"></label>'
      +'<div class="row"><button class="btn brass" data-act="approve">審核通過，公開到屋主前台</button><button class="btn ghost" data-act="saveDraft">先存草稿</button><button class="btn danger" data-act="return">退回屋主修改</button></div></div>'
-     +rdn('通過條件：審核意見必填、至少一個有金額的項目。合計由後端重算。退回原因必填，屋主前台顯示原因並可重新送審（回到待接案池）。');}
-  return h+'<div class="box"><h2 style="margin-bottom:8px">歷程</h2><div class="log">'+(c.log||[]).slice().reverse().map(function(l){return '<span>'+esc(l.at)+'　'+esc(l.t)+'</span>';}).join("")+'</div></div>';}
+     +rdn('通過條件：審核意見必填、至少一個有金額的項目。合計由後端重算。退回原因必填，屋主前台顯示原因並可重新送審（回到待接案池）。');
+    T=[["need","屋主需求",need],["quote","審核與報價",ed],["log","歷程",hist]];}
+  /* 分頁：預設開第一個；切換只切換顯示，不重畫，正在填的報價不會不見 */
+  var cur=DTAB[c.id];if(!T.some(function(x){return x[0]===cur;}))cur=T[0][0];
+  return top+ban+'<div class="dtabs" role="tablist">'+T.map(function(x){return '<button role="tab" data-dtab="'+x[0]+'" aria-selected="'+(x[0]===cur)+'">'+x[1]+(x[3]?'<i class="dot" aria-label="有新訊息"></i>':'')+'</button>';}).join("")+'</div>'
+   +T.map(function(x){return '<div class="dpane" role="tabpanel" data-dpane="'+x[0]+'"'+(x[0]===cur?'':' hidden')+'>'+x[2]+'</div>';}).join("")
+   +rdn('案件明細用分頁，不必一直往下滑。審核中預設開「屋主需求」；公開報價後預設開「和屋主的對話」。分頁只是切換顯示，填到一半的報價不會清掉。');}
 function tplFor(me,c){var T=me.tpl||[{n:"設計稿設計費（平面配置＋3D 效果圖）",q:"坪數",u:"坪",p:6000}];
   return {note:"",adjust:"",valid:me.valid||30,items:T.map(function(i){return {n:i.n,u:i.u,p:+i.p||0,q:i.q==="坪數"?(+c.ping||1):(+i.q||1)};})};}
 function itemsEditor(items,tpl){return '<div style="display:grid;gap:8px"><b style="font-size:14px">'+(tpl?"範本項目":"報價")+'</b><div class="qi h"><span>項目</span><span>單價</span><span>數量</span><span>單位</span><span style="text-align:right">'+(tpl?"":"小計")+'</span><span></span></div><div id="items" style="display:grid;gap:8px">'
@@ -431,6 +449,10 @@ function pRD(){return '<div class="box spec" style="display:grid;gap:14px">'
 
 /* ================= 事件 ================= */
 document.addEventListener("click",function(e){var t=e.target.closest("button,[data-go]");if(!t)return;var me=dz(who()),c,a=t.dataset.act,d;
+  if(t.dataset.dtab){var hc=location.hash.slice(1),cc=hc.indexOf("mine/")===0?hc.slice(5):"";DTAB[cc]=t.dataset.dtab;
+    document.querySelectorAll("[data-dtab]").forEach(function(b){b.setAttribute("aria-selected",String(b===t));});
+    document.querySelectorAll("[data-dpane]").forEach(function(p){p.hidden=p.dataset.dpane!==t.dataset.dtab;});
+    if(t.dataset.dtab==="chat"){var ch=$("#chat");if(ch)ch.scrollTop=ch.scrollHeight;}return;}
   if(a==="sideToggle"){SIDE_COL=!SIDE_COL;try{localStorage.setItem("jc_designer_side",SIDE_COL?"col":"open");}catch(x){}render();var b=document.querySelector(".sidetog");if(b)b.focus();return;}
   if(t.dataset.mode){mode=t.dataset.mode;render();return;}
   if(t.dataset.go){location.hash=t.dataset.go;return;}
