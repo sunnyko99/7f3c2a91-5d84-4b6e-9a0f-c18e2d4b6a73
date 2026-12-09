@@ -55,7 +55,7 @@ window.__clientReview=function(){var box=document.getElementById("rReview");if(!
     h='<div class="rv-card">'+steps(0,!!rv)+(rv?'<div class="rv-ban" style="background:#F9E7E3;color:#6D2419"><b>設計師 '+esc(DN[rv.reviewer]?DN[rv.reviewer].name:"")+' 請你調整後再送一次</b><br>'+esc(rv.returnNote)+'</div>':"")
      +'<div class="rv-row rv-sp"><h3 class="rv-h">喜歡上面這組「'+esc(sty)+'」範例圖的方向嗎？</h3></div>'
      +'<p class="rv-mute">確認後會送交杰初合作設計師，設計師看過你的回答與範例圖，會給你意見和初步報價。通常 1–2 個工作天內回覆，回覆後會通知你。</p>'
-     +(function(){var k=needs(null,sty);return '<div style="display:flex;flex-direction:column;gap:8px"><b style="font-size:15px">你和邱大師數位學生聊出的需求</b><div class="rv-sum" style="font-size:13.5px">'+k.join("")+'</div>'+convo()+'<p class="rv-mute" style="font-size:12.5px;margin:0">這些會和範例圖一起交給設計師。想補充的，寫在下面就好。</p></div>';})()
+     +(function(){var k=needs(null,sty);return '<div style="display:flex;flex-direction:column;gap:8px"><b style="font-size:15px">你和邱大師數位學生聊出的需求</b><div class="rv-sum" style="font-size:13.5px">'+k.join("")+'</div><p class="rv-mute" style="font-size:12.5px;margin:0">這些會和範例圖一起交給設計師。想補充的，寫在下面就好。</p></div>';})()
      +'<textarea class="rv-ta" id="rvNote" placeholder="想讓設計師知道的事（選填），例如：長輩偶爾來住、想保留舊餐桌">'+esc(rv?rv.note:"")+'</textarea>'
      +'<div class="rv-row"><button class="rv-btn" data-rv="submit">確認「'+esc(sty)+'」，送設計師報價</button><a class="rv-lnk" href="#consult">想換風格，先回去跟邱大師的數位學生多聊幾題</a></div></div>';
   }else if(rv.status==="pending"||rv.status==="reviewing"){var rd=rv.status==="reviewing",d=rd&&DN[rv.reviewer];
@@ -113,7 +113,7 @@ function convo(){var F=(window.dbGet&&dbGet().front)||{},A=F.A||{},Qs=((window.g
 function handoff(rv,d){var nm=esc(d.name),ms=rv.msgs||[],known=needs(rv);
   return '<div style="display:flex;flex-direction:column;gap:14px">'
    +'<p class="rv-mute" style="margin:0;line-height:1.8">你喜歡的樣子，接下來由'+nm+'設計師把它變成量身打造的設計稿。你和邱大師的數位學生聊出的需求，是依邱大師的設計理念一題一題整理出來的，已經完整交給設計師，不用再說一次；丈量前補上下面幾件事，那天就能直接開始討論。</p>'
-   +'<details class="rv-more" open><summary>設計師已經知道的事（'+known.length+' 項）</summary><div class="rv-sum" style="font-size:13.5px">'+known.join("")+'</div>'+convo()+'<p class="rv-mute" style="font-size:12.5px;margin-top:6px">有變動的話，在下面告訴設計師就好。</p></details>'
+   +'<details class="rv-more" open><summary>設計師已經知道的事（'+known.length+' 項）</summary><div class="rv-sum" style="font-size:13.5px">'+known.join("")+'</div><p class="rv-mute" style="font-size:12.5px;margin-top:6px">有變動的話，在下面告訴設計師就好。</p></details>'
    +'<div class="rv-ban" style="background:#F7F4EF;color:#1F1D1A;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><span><b>彩色圖有想調整的地方？</b><br><span class="rv-mute" style="font-size:13.5px">跟邱大師的數位學生說，它會依邱大師的理念整理好，交給設計師。</span></span><button class="rv-btn g" data-rv="adj">跟數位學生說 →</button></div>'
    +'<div class="rv-chat"><div class="rv-chd"><div class="rv-av sm">'+esc(d.name.slice(0,1))+'</div><div><b>和'+nm+'設計師的對話</b><span>通常 1–3 個工作天內回覆，回覆後會通知你</span></div></div>'
    +'<div class="rv-chb" id="rvChat">'
