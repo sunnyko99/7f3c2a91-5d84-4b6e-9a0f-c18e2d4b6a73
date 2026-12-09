@@ -165,7 +165,7 @@ document.addEventListener("dblclick",function(e){if(e.target.closest("tr[data-od
 document.addEventListener("click",function(e){if(e.target.closest("button[data-odr]")){odrOpen();return;}if(e.target.closest("[data-odrx]"))odrClose();else if(e.target.closest("#odrPop a"))odrClose();});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")odrClose();});
 addEventListener("hashchange",odrClose);
-function pPayInv(m){return pPay(m)+pInvoice(m);}
+function pPayInv(m){return pInvoice(m)+pPay(m);}
 function pInvoice(m){var v=m.inv||{type:"手機條碼",code:""};return card('<h2>發票／載具設定</h2><form id="mInv" class="fm"><label>發票類型<select id="mInvT">'+["手機條碼","自然人憑證","公司統編","捐贈發票"].map(function(t){return '<option'+(v.type===t?" selected":"")+'>'+t+'</option>';}).join("")+'</select></label><label>載具號碼／統編／捐贈碼<input id="mInvC" value="'+esc(v.code||"")+'" placeholder="例如 /ABC1234"></label><div><button class="ob">儲存</button></div></form><p class="mute">付款時，電子發票會預設用這裡的設定開立；付款頁也可以再改。</p>');}
 function pNotice(m){var L=notes();return card('<div class="ch"><h2>通知中心</h2><button class="ob ghost" data-m="readall">全部標為已讀</button></div><ul class="nl big">'+L.map(nItem).join("")+'</ul>');}
 
