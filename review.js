@@ -62,7 +62,7 @@ window.__clientReview=function(){var box=document.getElementById("rReview");if(!
      +'<div class="rv-row rv-sp"><div class="rv-wait"><div class="rv-ring" aria-hidden="true"></div><div><h3 class="rv-h">'+(rd?"設計師正在看你的需求":"已送出，等待設計師回報")+'</h3><p class="rv-mute">'+(rd?(d?esc(d.name)+" 已接案，":"")+"正在審核並準備報價":"杰初會依你的風格與需求，安排合適的合作設計師")+'。不用一直守著這頁，有回報會通知你。</p></div></div>'+chip(rv.status)+'</div>'
      +'<div class="rv-info"><div><span>送審風格</span><b>'+esc(rv.style)+'</b></div><div><span>送出時間</span><b>'+esc(rv.submittedAt)+'</b></div><div><span>預計回覆</span><b>1–2 個工作天內</b></div></div>'
      +'<div><b style="font-size:15px">接下來會發生什麼</b><ol class="rv-next" style="margin-top:8px">'
-     +'<li><i>1</i><span>設計師看過你和 AI 大師的對話、範例圖與備註。</span></li>'
+     +'<li><i>1</i><span>設計師看過你和邱大師數位學生的對話、範例圖與備註。</span></li>'
      +'<li><i>2</i><span>設計師給你意見，並附上初步報價（設計費與主要項目）。</span></li>'
      +'<li><i>3</i><span>我們用你註冊時的方式（簡訊、LINE 或 Email）通知你回來看結果。</span></li></ol></div>'
      +'<details class="rv-more"'+(rv.note?'':'')+'><summary>'+(rv.note?"你給設計師的備註（可補充）":"補充說明給設計師")+'</summary><textarea class="rv-ta" id="rvNote2" placeholder="例如：長輩偶爾來住、想保留舊餐桌">'+esc(rv.note)+'</textarea><div class="rv-row" style="margin-top:8px"><button class="rv-btn g" data-rv="note">更新備註</button></div></details>'
@@ -82,8 +82,8 @@ window.__clientReview=function(){var box=document.getElementById("rReview");if(!
 if(window.__report){var orig=window.__report;window.__report=function(){orig.apply(this,arguments);window.__clientReview();};}
 
 
-/* 付款後：設計師已拿到屋主和 AI 大師聊出的需求，屋主不用重講，只補丈量前還缺的資訊 */
-var HINTS=[["方便丈量的時間","方便丈量的時間：平日晚上／週末＿＿"],["房屋地址與坪數","房子在＿＿（縣市區域），室內約＿＿坪。"],["平面圖或現況照片","我有平面圖／現況照片，可以先傳給你參考。"],["彩色圖想調整的地方","彩色圖裡想調整的是：＿＿"],["需求有變動","跟之前和 AI 大師聊的相比，有變動的是：＿＿"]];
+/* 付款後：設計師已拿到屋主和邱大師數位學生聊出的需求，屋主不用重講，只補丈量前還缺的資訊 */
+var HINTS=[["方便丈量的時間","方便丈量的時間：平日晚上／週末＿＿"],["房屋地址與坪數","房子在＿＿（縣市區域），室內約＿＿坪。"],["平面圖或現況照片","我有平面圖／現況照片，可以先傳給你參考。"],["彩色圖想調整的地方","彩色圖裡想調整的是：＿＿"],["需求有變動","跟之前和邱大師數位學生聊的相比，有變動的是：＿＿"]];
 var KNOW=[["成員","居住成員"],["房屋","屋況"],["主要困擾","主要困擾"],["生活重心","生活重心"],["預算","預算範圍"],["時程","希望入住"]];
 function handoff(rv,d){var nm=esc(d.name),ms=rv.msgs||[],F=(window.dbGet&&dbGet().front)||{},A=F.A||{};
   var known=KNOW.filter(function(k){return A[k[0]]&&A[k[0]].length;}).map(function(k){return '<div><span>'+k[1]+'</span><b>'+esc([].concat(A[k[0]]).join("、"))+'</b></div>';});
@@ -93,7 +93,7 @@ function handoff(rv,d){var nm=esc(d.name),ms=rv.msgs||[],F=(window.dbGet&&dbGet(
   known.unshift('<div><span>確認風格</span><b>'+esc(rv.style)+'</b></div>');if(rv.note)known.push('<div><span>你的備註</span><b>'+esc(rv.note)+'</b></div>');
   return '<div style="border-top:1px solid #E4DED4;padding-top:18px;display:flex;flex-direction:column;gap:14px">'
    +'<div class="rv-row" style="flex-wrap:nowrap;align-items:flex-start"><div class="rv-av">'+esc(d.name.slice(0,1))+'</div><div><h3 class="rv-h" style="font-size:20px">'+nm+'設計師接手你的案子了</h3>'
-   +'<p class="rv-mute" style="margin-top:4px;line-height:1.8">你喜歡的樣子，接下來由'+nm+'設計師把它變成量身打造的設計稿。你和 AI 大師聊過的需求，設計師都看過了，不用再說一次；丈量前補上下面幾件事，那天就能直接開始討論。</p></div></div>'
+   +'<p class="rv-mute" style="margin-top:4px;line-height:1.8">你喜歡的樣子，接下來由'+nm+'設計師把它變成量身打造的設計稿。你和邱大師的數位學生聊出的需求，是依邱大師的設計理念一題一題整理出來的，已經完整交給設計師，不用再說一次；丈量前補上下面幾件事，那天就能直接開始討論。</p></div></div>'
    +'<details class="rv-more" open><summary>設計師已經知道的事（'+known.length+' 項）</summary><div class="rv-sum" style="font-size:13.5px">'+known.join("")+'</div><p class="rv-mute" style="font-size:12.5px;margin-top:6px">有變動的話，在下面告訴設計師就好。</p></details>'
    +(ms.length?'<div class="rv-log" style="font-size:13.5px;color:#4A4540">'+ms.map(function(m){return '<span><b>你</b>　'+esc(m.at)+'<br>'+esc(m.t).replace(/\n/g,"<br>")+'</span>';}).join("")+'<span style="color:#2F7A4F">'+nm+'設計師通常 1 個工作天內回覆，回覆後會通知你。</span></div>':'')
    +'<div><b style="font-size:15px">丈量前還需要你補充：點一下帶入</b><div class="rv-row" style="gap:8px;margin-top:8px">'+HINTS.map(function(h,k){return '<button class="rv-btn g" style="min-height:36px;padding:0 14px;font-size:13.5px;font-weight:500;border-radius:999px" data-rvh="'+k+'">'+h[0]+'</button>';}).join("")+'</div></div>'
