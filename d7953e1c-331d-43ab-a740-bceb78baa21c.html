@@ -77,6 +77,11 @@ textarea{min-height:80px;resize:vertical}
 .gate .card{width:min(560px,100%);background:#fff;border-radius:18px;border:1px solid var(--line);padding:28px;display:grid;gap:16px}
 .acc{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;text-align:left;width:100%}
 .acc:hover{border-color:var(--brass)}
+.otp{font:700 26px/1 ui-monospace,Menlo,monospace;letter-spacing:.35em;text-align:center;padding:12px!important;max-width:240px}
+.qr{display:grid;place-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;width:204px}.qr svg{width:180px;height:180px}
+.secret{font:600 15px ui-monospace,Menlo,monospace;letter-spacing:.08em;background:var(--tint);border-radius:8px;padding:8px 10px;word-break:break-all}
+.codes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;font:600 15px ui-monospace,Menlo,monospace}.codes span{background:var(--tint);border-radius:7px;padding:6px 10px;text-align:center}.codes span.used{text-decoration:line-through;opacity:.45}
+.steps3{display:grid;gap:14px;counter-reset:st}.steps3>div{display:grid;gap:8px;padding-left:34px;position:relative}.steps3>div::before{counter-increment:st;content:counter(st);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--deep);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
 /* RD 註解：只在 RD 檢視顯示 */
 .rdn{display:none;background:#e3ecfe;color:#173d94;border-left:4px solid var(--rd);border-radius:8px;padding:10px 13px;font-size:13.5px}
 body.rd .rdn{display:block}
@@ -106,6 +111,7 @@ body.rd .rdn b{color:#0f2e7a}
 <div id="root"></div>
 <div class="toast" id="toast" role="status"></div>
 <div class="vsw"><b>檢視</b><div class="seg"><button data-mode="user" aria-pressed="true">使用者</button><button data-mode="rd" aria-pressed="false">RD</button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script src="kb.js?v=20261209a"></script>
 <script>
 (function(){
@@ -123,6 +129,26 @@ var money=function(n){return "NT$ "+Math.round(n||0).toLocaleString("zh-TW");};
 var now=function(){return new Date().toLocaleString("zh-TW",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});};
 var total=function(r){return (r&&r.items||[]).reduce(function(s,i){return s+(+i.q||0)*(+i.p||0);},0);};
 function toast(t){var e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove("on");},2600);}
+/* ---------- 兩步驟驗證（Google Authenticator / TOTP，RFC 6238：SHA-1、6 碼、30 秒） ----------
+   原型在瀏覽器裡產生金鑰與驗證；正式版金鑰由後端產生、加密存放，驗證也在後端做。 */
+var B32="ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+function b32enc(bytes){var bits=0,val=0,out="";for(var i=0;i<bytes.length;i++){val=(val<<8)|bytes[i];bits+=8;while(bits>=5){out+=B32[(val>>>(bits-5))&31];bits-=5;}}if(bits>0)out+=B32[(val<<(5-bits))&31];return out;}
+function b32dec(str){str=str.replace(/[\s=]/g,"").toUpperCase();var bits=0,val=0,out=[];for(var i=0;i<str.length;i++){var k=B32.indexOf(str[i]);if(k<0)continue;val=(val<<5)|k;bits+=5;if(bits>=8){out.push((val>>>(bits-8))&255);bits-=8;}}return new Uint8Array(out);}
+function newSecret(){var b=new Uint8Array(20);crypto.getRandomValues(b);return b32enc(b);}
+async function totp(secret,step){var key=await crypto.subtle.importKey("raw",b32dec(secret),{name:"HMAC",hash:"SHA-1"},false,["sign"]);
+  var c=new ArrayBuffer(8),v=new DataView(c);v.setUint32(4,step>>>0);v.setUint32(0,Math.floor(step/4294967296));
+  var h=new Uint8Array(await crypto.subtle.sign("HMAC",key,c)),o=h[19]&15,n=((h[o]&127)<<24)|(h[o+1]<<16)|(h[o+2]<<8)|h[o+3];return String(n%1e6).padStart(6,"0");}
+async function totpOk(secret,code){code=String(code||"").replace(/\D/g,"");if(code.length!==6)return false;var t=Math.floor(Date.now()/30000);
+  for(var w=-1;w<=1;w++){if(await totp(secret,t+w)===code)return true;}return false;}
+function newBackup(){var L=[],b=new Uint8Array(40);crypto.getRandomValues(b);for(var i=0;i<10;i++){var x="";for(var j=0;j<4;j++)x+=("0"+b[i*4+j].toString(16)).slice(-2);L.push(x.slice(0,4)+"-"+x.slice(4));}return L;}
+var MFA_OK="jc-dz-mfa",TRUST="jc-dz-trust";
+var mfaPassed=function(id){try{if(sessionStorage.getItem(MFA_OK)===id)return true;var t=JSON.parse(localStorage.getItem(TRUST)||"{}");return !!(t[id]&&t[id]>Date.now());}catch(e){return false;}};
+var mfaPass=function(id,trust){try{sessionStorage.setItem(MFA_OK,id);if(trust){var t=JSON.parse(localStorage.getItem(TRUST)||"{}");t[id]=Date.now()+30*864e5;localStorage.setItem(TRUST,JSON.stringify(t));}}catch(e){}};
+var mfaClear=function(id,all){try{sessionStorage.removeItem(MFA_OK);if(all){var t=JSON.parse(localStorage.getItem(TRUST)||"{}");delete t[id];localStorage.setItem(TRUST,JSON.stringify(t));}}catch(e){}};
+var tmpSecret=function(){try{var s=sessionStorage.getItem("jc-dz-tmp");if(!s){s=newSecret();sessionStorage.setItem("jc-dz-tmp",s);}return s;}catch(e){return newSecret();}};
+function qrSVG(text){try{var q=qrcode(0,"M");q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true});}catch(e){return '<span class="muted sm">QR 載入失敗，請用下方金鑰手動輸入</span>';}}
+var otpURI=function(me,sec){return "otpauth://totp/"+encodeURIComponent("杰初設計師後台:"+(me.email||me.name))+"?secret="+sec+"&issuer="+encodeURIComponent("杰初設計師後台")+"&algorithm=SHA1&digits=6&period=30";};
+var demoCode=function(sec){totp(sec,Math.floor(Date.now()/30000)).then(function(c){var e=document.getElementById("demoCode");if(e)e.textContent=c;});return '<span class="rdn" style="margin-top:4px">原型測試用：目前驗證碼 <b id="demoCode">…</b>（只在 RD 檢視顯示，正式版沒有）</span>';};
 var D=function(){return window.dbShared();};
 var W=function(d){try{localStorage.setItem(STORE,JSON.stringify(d));}catch(e){}};
 function seed(){var d=D(),ch=false;
@@ -169,7 +195,9 @@ var rdn=function(t){return '<div class="rdn"><b>RD 註解</b>　'+t+'</div>';};
 function render(){document.body.classList.toggle("rd",mode==="rd");
   document.querySelectorAll(".vsw button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.mode===mode));});
   var me=dz(who());if(!me||me.status!=="active"){$("#root").innerHTML=gate(me);return;}
-  var h=(location.hash.slice(1)||"dash"),pg=h.split("/")[0];if(!TITLE[pg]||(pg==="rd"&&mode!=="rd"))pg="dash";
+  if(!(me.mfa&&me.mfa.on)){$("#root").innerHTML=mfaSetup(me);return;}
+  if(!mfaPassed(me.id)){$("#root").innerHTML=mfaVerify(me);setTimeout(function(){var i=$("#mCode");if(i)i.focus();},0);return;}
+  var h=(location.hash.slice(1)||"dash"),pg=h.split("/")[0];if(!TITLE[pg]||(pg==="rd"&&mode!=="rd"))pg="dash";if(pg!=="account")showCodes=false;
   var cnt={pool:pool().length,mine:mine(me.id).filter(function(c){return c.status==="reviewing";}).length};
   var nav=MENU.map(function(m){return '<a href="#'+m[0]+'" class="'+(pg===m[0]?"on":"")+'">'+m[1]+(cnt[m[0]]?'<em>'+cnt[m[0]]+'</em>':'')+'</a>';}).join("")+(mode==="rd"?'<a href="#rd" class="rdonly '+(pg==="rd"?"on":"")+'">RD 規格</a>':"");
   var title=TITLE[pg],body={dash:pDash,pool:pPool,mine:pMine,tpl:pTpl,profile:pProfile,account:pAccount,rd:pRD}[pg](me,h.split("/")[1]);
@@ -196,6 +224,26 @@ function gate(me){var h='<div class="gate"><div class="card">';
    +'<p class="muted sm">原型示範：直接選一位合作設計師登入</p><div style="display:grid;gap:8px">'+act.map(function(x){return '<button class="acc" data-login="'+x.id+'"><div class="av">'+esc(x.name.slice(0,1))+'</div><div><b>'+esc(x.name)+'</b><div class="muted sm">'+esc(x.firm)+'・'+x.yrs+' 年</div></div></button>';}).join("")+'</div>'
    +'<div class="row between" style="border-top:1px solid var(--line);padding-top:14px"><span class="muted">還不是合作設計師？</span><a href="#join" class="btn brass" style="text-decoration:none">申請加入平台</a></div>'
    +rdn('設計師帳號與屋主會員、杰初員工帳號分開（不同身分）。停用（suspended）的設計師無法登入，已接的案件由業務後台轉派。')+'</div></div>';}
+
+/* ---------- 兩步驟驗證：首次設定／登入驗證 ---------- */
+function mfaShell(inner){return '<div class="gate"><div class="card">'+inner+'</div></div>';}
+function mfaSetup(me){var sec=tmpSecret();
+  return mfaShell('<div class="brand" style="color:var(--deep)"><i style="background:var(--deep);color:#fff">杰</i><span><b>設計師後台</b></span></div><h1>設定兩步驟驗證</h1>'
+   +'<p class="muted">設計師後台會看到屋主的聯絡資料與報價，杰初要求每位合作設計師都開啟 Google Authenticator 兩步驟驗證，設定好才能進入後台。</p>'
+   +'<div class="steps3"><div><b>在手機安裝 Google Authenticator</b><span class="muted sm">也可以用 Microsoft Authenticator、1Password 等支援 TOTP 的 App。</span></div>'
+   +'<div><b>用 App 掃描 QR Code</b><div class="qr">'+qrSVG(otpURI(me,sec))+'</div><span class="muted sm">無法掃描時，在 App 選「輸入設定金鑰」：</span><div class="secret">'+sec.replace(/(.{4})/g,"$1 ").trim()+'</div></div>'
+   +'<div><b>輸入 App 顯示的 6 位數驗證碼</b><input type="text" id="mCode" class="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">'+demoCode(sec)+'</div></div>'
+   +rdn('正式版：金鑰由後端產生並加密存放（不回傳給前端第二次）；驗證在後端，允許前後 30 秒誤差；連續錯 5 次鎖 15 分鐘。帳號名稱用設計師 Email，發行者「杰初設計師後台」。')
+   +'<div class="row"><button class="btn brass" data-act="mfaEnable">驗證並啟用</button><button class="btn ghost" data-act="logout">登出</button></div>');}
+function mfaVerify(me){var useB=location.hash==="#backup";
+  return mfaShell('<div class="brand" style="color:var(--deep)"><i style="background:var(--deep);color:#fff">杰</i><span><b>設計師後台</b></span></div><h1>兩步驟驗證</h1>'
+   +'<div class="row"><div class="av">'+esc(me.name.slice(0,1))+'</div><span>'+esc(me.name)+'<br><small class="muted">'+esc(me.firm)+'</small></span></div>'
+   +(useB?'<label class="f">輸入一組備用碼<input type="text" id="mCode" class="otp" style="letter-spacing:.15em" maxlength="9" placeholder="xxxx-xxxx"></label><span class="muted sm">每組備用碼只能用一次。</span>'
+     :'<label class="f">打開 Google Authenticator，輸入「杰初設計師後台」的 6 位數驗證碼<input type="text" id="mCode" class="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"></label>'+demoCode(me.mfa.secret))
+   +'<label class="row sm"><input type="checkbox" id="mTrust">在這台裝置 30 天內不用再輸入</label>'
+   +'<div class="row"><button class="btn brass" data-act="mfaVerify">驗證</button><button class="btn ghost" data-act="logout">換帳號</button></div>'
+   +'<p class="sm">'+(useB?'<a href="#">改用驗證碼</a>':'手機不在身邊？<a href="#backup">改用備用碼</a>')+'　·　<span class="muted">都不能用時，請聯絡杰初業務重設</span></p>'
+   +rdn('登入順序：LINE／Google 登入 → 兩步驟驗證 → 進後台。「信任此裝置」正式版用 httpOnly cookie＋裝置指紋，30 天到期；設計師在帳號設定可以登出所有裝置。管理員在業務後台「設計師管理」可重設此人的兩步驟驗證。'));}
 
 /* ---------- 總覽 ---------- */
 function pDash(me){var M=mine(me.id),P=pool(),rv=M.filter(function(c){return c.status==="reviewing";}),ap=M.filter(function(c){return c.status==="approved"&&!c.accepted;}),ac=M.filter(function(c){return c.accepted;});
@@ -265,16 +313,20 @@ function pProfile(me){var ck=function(name,L,sel){return '<div class="checks">'+
    +rdn('姓名、事務所、年資在審核通過後顯示於前台報價區；修改後已公開的報價也會顯示最新資料。正式版加大頭照與作品集，作品上架前由杰初審核。')+'</div></div>';}
 
 /* ---------- 帳號設定 ---------- */
+var showCodes=false;
 function pAccount(me){return '<div class="box" style="display:grid;gap:14px;max-width:640px"><dl class="kv"><dt>狀態</dt><dd><span class="chip c-active">合作中</span>　<span class="muted sm">'+esc(me.joinedAt||"")+' 加入</span></dd><dt>LINE 登入</dt><dd>'+(me.line?'已綁定　<button class="btn ghost sm" data-act="unline">解除綁定</button>':'未綁定　<button class="btn ghost sm" data-act="line">綁定（示範）</button>')+'</dd></dl>'
    +'<div class="grid2"><label class="f">手機<input type="tel" id="aPhone" value="'+esc(me.phone||"")+'"></label><label class="f">Email<input type="email" id="aEmail" value="'+esc(me.email||"")+'"></label></div><div class="row"><button class="btn" data-act="saveAccount">儲存</button></div></div>'
-   +rdn('設計師的手機與 Email 不公開給屋主，只給杰初業務聯絡用。帳號由杰初在業務後台「設計師管理」停用／啟用。');}
+   +'<div class="box" style="display:grid;gap:12px;max-width:640px"><div class="row between"><h2>兩步驟驗證（Google Authenticator）</h2><span class="chip c-active">已啟用</span></div><p class="muted sm">'+esc(me.mfa.at)+' 啟用・登入時需要輸入 App 上的 6 位數驗證碼。</p>'
+   +(showCodes?'<div class="ban warn">請把這 10 組備用碼抄下或存在安全的地方，手機遺失時可以用來登入，每組只能用一次。這是唯一一次完整顯示。</div><div class="codes">'+me.mfa.backup.map(function(b){return '<span class="'+(b.used?"used":"")+'">'+esc(b.c)+'</span>';}).join("")+'</div>':'<p class="sm">備用碼剩 <b>'+me.mfa.backup.filter(function(b){return !b.used;}).length+'</b> / 10 組</p>')
+   +'<div class="row"><button class="btn ghost sm" data-act="mfaCodes">重新產生備用碼</button><button class="btn ghost sm" data-act="mfaReset">更換手機／重新綁定</button><button class="btn ghost sm" data-act="mfaForget">登出所有信任的裝置</button></div></div>'
+   +rdn('設計師的手機與 Email 不公開給屋主，只給杰初業務聯絡用。帳號由杰初在業務後台「設計師管理」停用／啟用。兩步驟驗證為必開，不能關閉，只能重新綁定；備用碼後端只存雜湊。');}
 
 /* ---------- RD 規格 ---------- */
 function pRD(){return '<div class="box spec" style="display:grid;gap:14px">'
  +'<h2>定位</h2><p>給<b>外部合作設計師</b>的獨立後台（與業務後台分開）。平台之後會陸續加入不同設計師：申請加入 → 杰初審核 → 啟用後才能登入接案。</p>'
- +'<h2>身分與權限</h2><table><thead><tr><th>身分</th><th>看得到</th><th>能做</th></tr></thead><tbody><tr><td>合作設計師（active）</td><td>待接案池（全部）＋自己是審核人的案件；屋主手機只在屋主接受報價後</td><td>接案、審核報價、退回、撤回、改自己的公開資料與報價範本</td></tr><tr><td>申請中（pending）</td><td>只看到「等待審核」</td><td>—</td></tr><tr><td>停用（suspended）</td><td>無法登入</td><td>—</td></tr><tr><td>杰初業務／管理員</td><td>（在業務後台）全部設計師與案件</td><td>核准／停用設計師、轉派案件</td></tr></tbody></table>'
- +'<h2>資料</h2><table><tbody><tr><td><code>designers</code></td><td>id, name, firm, years, intro, styles[], areas[], phone, email, line_uid, status, joined_at, quote_template[], quote_valid_days</td></tr><tr><td><code>cases.review</code></td><td>status（pending / reviewing / approved / returned）, style, owner_note, reviewer_id, review_note, adjust_note, return_note, quote_items[], valid_days, submitted_at, published_at, accepted_at, log[]</td></tr></tbody></table>'
- +'<h2>建議 API</h2><table><tbody><tr><td><code>POST /designers/apply</code></td><td>申請加入</td></tr><tr><td><code>GET /studio/pool</code></td><td>待接案（不含屋主個資）</td></tr><tr><td><code>POST /studio/cases/:id/claim</code></td><td>接案（條件更新：status=pending 才成功）</td></tr><tr><td><code>PUT /studio/cases/:id/draft</code> · <code>/approve</code> · <code>/return</code> · <code>/revoke</code></td><td>只有 reviewer 本人</td></tr><tr><td><code>GET/PUT /studio/me</code> · <code>/studio/me/template</code></td><td>公開資料、報價範本</td></tr><tr><td><code>PATCH /admin/designers/:id {status}</code></td><td>業務後台核准／停用</td></tr></tbody></table>'
+ +'<h2>身分與權限</h2><table><thead><tr><th>身分</th><th>看得到</th><th>能做</th></tr></thead><tbody><tr><td>合作設計師（active）</td><td>待接案池（全部）＋自己是審核人的案件；屋主手機只在屋主接受報價後</td><td>接案、審核報價、退回、撤回、改自己的公開資料與報價範本</td></tr><tr><td colspan="3"><b>登入：</b>LINE／Google 登入 → <b>Google Authenticator 兩步驟驗證（必開）</b> → 進後台。第一次登入先強制設定；可用 10 組一次性備用碼；可信任裝置 30 天；管理員可在業務後台重設。</td></tr><tr><td>申請中（pending）</td><td>只看到「等待審核」</td><td>—</td></tr><tr><td>停用（suspended）</td><td>無法登入</td><td>—</td></tr><tr><td>杰初業務／管理員</td><td>（在業務後台）全部設計師與案件</td><td>核准／停用設計師、轉派案件</td></tr></tbody></table>'
+ +'<h2>資料</h2><table><tbody><tr><td><code>designers</code></td><td>id, name, firm, years, intro, styles[], areas[], phone, email, line_uid, status, joined_at, quote_template[], quote_valid_days, mfa_secret（加密）, mfa_enabled_at, mfa_backup_hashes[]</td></tr><tr><td><code>cases.review</code></td><td>status（pending / reviewing / approved / returned）, style, owner_note, reviewer_id, review_note, adjust_note, return_note, quote_items[], valid_days, submitted_at, published_at, accepted_at, log[]</td></tr></tbody></table>'
+ +'<h2>建議 API</h2><table><tbody><tr><td><code>POST /designers/apply</code></td><td>申請加入</td></tr><tr><td><code>GET /studio/pool</code></td><td>待接案（不含屋主個資）</td></tr><tr><td><code>POST /studio/cases/:id/claim</code></td><td>接案（條件更新：status=pending 才成功）</td></tr><tr><td><code>PUT /studio/cases/:id/draft</code> · <code>/approve</code> · <code>/return</code> · <code>/revoke</code></td><td>只有 reviewer 本人</td></tr><tr><td><code>GET/PUT /studio/me</code> · <code>/studio/me/template</code></td><td>公開資料、報價範本</td></tr><tr><td><code>POST /studio/mfa/setup</code> · <code>/mfa/enable {code}</code> · <code>/mfa/verify {code | backup_code, trust}</code> · <code>/mfa/backup-codes</code></td><td>兩步驟驗證（TOTP，RFC 6238）</td></tr><tr><td><code>PATCH /admin/designers/:id {status}</code> · <code>POST /admin/designers/:id/mfa-reset</code></td><td>業務後台核准／停用、重設兩步驟驗證</td></tr></tbody></table>'
  +'<h2>待討論</h2><ul><li>派案方式：目前是「待接案池、先接先審」；也可以改成杰初依風格／地區派案，或一案讓多位設計師各自報價給屋主比較</li><li>設計師加入條件與審核標準、是否收費或成交抽成</li><li>審核時限：接案後幾天沒報價自動釋出回池</li><li>業務後台要新增「設計師管理」頁（核准、停用、轉派）</li></ul></div>';}
 
 /* ================= 事件 ================= */
@@ -283,12 +335,23 @@ document.addEventListener("click",function(e){var t=e.target.closest("button,[da
   if(t.dataset.go){location.hash=t.dataset.go;return;}
   if(t.dataset.login){setWho(t.dataset.login);location.hash="#dash";render();toast("已登入："+dz(t.dataset.login).name);return;}
   if(a==="toast"){toast(t.dataset.t);return;}
-  if(a==="logout"){setWho("");location.hash="";render();return;}
+  if(a==="logout"){mfaClear(who());setWho("");location.hash="";render();return;}
   if(a==="join"){var v=function(id){return $(id).value.trim();},sel=function(n){return [].map.call(document.querySelectorAll('input[name='+n+']:checked'),function(i){return i.value;});};
     if(!v("#jName")||!v("#jFirm")||!v("#jPhone")){toast("請填姓名、事務所與手機。");return;}if(!$("#jAgree").checked){toast("請先勾選同意條款。");return;}
     d=D();var id="d"+Date.now().toString(36);d.designers=(d.designers||[]).concat([{id:id,name:v("#jName"),firm:v("#jFirm"),phone:v("#jPhone"),email:v("#jEmail"),yrs:+v("#jYrs")||0,link:v("#jLink"),styles:sel("jSty"),areas:sel("jArea"),intro:"",status:"pending",appliedAt:now()}]);W(d);setWho(id);location.hash="";render();return;}
   if(a==="demoApprove"){me.status="active";me.joinedAt=new Date().toLocaleDateString("zh-TW");saveDz(me);location.hash="#profile";render();toast("已核准，先把公開資料補齊吧。");return;}
+  if(a==="mfaEnable"||a==="mfaVerify"){var code=$("#mCode").value.trim();t.disabled=true;
+    (async function(){var ok=false,usedB=false;
+      if(a==="mfaEnable")ok=await totpOk(tmpSecret(),code);
+      else if(location.hash==="#backup"){var b=(me.mfa.backup||[]).filter(function(x){return !x.used&&x.c===code.toLowerCase();})[0];if(b){b.used=now();ok=usedB=true;}}
+      else ok=await totpOk(me.mfa.secret,code);
+      t.disabled=false;if(!ok){toast(a==="mfaEnable"?"驗證碼不對，請確認 App 上的數字再試一次。":"驗證碼不對或已過期。");$("#mCode").select();return;}
+      if(a==="mfaEnable"){me.mfa={on:true,secret:tmpSecret(),at:now(),backup:newBackup().map(function(c){return {c:c};})};try{sessionStorage.removeItem("jc-dz-tmp");}catch(e){}saveDz(me);mfaPass(me.id,false);showCodes=true;location.hash="#account";render();toast("兩步驟驗證已啟用，請保存備用碼。");return;}
+      if(usedB)saveDz(me);mfaPass(me.id,$("#mTrust").checked);location.hash=usedB?"#account":"#dash";render();toast(usedB?"已用備用碼登入，剩 "+me.mfa.backup.filter(function(x){return !x.used;}).length+" 組。":"驗證成功");})();return;}
   if(!me)return;
+  if(a==="mfaCodes"){if(!confirm("重新產生後，舊的備用碼全部失效。確定？"))return;me.mfa.backup=newBackup().map(function(c){return {c:c};});saveDz(me);showCodes=true;render();toast("已產生新的備用碼");return;}
+  if(a==="mfaReset"){if(!confirm("要重新綁定驗證 App（例如換手機）？舊手機上的驗證碼會失效。"))return;me.mfa={on:false};saveDz(me);try{sessionStorage.removeItem("jc-dz-tmp");}catch(e){}mfaClear(me.id,true);render();return;}
+  if(a==="mfaForget"){mfaClear(me.id,true);mfaPass(me.id,false);toast("已登出其他信任的裝置（示範）");return;}
   if(t.dataset.filt){filt=t.dataset.filt;render();return;}
   if(t.dataset.claim){c=caseById(t.dataset.claim);if(!c||c.status!=="pending"){toast("這件已經被接走了。");render();return;}
     c.status="reviewing";c.reviewer=me.id;c.edit=tplFor(me,c);logIt(c,me.name+" 接案，開始審核");saveCase(c);location.hash="#mine/"+c.id;toast("已接案，屋主前台顯示「設計師審核中」。");return;}
@@ -311,6 +374,7 @@ document.addEventListener("click",function(e){var t=e.target.closest("button,[da
 });
 document.addEventListener("input",function(e){if(!e.target.closest("#items")||!$("#tot"))return;var L=readItems();
   document.querySelectorAll("#items .qi").forEach(function(row,k){row.querySelector(".s").textContent=money(L[k].q*L[k].p);});$("#tot").textContent=money(total({items:L}));});
+document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="mCode"){var b=document.querySelector("[data-act=mfaEnable],[data-act=mfaVerify]");if(b)b.click();}});
 addEventListener("hashchange",render);
 addEventListener("storage",function(e){if(e.key===STORE||e.key===WHO){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;render();}});
 render();
