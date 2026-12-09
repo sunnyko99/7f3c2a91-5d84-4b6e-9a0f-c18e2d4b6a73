@@ -48,7 +48,7 @@ var STEPS=["確認風格","設計師審核","收到報價","設計稿報價","�
 function steps(cur,err){return '<ol class="rv-steps" aria-label="進度">'+STEPS.map(function(t,i){var c=i<cur?"done":i===cur?(err?"cur err":"cur"):"";return '<li class="'+c+'"'+(i===cur?' aria-current="step"':'')+'>'+t+'</li>';}).join("")+'</ol>';}
 window.__clientReview=function(){var box=document.getElementById("rReview");if(!box)return;loadDz();
   var sty=styleOf(),rv=get(),h="",gal=document.getElementById("rRenders");if(!sty){box.innerHTML="";return;}
-  var sent=rv&&rv.status!=="returned";if(gal)gal.classList.toggle("rv-mini",!!sent);
+  var sent=rv&&rv.status!=="returned";if(gal)gal.classList.toggle("rv-mini",!!sent&&!rv.paid);
   if(!rv||rv.status==="returned"){
     h='<div class="rv-card">'+steps(0,!!rv)+(rv?'<div class="rv-ban" style="background:#F9E7E3;color:#6D2419"><b>設計師 '+esc(DN[rv.reviewer]?DN[rv.reviewer].name:"")+' 請你調整後再送一次</b><br>'+esc(rv.returnNote)+'</div>':"")
      +'<div class="rv-row rv-sp"><h3 class="rv-h">喜歡上面這組「'+esc(sty)+'」範例圖的方向嗎？</h3></div>'
@@ -73,7 +73,7 @@ window.__clientReview=function(){var box=document.getElementById("rReview");if(!
      +(r.adjust?'<div><b>建議調整</b><p style="margin:4px 0 0;font-size:15px;line-height:1.8">'+esc(r.adjust)+'</p></div>':"")+'</div>'
      +'<div><div class="rv-row rv-sp"><b>報價</b><span class="rv-mute" style="font-size:13px">'+esc(r.at)+' 報價・'+r.valid+' 天內有效</span></div>'+quote(r)
      +'<p class="rv-mute" style="font-size:12.5px;margin-top:8px">初步報價，實際金額以現場丈量後的正式報價單為準。</p>'
-     +(rv.paid?'<div class="rv-ban" style="background:#E6F3EA;color:#1C4D31;margin-top:12px"><b>你已於 '+esc(rv.paid)+' 接受報價並完成付款</b>（示範，未實際扣款）。接下來杰初會聯絡你安排現場丈量，設計師依丈量結果繪製設計稿，完成後會通知你回來查看。</div>'
+     +(rv.paid?'<div class="rv-ban" style="background:#E6F3EA;color:#1C4D31;margin-top:12px"><b>你已於 '+esc(rv.paid)+' 完成付款</b>'+(rv.order?'（訂單 '+esc(rv.order.no)+'，'+money(rv.order.amt)+'）':'')+'。上方已換成你家的 AI 彩色渲染圖。接下來杰初會聯絡你安排現場丈量，設計師依丈量結果繪製設計稿，完成後會通知你回來查看。</div>'
  :rv.accepted?'<div class="rv-ban" style="background:#E6F3EA;color:#1C4D31;margin-top:12px"><b>你已於 '+esc(rv.accepted)+' 接受報價</b>，杰初業務會聯絡你安排現場丈量。</div>'
  :'<div class="rv-row" style="margin-top:12px"><button class="rv-btn" data-rv="accept">接受報價，預約丈量</button><button class="rv-btn k" data-rv="pay">接受報價，付款取得設計稿</button><button class="rv-btn g" data-rv="ask">有問題，問設計師</button></div>')+'</div></div></div>';}
   box.innerHTML=h;};
@@ -111,7 +111,7 @@ document.addEventListener("click",function(e){var t=e.target.closest("[data-rv],
   if(a==="submit"){var sty=styleOf();if(!sty)return;var n=document.getElementById("rvNote");
     rv={status:"pending",style:sty,note:n?n.value.trim():"",submittedAt:now(),log:(rv&&rv.log)||[]};logIt(rv,"屋主確認「"+sty+"」風格並送審");put(rv);window.__clientReview();toast("已送交設計師，等待報價中。");return;}
   if(a==="accept"){if(!rv||rv.status!=="approved")return;rv.accepted=now();logIt(rv,"屋主接受報價");put(rv);window.__clientReview();toast("已接受報價，杰初業務會聯絡你安排丈量。");return;}
-  if(a==="pay"){if(!rv||rv.status!=="approved")return;rv.paid=now();logIt(rv,"屋主接受報價並付款（示範）："+money(total(rv.rv)));put(rv);window.__clientReview();toast("示範版：正式版會前往付款頁。付款完成後，設計師開始繪製設計稿。");return;}
+  if(a==="pay"){if(!rv||rv.status!=="approved")return;payOpen(rv);return;}
   if(a==="ask"){toast("示範：開啟與設計師的對話。");return;}
   if(a==="note"){if(!rv)return;var n2=document.getElementById("rvNote2");rv.note=n2?n2.value.trim():"";logIt(rv,"屋主更新給設計師的備註");put(rv);window.__clientReview();toast("已更新備註，設計師會看到。");return;}
   if(a==="cancel"){if(!rv||rv.status!=="pending")return;put(null);window.__clientReview();toast("已取消送審，可以重新選擇風格。");return;}
@@ -129,6 +129,34 @@ document.addEventListener("click",function(e){var t=e.target.closest("[data-rv],
 document.addEventListener("input",function(e){if(!e.target.closest(".rv-qi"))return;var rv=get(),r=readEdit(rv);
   document.querySelectorAll("#stReview .rv-qi[data-i]").forEach(function(row,k){row.querySelector(".s").textContent=money(r.items[k].q*r.items[k].p);});document.getElementById("rvTot").textContent=money(total(r));});
 document.addEventListener("change",function(e){if(e.target.id==="rvWho"){try{localStorage.setItem("jc-rv-who",e.target.value);}catch(x){}window.__studioReview();}});
+
+/* ================= 付款頁（示範）：一律回傳成功 =================
+   正式版：後端建立訂單 → 導到藍新金流付款頁 → Notify 驗簽、金額、訂單號 → 標記已付款並開通彩色渲染。 */
+var PAYM=[["card","信用卡","一次付清"],["atm","ATM 轉帳","取得虛擬帳號"],["cvs","超商代碼","7 天內至超商繳費"]];
+css.textContent+=".rv-pm{position:fixed;inset:0;z-index:120;background:rgba(31,29,26,.5);display:flex;align-items:center;justify-content:center;padding:16px;font-family:'Noto Sans TC',sans-serif}.rv-pb{background:#fff;border-radius:18px;width:min(480px,100%);max-height:92vh;overflow:auto;padding:26px;display:flex;flex-direction:column;gap:16px;color:#1F1D1A}"
+ +".rv-ph{display:flex;align-items:center;justify-content:space-between;gap:10px}.rv-ph small{font-size:12px;color:#6B655C;display:flex;align-items:center;gap:6px}.rv-sum{background:#F7F4EF;border-radius:12px;padding:14px 16px;display:grid;gap:6px;font-size:14px}.rv-sum div{display:flex;justify-content:space-between;gap:10px}.rv-sum .t{border-top:1px solid #E4DED4;padding-top:8px;margin-top:2px;font-weight:700;font-size:18px}"
+ +".rv-pms{display:grid;gap:8px}.rv-pms label{display:flex;align-items:center;gap:10px;border:1px solid #CFC7BA;border-radius:10px;padding:12px 14px;cursor:pointer;font-size:15px}.rv-pms label:has(input:checked){border-color:#C4521F;background:#FBF1EA}.rv-pms small{margin-left:auto;color:#6B655C;font-size:12.5px}.rv-pms input{accent-color:#C4521F;width:18px;height:18px}"
+ +".rv-ok{width:64px;height:64px;border-radius:50%;background:#E6F3EA;color:#2F7A4F;display:grid;place-items:center;font-size:32px;margin:6px auto 0}.rv-ctr{text-align:center}.rv-big{width:100%;min-height:50px;font-size:16px}";
+function payOpen(rv){var d=DN[rv.reviewer]||{name:""},r=rv.rv,amt=total(r),box=document.createElement("div");box.className="rv-pm";box.id="rvPay";
+  box.innerHTML='<div class="rv-pb" role="dialog" aria-modal="true" aria-labelledby="rvPt"><div class="rv-ph"><h3 class="rv-h" id="rvPt">確認付款</h3><small>🔒 安全付款・示範</small></div>'
+   +'<div class="rv-sum"><div><span>設計師</span><b>'+esc(d.name)+'</b></div><div><span>風格</span><b>'+esc(rv.style)+'</b></div>'+r.items.map(function(i){return '<div><span>'+esc(i.n)+'　'+esc(i.q)+' '+esc(i.u)+'</span><span>'+money(i.q*i.p)+'</span></div>';}).join("")+'<div class="t"><span>應付金額</span><span>'+money(amt)+'</span></div></div>'
+   +'<div><b style="font-size:15px">付款方式</b><div class="rv-pms" style="margin-top:8px">'+PAYM.map(function(m,k){return '<label><input type="radio" name="rvPm" value="'+m[0]+'"'+(k?'':' checked')+'>'+m[1]+'<small>'+m[2]+'</small></label>';}).join("")+'</div></div>'
+   +'<p class="rv-mute" style="font-size:13px">示範版不會實際扣款，也不需要輸入卡號，按下付款一律成功。正式版會前往藍新金流付款頁完成付款。</p>'
+   +'<div class="rv-row" style="justify-content:flex-end"><button class="rv-btn g" data-pay="close">取消</button><button class="rv-btn" data-pay="go">確認付款 '+money(amt)+'</button></div></div>';
+  document.body.appendChild(box);box.querySelector('[data-pay="go"]').focus();}
+function payClose(){var b=document.getElementById("rvPay");if(b)b.remove();}
+document.addEventListener("click",function(e){var t=e.target.closest("[data-pay]");var bx=document.getElementById("rvPay");if(!bx)return;if(!t){if(e.target===bx)payClose();return;}var a=t.dataset.pay,rv=get();
+  if(a==="close"){payClose();return;}
+  if(a==="go"){if(!rv||rv.status!=="approved"){payClose();return;}var pm=(bx.querySelector('input[name="rvPm"]:checked')||{}).value||"card",pn=PAYM.filter(function(m){return m[0]===pm;})[0][1],amt=total(rv.rv);
+    bx.querySelector(".rv-pb").innerHTML='<div class="rv-ctr" style="padding:30px 0"><div class="rv-ring" style="margin:0 auto 14px" aria-hidden="true"></div><h3 class="rv-h">付款處理中…</h3><p class="rv-mute">請不要關閉視窗</p></div>';
+    setTimeout(function(){var no="JC"+new Date().toISOString().slice(2,10).replace(/-/g,"")+String(Math.floor(Math.random()*9000)+1000);
+      rv.paid=now();rv.order={no:no,amt:amt,method:pn,at:rv.paid};logIt(rv,"屋主付款成功（示範）："+no+"・"+pn+"・"+money(amt));put(rv);
+      var rp=window.dbGet&&dbGet().report;if(rp&&rp.renders&&rp.renders.length){rp.fresh=true;rp.gen=rp.renders.length;window.dbSet({report:rp});}
+      bx.querySelector(".rv-pb").innerHTML='<div class="rv-ok" aria-hidden="true">✓</div><div class="rv-ctr"><h3 class="rv-h">付款成功</h3><p class="rv-mute" style="margin-top:6px">設計師會開始為你準備設計稿，杰初也會聯絡你安排現場丈量。</p></div>'
+       +'<div class="rv-sum"><div><span>訂單編號</span><b>'+no+'</b></div><div><span>付款方式</span><b>'+pn+'</b></div><div><span>付款時間</span><b>'+esc(rv.paid)+'</b></div><div class="t"><span>已付金額</span><span>'+money(amt)+'</span></div></div>'
+       +'<button class="rv-btn rv-big" data-pay="done">看我家的彩色渲染圖</button>';bx.querySelector('[data-pay="done"]').focus();},1400);return;}
+  if(a==="done"){payClose();if(window.__report)window.__report();else window.__clientReview();var g=document.getElementById("rRenders");if(g)g.scrollIntoView({behavior:"smooth",block:"start"});}});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&document.getElementById("rvPay")&&!document.querySelector("#rvPay .rv-ring"))payClose();});
 addEventListener("storage",function(e){if(e.key===window.STORE){window.__clientReview();window.__studioReview();}});
 window.__clientReview();window.__studioReview();
 })();

@@ -88,7 +88,9 @@ window.__regen=function(){if(!isPaid()){toast("免費方案看的是預設範例
   var nr=window.__demoReport(((r&&r.round)||0)+1);nr.gen=u+n;dbSet({report:nr});window.__report();if(window.renderWho)window.renderWho();};
 /* 免費會員：依「風格 × 空間」顯示預設線稿，不打 AI、不計用量。
    付費方案才由 AI 依屋主的回答生成彩色渲染圖；點數一律付費購買。 */
-function isPaid(){var m=(window.dbShared&&dbShared().member)||null;return !!(m&&!m.out&&m.plan&&m.plan!=="free");}
+function isPaid(){var m=(window.dbShared&&dbShared().member)||null;if(!m||m.out)return false;if(m.plan&&m.plan!=="free")return true;
+  /* 屋主接受設計師報價並付款後，報告頁也改看 AI 彩色渲染圖 */
+  var d=window.dbGet&&dbGet();return !!(d&&d.review&&d.review.paid);}
 window.__isPaid=isPaid;
 /* 預設線稿庫：由業務後台「風格圖庫 › 預設線稿」管理，存在共用資料 sketch["風格|空間"]，只用已上架（live）的圖。
    上傳的是真正的線稿，直接顯示；AI 草稿（示範）與缺圖的佔位，都是作品圖加線條濾鏡（#jcSketch）。 */
