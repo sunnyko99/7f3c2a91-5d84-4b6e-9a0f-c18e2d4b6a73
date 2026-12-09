@@ -143,7 +143,7 @@ function works(d){var W=(d.works&&d.works.length)?d.works.map(function(w){return
    +(demo?'<p class="rv-mute" style="font-size:12px">示範圖片；設計師在設計師後台「我的公開資料」上傳作品後，這裡會自動換成他的作品。</p>':'')+'</div>';}
 /* 付款後：設計師已拿到屋主和邱大師數位學生聊出的需求，屋主不用重講，只補丈量前還缺的資訊 */
 var HINTS=[["需求有變動","跟之前和邱大師數位學生聊的相比，有變動的是：＿＿"]];
-var KNOW=[["成員","居住成員"],["房屋","屋況"],["地點坪數","地點與坪數"],["主要困擾","主要困擾"],["生活重心","生活重心"],["預算","預算範圍"],["時程","希望入住"],["平面圖","平面圖／照片"]];
+var KNOW=[["成員","居住成員"],["房屋","屋況"],["地點坪數","地點與坪數"],["格局","格局"],["主要困擾","主要困擾"],["生活重心","生活重心"],["預算","預算範圍"],["時程","希望入住"],["平面圖","平面圖／照片"]];
 /* 屋主和邱大師數位學生聊出的需求（送審前、付款後共用） */
 function needs(rv,sty){var F=(window.dbGet&&dbGet().front)||{},A=F.A||{};rv=rv||{style:sty};
   var known=KNOW.filter(function(k){return A[k[0]]&&A[k[0]].length;}).map(function(k){return '<div><span>'+k[1]+'</span><b>'+esc([].concat(A[k[0]]).join("、"))+'</b></div>';});

@@ -117,7 +117,24 @@ function nItem(n){var m=mem(),nw=m.read.indexOf(n.id)<0;return '<li><button data
 
 var CITY=["","台北市","新北市","基隆市","桃園市","新竹市","新竹縣","苗栗縣","台中市","彰化縣","南投縣","雲林縣","嘉義市","嘉義縣","台南市","高雄市","屏東縣","宜蘭縣","花蓮縣","台東縣","澎湖縣","金門縣","連江縣","海外"];
 function sel(id,L,v){return '<select id="'+id+'">'+L.map(function(c){return '<option value="'+esc(c)+'"'+((v||"")===c?" selected":"")+'>'+(c||"請選擇")+'</option>';}).join("")+'</select>';}
-function pAccount(m){return card('<h2>個人帳號設置</h2><form id="mAcc" class="fm"><label>姓名<input id="mName" value="'+esc(m.name)+'"></label><label>手機（設計師與顧問聯絡用）<input id="mPhone" type="tel" inputmode="numeric" value="'+esc(m.phone||"")+'" placeholder="09xxxxxxxx"></label><label>Email（選填）<input id="mMail" type="email" value="'+esc(m.email||"")+'" placeholder="name@example.com"></label><label>性別（選填）'+sel("mGender",["","女","男","不透露"],m.gender)+'</label><label>年齡層（選填）'+sel("mAge",["","25 歲以下","26–35 歲","36–45 歲","46–55 歲","56 歲以上"],m.age)+'</label><label>居住縣市（選填）'+sel("mCity",CITY.indexOf(m.city||"")<0&&m.city?CITY.concat([m.city]):CITY,m.city)+'</label><label class="ck"><input id="mMkt" type="checkbox"'+(m.mkt?" checked":"")+'>願意收到設計案例與活動消息</label><div><button class="ob">儲存</button></div></form><p class="mute">加入日期：'+ymd(m.joinedAt||Date.now())+'</p>');}
+/* 我的房子與需求：和邱大師數位學生聊出的回答（front.A），在這裡也能補充、修改；設計師看到的需求會一起更新 */
+var HOME_RO=[["生活重心","生活重心"],["主要困擾","主要困擾"],["文化藝術","收藏與藝術品"],["喜歡的感覺","喜歡的感覺"],["風格偏好","心動的風格"]];
+function hq(k){var Q=((window.getKB&&getKB().questions)||[]).filter(function(q){return q.key===k;})[0];return Q?Q.opts:[];}
+function hv(A,k){return [].concat(A[k]||[]).join("、");}
+function hsel(id,k,A){var v=hv(A,k),L=[""].concat(hq(k));if(v&&L.indexOf(v)<0)L.push(v);return sel(id,L,v);}
+function pHome2(){var F=dbGet().front||{},A=F.A||{},g=String(hv(A,"格局")).match(/(\d)\D*房?\D*(\d)?\D*廳?\D*(\d)?/)||[],n=function(x){return x?+x:"";};
+  var num=function(id,L,v,u){return '<select id="'+id+'"><option value="">-</option>'+L.map(function(x){return '<option value="'+x+'"'+(String(v)===String(x)?" selected":"")+'>'+x+(x===L[L.length-1]&&u==="房"?"+":"")+' '+u+'</option>';}).join("")+'</select>';};
+  var ro=HOME_RO.filter(function(k){return hv(A,k[0]);});
+  return card('<div class="ch"><h2>我的房子與需求</h2><a href="#result">看風格報告 ›</a></div><p class="mute" style="margin:0">這些是你和邱大師的數位學生聊出來的。有變動或想補充的，直接在這裡改，設計師看到的需求會一起更新。</p>'
+   +'<form id="mHome" class="fm"><label>地點與坪數<input id="hLoc" value="'+esc(hv(A,"地點坪數"))+'" placeholder="例如：新北板橋，28 坪"></label>'
+   +'<label>格局<span class="hgj">'+num("hR",[1,2,3,4,5],n(g[1]),"房")+num("hL",[0,1,2,3],n(g[2]),"廳")+num("hB",[1,2,3,4],n(g[3]),"衛")+'</span></label>'
+   +'<label>屋況'+hsel("hHouse","房屋",A)+'</label><label>居住成員'+hsel("hWho","成員",A)+'</label>'
+   +'<label>預算範圍'+hsel("hBud","預算",A)+'</label><label>希望入住'+hsel("hWhen","時程",A)+'</label>'
+   +'<label>平面圖／照片'+hsel("hPlan","平面圖",A)+'</label><div><button class="ob">儲存</button></div></form>'
+   +(ro.length?'<div class="hro"><b>其他聊過的</b>'+ro.map(function(k){return '<div><span>'+k[1]+'</span>'+esc(hv(A,k[0]))+'</div>';}).join("")+'<a href="#consult">想改這些，回去和邱大師的數位學生多聊幾題 ›</a></div>'
+     :(F.done?'':'<p class="mute" style="margin:0">還沒和數位學生聊過？<a href="#consult">現在開始 ›</a></p>')));}
+(function(){var c=document.createElement("style");c.textContent=".hgj{display:flex;gap:8px}.hgj select{flex:1;min-width:0}.hro{display:grid;gap:8px;border-top:1px solid #EFEAE2;padding-top:14px;font-size:14px;line-height:1.7}.hro div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px}.hro span{color:#6B655C}.hro a{color:#C4521F;font-weight:700;font-size:14px}@media(max-width:520px){.hro div{grid-template-columns:minmax(0,1fr);gap:0}}";document.head.appendChild(c);})();
+function pAccount(m){return card('<h2>個人帳號設置</h2><form id="mAcc" class="fm"><label>姓名<input id="mName" value="'+esc(m.name)+'"></label><label>手機（設計師與顧問聯絡用）<input id="mPhone" type="tel" inputmode="numeric" value="'+esc(m.phone||"")+'" placeholder="09xxxxxxxx"></label><label>Email（選填）<input id="mMail" type="email" value="'+esc(m.email||"")+'" placeholder="name@example.com"></label><label>性別（選填）'+sel("mGender",["","女","男","不透露"],m.gender)+'</label><label>年齡層（選填）'+sel("mAge",["","25 歲以下","26–35 歲","36–45 歲","46–55 歲","56 歲以上"],m.age)+'</label><label>居住縣市（選填）'+sel("mCity",CITY.indexOf(m.city||"")<0&&m.city?CITY.concat([m.city]):CITY,m.city)+'</label><label class="ck"><input id="mMkt" type="checkbox"'+(m.mkt?" checked":"")+'>願意收到設計案例與活動消息</label><div><button class="ob">儲存</button></div></form><p class="mute">加入日期：'+ymd(m.joinedAt||Date.now())+'</p>')+pHome2();}
 var SSO_N={phone:"手機號碼",line:"LINE",google:"Google",email:"Email"};
 function links(m){var L=m.links||{};return Object.keys(SSO_N).filter(function(k){return L[k];});}
 function pLogin(m){var L=m.links||{},on=links(m);
@@ -153,6 +170,11 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-m]")
   if(k==="soon")toast("示範版：正式版開放帳號綁定。");});
 document.addEventListener("submit",function(e){var m=mem();if(!m)return;
   if(e.target.id==="mAcc"){e.preventDefault();var nm=$("mName").value.trim();if(!nm){toast("姓名不能空白。");return;}var ph=$("mPhone").value.replace(/[\s-]/g,"");if(!/^09\d{8}$/.test(ph)){toast("手機請填 09 開頭的 10 碼。");return;}m.phone=ph;m.name=nm;m.email=$("mMail").value.trim();m.city=$("mCity").value;m.gender=$("mGender").value;m.age=$("mAge").value;m.mkt=$("mMkt").checked;saveMem(m);toast("已儲存個人資料。");refresh();}
+  else if(e.target.id==="mHome"){e.preventDefault();var D=dbGet(),F=D.front||{},A=F.A||{},put=function(k,v){if(v)A[k]=[v];else delete A[k];};
+    var r=$("hR").value,l=$("hL").value,w=$("hB").value;put("地點坪數",$("hLoc").value.trim());put("格局",r?r+" 房"+(l!==""?" "+l+" 廳":"")+(w?" "+w+" 衛":""):"");
+    put("房屋",$("hHouse").value);put("成員",$("hWho").value);put("預算",$("hBud").value);put("時程",$("hWhen").value);put("平面圖",$("hPlan").value);
+    F.A=A;if(window.dbSet)dbSet({front:F});var rv=D.review;if(rv&&rv.status==="approved"){rv.log=rv.log||[];rv.log.push({at:new Date().toLocaleString("zh-TW",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}),t:"屋主在會員中心更新房子與需求"});dbSet({review:rv});}
+    toast("已儲存，設計師看到的需求也更新了。");refresh();}
   else if(e.target.id==="mInv"){e.preventDefault();m.inv={type:$("mInvT").value,code:$("mInvC").value.trim()};saveMem(m);toast("已儲存發票設定。");}});
 addEventListener("storage",function(e){if(e.key===STORE)refresh();});
 window.renderWho();
