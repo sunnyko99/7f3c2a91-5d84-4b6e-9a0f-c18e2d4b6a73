@@ -404,6 +404,7 @@ button:hover{filter:brightness(0.96)}
         <button style="min-height: 44px; padding: 0 18px; border-radius: 8px; border: 1px solid #CFC7BA; background: #FFFFFF; font: inherit; font-size: 14px; color: #1F1D1A; cursor: pointer" data-toast="示範版：正式上線會用你上傳的照片生成渲染圖。">用我的屋況照片生成</button>
         <span style="font-size: 13px; color: #6B655C">渲染圖為風格示意，不代表實際尺寸與施工成果。</span>
       </div>
+      <div id="rReview"></div>
     </section>
 
     <section style="display: flex; flex-wrap: wrap; gap: 24px">
@@ -494,7 +495,7 @@ button:hover{filter:brightness(0.96)}
 </section>
 </div></div>
 <script>window.FRONT_DRAFT=true;</script>
-<script src="kb.js?v=20261207c"></script>
+<script src="kb.js?v=20261209a"></script>
 <script>
 function route(){
   var h=(location.hash||"#home").slice(1);
@@ -641,6 +642,7 @@ renderStages();renderProfile();maybeStart();
 </script>
 <script src="front.js?v=20261208b"></script>
 <script src="member.js?v=20261208b"></script>
+<script src="review.js?v=20261209a"></script>
 <script src="rdkit.js?v=20261208e"></script>
 <script>
 /* ===================== 使用者 / RD 切換（rdkit.js） =====================
@@ -657,10 +659,10 @@ var SPEC={
   f:[['進度','5 階段：家庭與生活 → 需求與收藏 → 屋況與感覺 → 風格、預算與時程 → 確認中心思想'],['提問','9 題，單選或多選選項；可上傳現況照片'],['大師提醒','依答案即時給專業提醒（tips）'],['自由發問','隨時打字問邱大師，沒連線 AI 時從常見問題找最接近的一題'],['我的需求','右側即時整理答案，可點任一題修改']],
   rules:['註冊前對話只暫存在分頁（sessionStorage），註冊後才併入會員資料','答完 9 題產生「中心思想」，可查看風格概念報告','可重新開始（清除答案與報告）'],
   api:['GET /kb','PUT /me/consult {answers, qi, qa}','POST /ai/ask {question, context}']},
- result:{t:'風格概念報告',r:'#result',perm:'會員',d:['report（風格概念、色票、渲染圖）','member.plan / points','sketch（預設線稿）'],
-  f:[['風格概念','依回答與中心思想由 AI 產生'],['渲染圖','免費：依「風格 × 空間」顯示預設黑白線稿；付費：AI 彩色渲染'],['平面方案','設計師推送的平面方案與定案'],['軟裝方案','平面定案後啟動']],
-  rules:['免費與付費是二選一：付費會員看彩色，取代線稿','各方案每期 AI 張數：免費 0、進階 100、專業 300；超過改扣點數','線稿只用後台「已上架」的圖'],
-  api:['POST /ai/report','POST /ai/renders {style, space, tone}','POST /me/points/use {n}']},
+ result:{t:'風格概念報告',r:'#result',perm:'會員',d:['report（風格概念、色票、渲染圖）','member.plan / points','sketch（預設線稿）','review（設計師審核與報價）'],
+  f:[['風格概念','依回答與中心思想由 AI 產生'],['渲染圖','免費：依「風格 × 空間」顯示預設黑白線稿；付費：AI 彩色渲染'],['平面方案','設計師推送的平面方案與定案'],['軟裝方案','平面定案後啟動'],['設計師審核與報價','範例圖下方：屋主確認風格送審 → 顯示「等待報價中」→ 設計師在工作台審核通過後，才顯示負責設計師（姓名、事務所、年資）與報價明細、合計、有效天數']],
+  rules:['審核通過（approved）前，GET /me/review 不回傳設計師與報價欄位，要在後端擋，不能只靠前端隱藏','review.status：pending 等待報價中 → reviewing 設計師審核中 → approved 已公開；reviewing 可 returned 退回（屋主看到原因、可重新送審）；approved 可由審核人撤回回到 reviewing','只有領件的審核設計師能通過、退回、撤回；報價合計由後端計算','免費與付費是二選一：付費會員看彩色，取代線稿','各方案每期 AI 張數：免費 0、進階 100、專業 300；超過改扣點數','線稿只用後台「已上架」的圖'],
+  api:['POST /ai/report','POST /ai/renders {style, space, tone}','POST /me/points/use {n}','POST /me/review {style, note}','GET /me/review','POST /studio/reviews/:id/claim | approve {note, adjust, items[], valid_days} | return {reason} | revoke']},
  member:{t:'會員中心・首頁',r:'#member',perm:'會員（未登入會先跳登入）',d:['member','case（預約進度）','notices'],
   f:[['進度','預約狀態（同步自業務後台）'],['快捷','繼續與 AI 大師對話 / 查看我的風格概念報告（付費且有報告時）']],
   rules:['業務後台改預約狀態時，會員中心與右上角通知數即時更新'],api:['GET /me','GET /me/case']},
