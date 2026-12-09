@@ -36,28 +36,38 @@ css.textContent=".rv-chip{display:inline-flex;align-items:center;gap:6px;font-si
  +".rv-ban{border-radius:12px;padding:12px 16px;font-size:14.5px}"
  +".rv-qi{display:grid;grid-template-columns:minmax(0,2fr) 110px 70px 70px 120px 30px;gap:8px;align-items:center}.rv-qi input{width:100%;box-sizing:border-box;border:1px solid #CFC7BA;border-radius:8px;padding:8px;font:inherit;font-size:14px}.rv-qi .s{text-align:right;font-weight:700;font-size:14px}.rv-qi.h{font-size:12px;color:#6B655C;font-weight:700}"
  +".rv-x{border:0;background:none;font-size:18px;color:#6B655C;cursor:pointer}.rv-log{font-size:12.5px;color:#6B655C;display:grid;gap:2px;border-left:2px solid #E4DED4;padding-left:10px}"
- +"#rReview:empty,#stReview:empty{display:none}"
- +"@media(max-width:760px){.rv-two,.rv-lock{grid-template-columns:minmax(0,1fr)}.rv-qi{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 30px}.rv-qi .nm,.rv-qi .s{grid-column:1/3}.rv-qi .s{text-align:left}.rv-qi.h{display:none}}";
+ +"#rReview:empty,#stReview:empty{display:none}"+".rv-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0;padding:0;list-style:none;counter-reset:st}.rv-steps li{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:#9A938A;text-align:center}.rv-steps li::before{counter-increment:st;content:counter(st);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#F2EEE8;color:#9A938A;font-weight:700;font-size:13px;position:relative;z-index:1}.rv-steps li::after{content:'';position:absolute;top:14px;left:calc(50% + 18px);right:calc(-50% + 18px);height:2px;background:#E4DED4}.rv-steps li:last-child::after{display:none}.rv-steps li.done{color:#4A4540}.rv-steps li.done::before{content:'✓';background:#E6F3EA;color:#2F7A4F}.rv-steps li.done::after{background:#9CC7AC}.rv-steps li.cur{color:#1F1D1A;font-weight:700}.rv-steps li.cur::before{background:#C4521F;color:#fff}.rv-steps li.err::before{background:#A23B2C;color:#fff;content:'!'}"+".rv-info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.rv-info div{background:#F7F4EF;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.6}.rv-info span{display:block;font-size:12.5px;color:#6B655C}"+".rv-next{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:14.5px;line-height:1.7;color:#4A4540}.rv-next li{display:flex;gap:10px}.rv-next i{flex:none;width:22px;height:22px;border-radius:50%;background:#FBF0E0;color:#9A5B12;font:700 12px/22px sans-serif;text-align:center;font-style:normal}"+".rv-more summary{cursor:pointer;color:#C4521F;font-weight:700;font-size:14px}.rv-more[open] summary{margin-bottom:10px}.rv-lnk{border:0;background:none;padding:0;color:#6B655C;font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}"+"#rRenders.rv-mini{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))!important;gap:12px!important}#rRenders.rv-mini .rsk,#rRenders.rv-mini figcaption{display:none}#rRenders.rv-mini .rlk,#rRenders.rv-mini .rchip{font-size:11px}"
+ +"@media(max-width:760px){.rv-info{grid-template-columns:minmax(0,1fr)}.rv-steps li{font-size:12px}.rv-two,.rv-lock{grid-template-columns:minmax(0,1fr)}.rv-qi{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 30px}.rv-qi .nm,.rv-qi .s{grid-column:1/3}.rv-qi .s{text-align:left}.rv-qi.h{display:none}}";
 document.head.appendChild(css);
 
 function quote(r){return '<table class="rv-q"><thead><tr><th>項目</th><th class="n">數量</th><th class="n">小計</th></tr></thead><tbody>'+r.items.map(function(i){return '<tr><td>'+esc(i.n)+'<div class="rv-mute" style="font-size:12.5px">'+money(i.p)+' / '+esc(i.u)+'</div></td><td class="n">'+esc(i.q)+' '+esc(i.u)+'</td><td class="n">'+money(i.q*i.p)+'</td></tr>';}).join("")+'</tbody><tfoot><tr><td colspan="2">合計（未稅）</td><td class="n">'+money(total(r))+'</td></tr></tfoot></table>';}
 function logs(rv){return rv.log&&rv.log.length?'<div class="rv-log">'+rv.log.slice().reverse().map(function(l){return '<span>'+esc(l.at)+'　'+esc(l.t)+'</span>';}).join("")+'</div>':"";}
 
 /* ================= 屋主前台：範例圖下方 ================= */
+var STEPS=["確認風格","設計師審核","收到報價","預約丈量"];
+function steps(cur,err){return '<ol class="rv-steps" aria-label="進度">'+STEPS.map(function(t,i){var c=i<cur?"done":i===cur?(err?"cur err":"cur"):"";return '<li class="'+c+'"'+(i===cur?' aria-current="step"':'')+'>'+t+'</li>';}).join("")+'</ol>';}
 window.__clientReview=function(){var box=document.getElementById("rReview");if(!box)return;loadDz();
-  var sty=styleOf(),rv=get(),h="";if(!sty){box.innerHTML="";return;}
+  var sty=styleOf(),rv=get(),h="",gal=document.getElementById("rRenders"),gh=document.getElementById("rRefHd");if(!sty){box.innerHTML="";if(gh)gh.hidden=true;return;}
+  var sent=rv&&rv.status!=="returned";if(gal)gal.classList.toggle("rv-mini",!!sent);
+  if(gh){gh.hidden=!sent;gh.textContent=sent?"你送審的「"+(rv.style||sty)+"」範例圖（參考用）":"";}
   if(!rv||rv.status==="returned"){
-    h='<div class="rv-card">'+(rv?'<div class="rv-ban" style="background:#F9E7E3;color:#6D2419"><b>設計師 '+esc(DN[rv.reviewer]?DN[rv.reviewer].name:"")+' 請你調整後再送一次</b><br>'+esc(rv.returnNote)+'</div>':"")
-     +'<div class="rv-row rv-sp"><h3 class="rv-h">喜歡這組範例圖的方向嗎？</h3></div>'
-     +'<p class="rv-mute">確認「<b style="color:#1F1D1A">'+esc(sty)+'</b>」風格後，會送交杰初合作設計師審核並報價。設計師審核通過後，這裡會顯示負責設計師與報價。</p>'
+    h='<div class="rv-card">'+steps(0,!!rv)+(rv?'<div class="rv-ban" style="background:#F9E7E3;color:#6D2419"><b>設計師 '+esc(DN[rv.reviewer]?DN[rv.reviewer].name:"")+' 請你調整後再送一次</b><br>'+esc(rv.returnNote)+'</div>':"")
+     +'<div class="rv-row rv-sp"><h3 class="rv-h">喜歡下面這組「'+esc(sty)+'」範例圖的方向嗎？</h3></div>'
+     +'<p class="rv-mute">確認後會送交杰初合作設計師，設計師看過你的回答與範例圖，會給你意見和初步報價。通常 1–2 個工作天內回覆，回覆後會通知你。</p>'
      +'<textarea class="rv-ta" id="rvNote" placeholder="想讓設計師知道的事（選填），例如：長輩偶爾來住、想保留舊餐桌">'+esc(rv?rv.note:"")+'</textarea>'
-     +'<div class="rv-row"><button class="rv-btn" data-rv="submit">確認「'+esc(sty)+'」風格，送設計師報價</button><span class="rv-mute">想換風格，可以先回去跟 AI 大師多聊幾題。</span></div></div>';
-  }else if(rv.status==="pending"||rv.status==="reviewing"){
-    h='<div class="rv-card"><div class="rv-row rv-sp"><div class="rv-wait"><div class="rv-ring" aria-hidden="true"></div><div><h3 class="rv-h">等待報價中</h3><p class="rv-mute">'+(rv.status==="reviewing"?"設計師正在審核你的「"+esc(rv.style)+"」方向":"已送出「"+esc(rv.style)+"」，等待設計師審核")+'・'+esc(rv.submittedAt)+' 送出</p></div></div>'+chip(rv.status)+'</div>'
-     +'<div class="rv-lock"><div><b>負責設計師</b>設計師審核通過後顯示</div><div><b>報價</b>設計師審核通過後顯示</div></div>'
-     +'<p class="rv-mute" style="font-size:13px">審核通過後會用 LINE 通知你。</p></div>';
+     +'<div class="rv-row"><button class="rv-btn" data-rv="submit">確認「'+esc(sty)+'」，送設計師報價</button><a class="rv-lnk" href="#consult">想換風格，先回去跟 AI 大師多聊幾題</a></div></div>';
+  }else if(rv.status==="pending"||rv.status==="reviewing"){var rd=rv.status==="reviewing",d=rd&&DN[rv.reviewer];
+    h='<div class="rv-card">'+steps(1)
+     +'<div class="rv-row rv-sp"><div class="rv-wait"><div class="rv-ring" aria-hidden="true"></div><div><h3 class="rv-h">'+(rd?"設計師正在看你的需求":"已送出，等待設計師回報")+'</h3><p class="rv-mute">'+(rd?(d?esc(d.name)+" 已接案，":"")+"正在審核並準備報價":"杰初會依你的風格與需求，安排合適的合作設計師")+'。不用一直守著這頁，有回報會通知你。</p></div></div>'+chip(rv.status)+'</div>'
+     +'<div class="rv-info"><div><span>送審風格</span><b>'+esc(rv.style)+'</b></div><div><span>送出時間</span><b>'+esc(rv.submittedAt)+'</b></div><div><span>預計回覆</span><b>1–2 個工作天內</b></div></div>'
+     +'<div><b style="font-size:15px">接下來會發生什麼</b><ol class="rv-next" style="margin-top:8px">'
+     +'<li><i>1</i><span>設計師看過你和 AI 大師的對話、範例圖與備註。</span></li>'
+     +'<li><i>2</i><span>設計師給你意見，並附上初步報價（設計費與主要項目）。</span></li>'
+     +'<li><i>3</i><span>我們用你註冊時的方式（簡訊、LINE 或 Email）通知你回來看結果。</span></li></ol></div>'
+     +'<details class="rv-more"'+(rv.note?'':'')+'><summary>'+(rv.note?"你給設計師的備註（可補充）":"補充說明給設計師")+'</summary><textarea class="rv-ta" id="rvNote2" placeholder="例如：長輩偶爾來住、想保留舊餐桌">'+esc(rv.note)+'</textarea><div class="rv-row" style="margin-top:8px"><button class="rv-btn g" data-rv="note">更新備註</button></div></details>'
+     +'<div class="rv-row"><a class="rv-btn g" href="#consult" style="display:inline-flex;align-items:center;text-decoration:none">等待時，繼續跟 AI 大師聊</a>'+(rd?'':'<button class="rv-lnk" data-rv="cancel">取消送審</button>')+'</div></div>';
   }else{var r=rv.rv,d=DN[rv.reviewer];
-    h='<div class="rv-card"><div class="rv-row rv-sp"><h3 class="rv-h">設計師審核結果與報價</h3>'+chip("approved")+'</div>'
+    h='<div class="rv-card">'+steps(rv.accepted?3:2)+'<div class="rv-row rv-sp"><h3 class="rv-h">設計師回報了：審核結果與報價</h3>'+chip("approved")+'</div>'
      +'<div class="rv-two"><div style="display:flex;flex-direction:column;gap:14px">'
      +'<div class="rv-row" style="flex-wrap:nowrap"><div class="rv-av">'+esc(d.name.slice(0,1))+'</div><div><span class="rv-mute" style="font-size:12.5px">負責設計師</span><div style="font:700 19px \'Noto Serif TC\',serif">'+esc(d.name)+'</div><span class="rv-mute" style="font-size:13px">'+esc(d.firm)+'・'+d.yrs+' 年經驗・杰初合作設計師</span>'+(d.intro?'<p style="margin:6px 0 0;font-size:14px;color:#4A4540">'+esc(d.intro)+'</p>':'')+'</div></div>'
      +'<div><b>確認風格</b>　'+esc(rv.style)+'</div><div><b>設計師意見</b><p style="margin:4px 0 0;font-size:15px;line-height:1.8">'+esc(r.note)+'</p></div>'
@@ -101,6 +111,8 @@ document.addEventListener("click",function(e){var t=e.target.closest("[data-rv],
     rv={status:"pending",style:sty,note:n?n.value.trim():"",submittedAt:now(),log:(rv&&rv.log)||[]};logIt(rv,"屋主確認「"+sty+"」風格並送審");put(rv);window.__clientReview();toast("已送交設計師，等待報價中。");return;}
   if(a==="accept"){if(!rv||rv.status!=="approved")return;rv.accepted=now();logIt(rv,"屋主接受報價");put(rv);window.__clientReview();toast("已接受報價，杰初業務會聯絡你安排丈量。");return;}
   if(a==="ask"){toast("示範：開啟與設計師的對話。");return;}
+  if(a==="note"){if(!rv)return;var n2=document.getElementById("rvNote2");rv.note=n2?n2.value.trim():"";logIt(rv,"屋主更新給設計師的備註");put(rv);window.__clientReview();toast("已更新備註，設計師會看到。");return;}
+  if(a==="cancel"){if(!rv||rv.status!=="pending")return;put(null);window.__clientReview();toast("已取消送審，可以重新選擇風格。");return;}
   if(!rv)return;
   if(a==="start"){rv.status="reviewing";rv.reviewer=who();logIt(rv,DN[rv.reviewer].name+" 接案，開始審核");}
   else if(a==="add"){readEdit(rv).items.push({n:"",q:1,u:"式",p:0});}
