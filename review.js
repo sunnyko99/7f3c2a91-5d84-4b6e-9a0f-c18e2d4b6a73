@@ -63,6 +63,7 @@ window.__clientReview=function(){var box=document.getElementById("rReview");if(!
      +'<p class="rv-mute">確認後會送交杰初合作設計師，設計師看過你的回答與範例圖，會給你意見和初步報價。通常 1–2 個工作天內回覆，回覆後會通知你。</p>'
      +(function(){var k=needs(null,sty);return '<details class="rv-more"><summary>你和邱大師數位學生聊出的需求（'+k.length+' 項）</summary><div class="rv-sum" style="font-size:13.5px">'+k.join("")+'</div><p class="rv-mute" style="font-size:12.5px;margin:6px 0 0">這些會和範例圖一起交給設計師。想補充的，寫在下面就好。</p></details>';})()
      +'<textarea class="rv-ta" id="rvNote" placeholder="想讓設計師知道的事（選填），例如：長輩偶爾來住、想保留舊餐桌">'+esc(rv?rv.note:"")+'</textarea>'
+     +(function(){var H=window.__homeFill&&window.__homeFill();if(!H||H.filled>=H.all)return '';return '<p class="rv-mute" style="font-size:13.5px;margin:0">房屋資料已填 '+H.filled+' / '+H.all+' 項，補完整一點，設計師報價會更準。 <a href="#member-account-house" style="color:#C4521F;font-weight:700">去補充 ›</a>（不補也可以先送）</p>';})()
      +'<div class="rv-row"><button class="rv-btn" data-rv="submit">確認「'+esc(sty)+'」，送設計師報價</button><a class="rv-lnk" href="#consult">想換風格，先回去跟邱大師的數位學生多聊幾題</a></div></div>';
   }else if(rv.status==="pending"||rv.status==="reviewing"){var rd=rv.status==="reviewing",d=rd&&DN[rv.reviewer];
     h='<div class="rv-card">'+steps(1)
@@ -185,6 +186,7 @@ function postChat(rv,d){var nm=esc(d.name),ms=rv.msgs||[],pre=ms.filter(function
    +(post.length&&post[post.length-1].from!=="d"?'<div class="rv-sys">已通知'+nm+'設計師，回覆後會通知你</div>':'')
    +'</div>'
    +'<div class="rv-chf"><div class="rv-row" style="gap:6px">'+HINTS.map(function(h,k){return '<button class="rv-qk" data-rvh="'+k+'">'+h[0]+'</button>';}).join("")+'<button class="rv-qk" data-rv="book">📅 預約丈量時間</button></div>'
+   +'<div id="rvNeed" style="display:none;flex-direction:column;gap:8px;background:#FBF0E0;border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.7"><b style="font-size:14px">約丈量前，請先補上這幾項</b><span id="rvNeedL"></span><span class="rv-mute" style="font-size:12.5px">設計師要知道地址、樓層、格局和大樓裝修規定，才能安排丈量。</span><div class="rv-row" style="gap:8px"><button class="rv-btn" data-rv="needgo" style="min-height:38px;padding:0 14px">去補充 ›</button><button class="rv-lnk" data-rv="needx">取消</button></div></div>'
    +'<div id="rvPick" style="display:none;flex-direction:column;gap:8px;background:#F7F4EF;border-radius:10px;padding:10px 12px"><b style="font-size:14px">選一個方便丈量的時間</b><div class="rv-row" style="gap:8px"><input type="datetime-local" id="rvWhen" step="1800" style="height:40px;flex:1;min-width:0;border:1px solid #CFC7BA;border-radius:8px;padding:0 8px;font:inherit;font-size:16px;background:#fff"><button class="rv-btn" data-rv="when" style="min-height:40px;padding:0 14px">帶入訊息</button><button class="rv-lnk" data-rv="whenx">取消</button></div><span class="rv-mute" style="font-size:12px">丈量約 1–2 小時，設計師會再跟你確認。</span></div>'
    +'<div class="rv-chi"><textarea class="rv-ta" id="rvMsg" rows="2" placeholder="輸入訊息，例如：小孩的房間想改成可以放上下舖。"></textarea><button class="rv-btn" data-rv="msg" aria-label="傳送訊息">傳送</button></div></div></div>';}
 /* ================= 設計師工作台：屋主諮詢裡的審核與報價 ================= */
@@ -215,7 +217,8 @@ window.__studioReview=function(){var box=document.getElementById("stReview");if(
   box.innerHTML=h+logs(rv)+'</div>';};
 
 /* ================= 事件 ================= */
-function openPick(){var pk=document.getElementById("rvPick");if(!pk)return;pk.style.display="flex";var w=document.getElementById("rvWhen"),d=new Date(),pad=function(n){return String(n).padStart(2,"0");};d.setDate(d.getDate()+1);d.setHours(19,0,0,0);var f=function(x){return x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate())+"T"+pad(x.getHours())+":"+pad(x.getMinutes());};var n=new Date();w.min=f(n);if(!w.value)w.value=f(d);w.focus();}
+function openPick(){var pk=document.getElementById("rvPick");if(!pk)return;var H=window.__homeFill&&window.__homeFill(),nd=document.getElementById("rvNeed");
+  if(H&&H.miss.length&&nd){nd.style.display="flex";document.getElementById("rvNeedL").textContent=H.miss.join("、");pk.style.display="none";return;}if(nd)nd.style.display="none";pk.style.display="flex";var w=document.getElementById("rvWhen"),d=new Date(),pad=function(n){return String(n).padStart(2,"0");};d.setDate(d.getDate()+1);d.setHours(19,0,0,0);var f=function(x){return x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate())+"T"+pad(x.getHours())+":"+pad(x.getMinutes());};var n=new Date();w.min=f(n);if(!w.value)w.value=f(d);w.focus();}
 document.addEventListener("click",function(e){var hb=e.target.closest("[data-rvh]");if(hb&&HINTS[+hb.dataset.rvh][0]==="方便丈量的時間"){openPick();return;}if(hb){var mb=document.getElementById("rvMsg");if(mb){var h=HINTS[+hb.dataset.rvh][1];mb.value=(mb.value?mb.value.replace(/\s+$/,"")+"\n":"")+h;mb.focus();var i=mb.value.lastIndexOf("＿＿");if(i>=0)mb.setSelectionRange(i,i+2);}return;}
   var t=e.target.closest("[data-rv],[data-rvdel]");if(!t)return;var a=t.dataset.rv,rv=get(),r;
   if(a==="submit"){var sty=styleOf();if(!sty)return;var n=document.getElementById("rvNote");
@@ -225,6 +228,8 @@ document.addEventListener("click",function(e){var hb=e.target.closest("[data-rvh
     rv.msgs=rv.msgs||[];rv.msgs.push({at:now(),t:tx});if(tx.indexOf("想預約現場丈量")>=0)rv.bookReq=now();logIt(rv,"屋主傳訊息給設計師："+tx.slice(0,30));put(rv);mb.value="";window.__clientReview();var cb=document.getElementById("rvChat");if(cb)cb.scrollTop=cb.scrollHeight;toast("已傳給設計師，回覆後會通知你。");return;}
   if(a==="adj"){try{sessionStorage.setItem("jc-adj","1");}catch(x){}location.hash="#consult";return;}
   if(a==="book"){if(!rv||!rv.paid)return;openPick();return;}
+  if(a==="needx"){var nd0=document.getElementById("rvNeed");if(nd0)nd0.style.display="none";return;}
+  if(a==="needgo"){ASK_OPEN=false;fab();location.hash="#member-account-house";return;}
   if(a==="whenx"){var pk0=document.getElementById("rvPick");if(pk0)pk0.style.display="none";return;}
   if(a==="when"){var w=document.getElementById("rvWhen"),v=w&&w.value;if(!v){toast("先選日期和時間。");if(w)w.focus();return;}
     var dt=new Date(v),pad=function(n){return String(n).padStart(2,"0");},txt=dt.getFullYear()+"/"+pad(dt.getMonth()+1)+"/"+pad(dt.getDate())+" "+pad(dt.getHours())+":"+pad(dt.getMinutes());
