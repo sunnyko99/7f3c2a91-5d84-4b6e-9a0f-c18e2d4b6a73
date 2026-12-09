@@ -149,10 +149,11 @@ function handoff(rv,d){var nm=esc(d.name),known=needs(rv),bk=rv.bookOk,rq=rv.boo
    :rq&&!PICK_EDIT?'<div class="rv-ban" style="background:#FBF0E0;color:#1F1D1A;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><span><b>已送出丈量時間：'+esc(rq.when)+'</b><br><span class="rv-mute" style="font-size:13.5px">等'+nm+'設計師確認，確認後會通知您。確認前都可以改時間。</span></span><button class="rv-btn g" data-rv="bookedit">改時間</button></div>'
    :picker(rv,nm);
   return '<div style="display:flex;flex-direction:column;gap:14px">'
-   +'<p class="rv-mute" style="margin:0;line-height:1.8">您喜歡的樣子，接下來由'+nm+'設計師把它變成量身打造的設計稿。您和邱大師的數位學生聊出的需求，是依邱大師的設計理念一題一題整理出來的，已經完整交給設計師，不用再說一次；下一步只要選好現場丈量的時間。</p>'
+   +'<p class="rv-mute" style="margin:0;line-height:1.8">您喜歡的樣子，接下來由'+nm+'設計師把它變成量身打造的設計稿。您和邱大師的數位學生聊出的需求，是依邱大師的設計理念一題一題整理出來的，已經完整交給設計師，不用再說一次；'+(bk?'接下來就等設計師到府丈量。':'下一步只要選好現場丈量的時間。')+'</p>'
    +book
    +'<details class="rv-more"><summary>設計師已經知道的事（'+known.length+' 項）</summary><div class="rv-sum" style="font-size:13.5px">'+known.join("")+'</div><p class="rv-mute" style="font-size:12.5px;margin-top:6px">有變動的話，到會員中心「<a href="#member-account-house" style="color:#C4521F">我的房子與需求</a>」更新，設計師看到的資料會一起更新。</p></details>'
-   +'<div class="rv-ban" style="background:#F7F4EF;color:#1F1D1A;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><span><b>彩色圖有想調整的地方？</b><br><span class="rv-mute" style="font-size:13.5px">跟邱大師的數位學生說，它會依邱大師的理念整理好，交給設計師。</span></span><button class="rv-btn g" data-rv="adj">跟數位學生說 →</button></div></div>';}
+   /* 丈量時間經設計師確認後就不能再留話給設計師 */
+   +(bk?'':'<div class="rv-ban" style="background:#F7F4EF;color:#1F1D1A;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><span><b>彩色圖有想調整的地方？</b><br><span class="rv-mute" style="font-size:13.5px">跟邱大師的數位學生說，它會依邱大師的理念整理好，交給設計師。</span></span><button class="rv-btn g" data-rv="adj">跟數位學生說 →</button></div>')+'</div>';}
 /* ================= 設計師工作台：屋主諮詢裡的審核與報價 ================= */
 var who=function(){try{return localStorage.getItem("jc-rv-who")||"d1";}catch(e){return "d1";}};
 function readEdit(rv){var b=document.getElementById("stReview"),r={note:b.querySelector("#rvRn").value.trim(),adjust:b.querySelector("#rvRa").value.trim(),valid:Math.max(1,+b.querySelector("#rvRv").value||30),items:[]};
