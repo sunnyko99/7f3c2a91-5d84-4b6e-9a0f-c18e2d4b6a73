@@ -44,6 +44,8 @@ function quote(r){return '<table class="rv-q"><thead><tr><th>項目</th><th clas
 function logs(rv){return rv.log&&rv.log.length?'<div class="rv-log">'+rv.log.slice().reverse().map(function(l){return '<span>'+esc(l.at)+'　'+esc(l.t)+'</span>';}).join("")+'</div>':"";}
 
 /* ================= 屋主前台：範例圖下方 ================= */
+/* 「接受報價，預約丈量」按鈕先隱藏（流程改為先付款）；要恢復改成 true */
+var SHOW_BOOK=false;
 var STEPS=["確認風格","設計師審核","收到報價","設計稿報價","付款","預約丈量"];
 function steps(cur,err){return '<ol class="rv-steps" aria-label="進度">'+STEPS.map(function(t,i){var c=i<cur?"done":i===cur?(err?"cur err":"cur"):"";return '<li class="'+c+'"'+(i===cur?' aria-current="step"':'')+'>'+t+'</li>';}).join("")+'</ol>';}
 window.__clientReview=function(){var box=document.getElementById("rReview");if(!box)return;loadDz();
@@ -75,7 +77,7 @@ window.__clientReview=function(){var box=document.getElementById("rReview");if(!
      +'<p class="rv-mute" style="font-size:12.5px;margin-top:8px">初步報價，實際金額以現場丈量後的正式報價單為準。</p>'
      +(rv.paid?'<div class="rv-ban" style="background:#E6F3EA;color:#1C4D31;margin-top:12px"><b>你已於 '+esc(rv.paid)+' 完成付款</b>'+(rv.order?'（訂單 '+esc(rv.order.no)+'，'+money(rv.order.amt)+'）':'')+'。上方已換成你家的 AI 彩色渲染圖。接下來杰初會聯絡你安排現場丈量，設計師依丈量結果繪製設計稿，完成後會通知你回來查看。</div>'
  :rv.accepted?'<div class="rv-ban" style="background:#E6F3EA;color:#1C4D31;margin-top:12px"><b>你已於 '+esc(rv.accepted)+' 接受報價</b>，杰初業務會聯絡你安排現場丈量。</div>'
- :'<div class="rv-row" style="margin-top:12px"><button class="rv-btn" data-rv="accept">接受報價，預約丈量</button><button class="rv-btn k" data-rv="pay">接受報價，付款取得設計稿</button><button class="rv-btn g" data-rv="ask">有問題，問設計師</button></div>')+'</div></div></div>';}
+ :'<div class="rv-row" style="margin-top:12px">'+(SHOW_BOOK?'<button class="rv-btn g" data-rv="accept">接受報價，預約丈量</button>':'')+'<button class="rv-btn" data-rv="pay">接受報價，付款取得設計稿</button><button class="rv-btn g" data-rv="ask">有問題，問設計師</button></div>')+'</div></div></div>';}
   box.innerHTML=h;};
 if(window.__report){var orig=window.__report;window.__report=function(){orig.apply(this,arguments);window.__clientReview();};}
 
