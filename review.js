@@ -87,6 +87,9 @@ var HINTS=[["方便丈量的時間","方便丈量的時間：平日晚上／週�
 var KNOW=[["成員","居住成員"],["房屋","屋況"],["主要困擾","主要困擾"],["生活重心","生活重心"],["預算","預算範圍"],["時程","希望入住"]];
 function handoff(rv,d){var nm=esc(d.name),ms=rv.msgs||[],F=(window.dbGet&&dbGet().front)||{},A=F.A||{};
   var known=KNOW.filter(function(k){return A[k[0]]&&A[k[0]].length;}).map(function(k){return '<div><span>'+k[1]+'</span><b>'+esc([].concat(A[k[0]]).join("、"))+'</b></div>';});
+  var R=(window.dbGet&&dbGet().report)||{},kw=[].concat(R.keywords||[]).map(function(k){return typeof k==="string"?k:(k&&k.name)||"";}).filter(Boolean);
+  if(kw.length)known.unshift('<div><span>風格關鍵字</span><b>'+esc(kw.join("、"))+'</b></div>');
+  if(R.idea)known.unshift('<div><span>中心思想</span><b>'+esc(String(R.idea).replace(/^「|」$/g,""))+'</b></div>');
   known.unshift('<div><span>確認風格</span><b>'+esc(rv.style)+'</b></div>');if(rv.note)known.push('<div><span>你的備註</span><b>'+esc(rv.note)+'</b></div>');
   return '<div style="border-top:1px solid #E4DED4;padding-top:18px;display:flex;flex-direction:column;gap:14px">'
    +'<div class="rv-row" style="flex-wrap:nowrap;align-items:flex-start"><div class="rv-av">'+esc(d.name.slice(0,1))+'</div><div><h3 class="rv-h" style="font-size:20px">'+nm+'設計師接手你的案子了</h3>'
