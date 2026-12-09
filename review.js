@@ -60,7 +60,7 @@ window.__clientReview=function(){var box=document.getElementById("rReview");if(!
   if(!rv||rv.status==="returned"){
     h='<div class="rv-card">'+steps(0,!!rv)+(rv?'<div class="rv-ban" style="background:#F9E7E3;color:#6D2419"><b>設計師 '+esc(DN[rv.reviewer]?DN[rv.reviewer].name:"")+' 請你調整後再送一次</b><br>'+esc(rv.returnNote)+'</div>':"")
      +'<div class="rv-row rv-sp"><h3 class="rv-h">喜歡上面這組「'+esc(sty)+'」範例圖的方向嗎？</h3></div>'
-     +'<p class="rv-mute">確認後會送交杰初合作設計師，設計師看過你的回答與範例圖，會給你意見和初步報價。通常 1–2 個工作天內回覆，回覆後會通知你。</p>'
+     +'<p class="rv-mute">確認後會送交杰初合作設計師，設計師看過你的回答與範例圖，會給你意見和初步報價。通常 1–3 個工作天內回覆，回覆後會通知你。</p>'
      +(function(){var k=needs(null,sty);return '<details class="rv-more"><summary>你和邱大師數位學生聊出的需求（'+k.length+' 項）</summary><div class="rv-sum" style="font-size:13.5px">'+k.join("")+'</div><p class="rv-mute" style="font-size:12.5px;margin:6px 0 0">這些會和範例圖一起交給設計師。想補充的，寫在下面就好。</p></details>';})()
      +'<textarea class="rv-ta" id="rvNote" placeholder="想讓設計師知道的事（選填），例如：長輩偶爾來住、想保留舊餐桌">'+esc(rv?rv.note:"")+'</textarea>'
      +(function(){var H=window.__homeFill&&window.__homeFill();if(!H||H.filled>=H.all)return '';return '<p class="rv-mute" style="font-size:13.5px;margin:0">房屋資料已填 '+H.filled+' / '+H.all+' 項，補完整一點，設計師報價會更準。 <a href="#member-account-house" style="color:#C4521F;font-weight:700">去補充 ›</a>（不補也可以先送）</p>';})()
@@ -68,7 +68,7 @@ window.__clientReview=function(){var box=document.getElementById("rReview");if(!
   }else if(rv.status==="pending"||rv.status==="reviewing"){var rd=rv.status==="reviewing",d=rd&&DN[rv.reviewer];
     h='<div class="rv-card">'+steps(1)
      +'<div class="rv-row rv-sp"><div class="rv-wait"><div class="rv-ring" aria-hidden="true"></div><div><h3 class="rv-h">'+(rd?"設計師正在看你的需求":"已送出，等待設計師回報")+'</h3><p class="rv-mute">'+(rd?(d?esc(d.name)+" 已接案，":"")+"正在審核並準備報價":"杰初會依你的風格與需求，安排合適的合作設計師")+'。不用一直守著這頁，有回報會通知你。</p></div></div>'+chip(rv.status)+'</div>'
-     +'<div class="rv-info"><div><span>送審風格</span><b>'+esc(rv.style)+'</b></div><div><span>送出時間</span><b>'+esc(rv.submittedAt)+'</b></div><div><span>預計回覆</span><b>1–2 個工作天內</b></div></div>'
+     +'<div class="rv-info"><div><span>送審風格</span><b>'+esc(rv.style)+'</b></div><div><span>送出時間</span><b>'+esc(rv.submittedAt)+'</b></div><div><span>預計回覆</span><b>1–3 個工作天內</b></div></div>'
      +'<div><b style="font-size:15px">接下來會發生什麼</b><ol class="rv-next" style="margin-top:8px">'
      +'<li><i>1</i><span>設計師看過你和邱大師數位學生的對話、範例圖與備註。</span></li>'
      +'<li><i>2</i><span>設計師給你意見，並附上初步報價（設計費與主要項目）。</span></li>'
@@ -111,7 +111,7 @@ window.__rvSummary=function(){loadDz();var D=(window.dbGet&&dbGet())||{},rv=get(
   if(!sty&&!D.report){S.cur=0;S.title="從和邱大師的數位學生聊聊開始";S.desc="回答幾題關於你的家和生活習慣，就能拿到風格概念報告和範例圖。";S.ctas=[["開始對話","#consult",1]];S.idle=1;return S;}
   if(!rv){S.cur=0;S.title="確認喜歡的風格，送設計師報價";S.desc="你的風格概念報告已經完成。確認風格後，杰初合作設計師會給你意見和初步報價。";S.ctas=[["去報告確認風格","#result",1]];return S;}
   if(rv.status==="returned"){S.cur=0;S.err=1;S.title="設計師請你調整後再送一次";S.desc=rv.returnNote||"";S.ctas=[["去報告調整","#result",1]];return S;}
-  if(rv.status==="pending"||rv.status==="reviewing"){S.cur=1;S.title=rv.status==="reviewing"&&d?d.name+"設計師正在看你的需求":"已送出，等待設計師審核與報價";S.desc="送審風格「"+rv.style+"」，"+rv.submittedAt+" 送出。通常 1–2 個工作天內回覆，有回報會通知你。";S.ctas=[["看送審內容","#result",0]];return S;}
+  if(rv.status==="pending"||rv.status==="reviewing"){S.cur=1;S.title=rv.status==="reviewing"&&d?d.name+"設計師正在看你的需求":"已送出，等待設計師審核與報價";S.desc="送審風格「"+rv.style+"」，"+rv.submittedAt+" 送出。通常 1–3 個工作天內回覆，有回報會通知你。";S.ctas=[["看送審內容","#result",0]];return S;}
   S.d=d;var t=total(rv.rv),left=ASK_MAX-preUsed(rv);
   if(!rv.paid){S.cur=2;S.title="設計師回報了：初步報價 "+money(t);S.desc=d.name+"設計師已審核你的「"+rv.style+"」風格，報價 "+(rv.rv.valid||30)+" 天內有效。接受報價、付款後就能拿到彩色渲染圖，並和設計師約丈量。";
     S.ctas=[["看報價與付款","#result",1],[left?"問設計師（剩 "+left+" 次）":"付款前提問已用完","chat",0]];return S;}
@@ -175,7 +175,7 @@ function handoff(rv,d){var nm=esc(d.name),ms=rv.msgs||[],known=needs(rv);
    +'<p class="rv-mute" style="margin:0;line-height:1.8">你喜歡的樣子，接下來由'+nm+'設計師把它變成量身打造的設計稿。你和邱大師的數位學生聊出的需求，是依邱大師的設計理念一題一題整理出來的，已經完整交給設計師，不用再說一次；丈量前補上下面幾件事，那天就能直接開始討論。</p>'
    +'<details class="rv-more" open><summary>設計師已經知道的事（'+known.length+' 項）</summary><div class="rv-sum" style="font-size:13.5px">'+known.join("")+'</div><p class="rv-mute" style="font-size:12.5px;margin-top:6px">有變動的話，點右下角的客服鈕告訴設計師就好。</p></details>'
    +'<div class="rv-ban" style="background:#F7F4EF;color:#1F1D1A;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><span><b>彩色圖有想調整的地方？</b><br><span class="rv-mute" style="font-size:13.5px">跟邱大師的數位學生說，它會依邱大師的理念整理好，交給設計師。</span></span><button class="rv-btn g" data-rv="adj">跟數位學生說 →</button></div>'
-   +'<div class="rv-ban" style="background:#FBF0E0;color:#1F1D1A;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><span><b>和'+nm+'設計師對話、預約丈量時間</b><br><span class="rv-mute" style="font-size:13.5px">點右下角的客服鈕就能找到設計師，通常 1–3 個工作天內回覆。</span></span><button class="rv-btn" data-rv="ask">打開對話</button></div></div>';}
+   +'<div class="rv-ban" style="background:#FBF0E0;color:#1F1D1A;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><span><b>和'+nm+'設計師對話、預約丈量時間</b><br><span class="rv-mute" style="font-size:13.5px">點右下角的客服鈕就能找到設計師，通常 1–3 個工作天內回覆。</span></span><span style="display:flex;flex-wrap:wrap;gap:8px">'+(rv.bookOk||rv.bookReq?'':'<button class="rv-btn" data-rv="bookpage">📅 預約丈量時間</button>')+'<button class="rv-btn'+(rv.bookOk||rv.bookReq?'':' g')+'" data-rv="ask">打開對話</button></span></div></div>';}
 /* 付款後的設計師對話（右下角小視窗）：付款前的提問排在前面，接著是「已付款」分隔與設計師招呼 */
 function postChat(rv,d){var nm=esc(d.name),ms=rv.msgs||[],pre=ms.filter(function(m){return m.pre;}),post=ms.filter(function(m){return !m.pre;});
   return '<div class="rv-chat"><div class="rv-chd"><div class="rv-av sm">'+esc(d.name.slice(0,1))+'</div><div><b>和'+nm+'設計師的對話</b><span>通常 1–3 個工作天內回覆，回覆後會通知你</span></div><button class="rv-cx" data-rv="askx" aria-label="關閉對話" title="關閉"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>'
@@ -228,6 +228,8 @@ document.addEventListener("click",function(e){var hb=e.target.closest("[data-rvh
     rv.msgs=rv.msgs||[];rv.msgs.push({at:now(),t:tx});if(tx.indexOf("想預約現場丈量")>=0)rv.bookReq=now();logIt(rv,"屋主傳訊息給設計師："+tx.slice(0,30));put(rv);mb.value="";window.__clientReview();var cb=document.getElementById("rvChat");if(cb)cb.scrollTop=cb.scrollHeight;toast("已傳給設計師，回覆後會通知你。");return;}
   if(a==="adj"){try{sessionStorage.setItem("jc-adj","1");}catch(x){}location.hash="#consult";return;}
   if(a==="book"){if(!rv||!rv.paid)return;openPick();return;}
+  /* 報告頁上的「預約丈量時間」：打開對話面板並直接進到選時間（資料不齊時先列出要補的項目） */
+  if(a==="bookpage"){if(!rv||!rv.paid)return;ASK_OPEN=true;fab();openPick();return;}
   if(a==="needx"){var nd0=document.getElementById("rvNeed");if(nd0)nd0.style.display="none";return;}
   if(a==="needgo"){ASK_OPEN=false;fab();location.hash="#member-account-house";return;}
   if(a==="whenx"){var pk0=document.getElementById("rvPick");if(pk0)pk0.style.display="none";return;}
