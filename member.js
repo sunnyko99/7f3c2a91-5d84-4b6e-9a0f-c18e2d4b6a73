@@ -76,7 +76,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-who]
 document.addEventListener("keydown",function(e){if(e.key==="Escape")document.querySelectorAll(".who.open").forEach(function(w){w.classList.remove("open");});});
 
 /* ---------- 會員中心 ---------- */
-var NAV=[["","首頁"],["account","個人帳號設置"],["login","登入方式"],["plan","我的方案"],["pay","付款紀錄"],["invoice","發票／載具設定"],["notice","通知"]];
+var NAV=[["","首頁"],["account","個人帳號設置"],["login","登入方式"],["pay","付款紀錄"],["invoice","發票／載具設定"],["notice","通知"]];
 var ICON={"":'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',notice:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/>'};
 window.__member=function(){var box=$("mBody"),nav=$("mNav");if(!box)return;var m=mem();if(!m||!isMember()){box.innerHTML="";return;}
   /* 付費會員且已有報告：右上按鈕直接開報告，不用再回對話多按一步 */
@@ -84,9 +84,9 @@ window.__member=function(){var box=$("mBody"),nav=$("mNav");if(!box)return;var m
   var sub=(location.hash.split("-")[1]||""),n=unread();
   nav.innerHTML='<a href="#member" class="'+(sub===""?"on":"")+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">'+ICON[""]+'</svg>首頁</a>'
    +'<span class="grp"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.5a6.5 6.5 0 0 1 11 0"/></svg>個人中心</span>'
-   +NAV.slice(1,6).map(function(x){return '<a class="s'+(sub===x[0]?" on":"")+'" href="#member-'+x[0]+'">'+x[1]+'</a>';}).join("")
+   +NAV.slice(1,5).map(function(x){return '<a class="s'+(sub===x[0]?" on":"")+'" href="#member-'+x[0]+'">'+x[1]+'</a>';}).join("")
    +'<a href="#member-notice" class="'+(sub==="notice"?"on":"")+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">'+ICON.notice+'</svg>通知'+(n?'<em>'+n+'</em>':'')+'</a>';
-  box.innerHTML=({account:pAccount,login:pLogin,plan:pPlan,pay:pPay,invoice:pInvoice,notice:pNotice}[sub]||pHome)(m);};
+  box.innerHTML=({account:pAccount,login:pLogin,pay:pPay,invoice:pInvoice,notice:pNotice}[sub]||pHome)(m);};
 
 function card(h,cls){return '<section class="mcard'+(cls?" "+cls:"")+'">'+h+'</section>';}
 function planCards(m){return '<div class="cyc"><button data-m="cyc:m" class="'+(STATE.yearly?"":"on")+'">月繳</button><button data-m="cyc:y" class="'+(STATE.yearly?"on":"")+'">年繳 <em>更划算</em></button></div><p class="demo">方案內容與價格為示範，待杰初確認後替換。</p>'
@@ -126,8 +126,16 @@ function pLogin(m){var L=m.links||{},on=links(m);
    +'</ul><p class="mute">至少要保留一種登入方式。示範版的綁定只在這台瀏覽器模擬；正式版 LINE／Google 會跳轉到官方授權頁，手機與 Email 會實際發送驗證碼。</p>');}
 function pPlan(m){return card('<h2>我的方案</h2><p>目前方案：<b>'+planName(m.plan)+'</b>　'+(m.plan==="free"?'':'當期渲染用量 '+used()+' / '+QQ()+' 張　')+'剩餘點數 '+m.points+' 點</p>')+planCards(m);}
 function pPay(m){var o=window.__rvOrder&&window.__rvOrder(),L=(o?[{d:o.at,t:o.item+(o.no?"（訂單 "+o.no+"）":""),a:o.amt,s:"已付款（示範）"}]:[]).concat(m.pays||[]);
-  return card('<h2>付款紀錄</h2>'+(L.length?'<table class="tb"><thead><tr><th>日期</th><th>項目</th><th>金額</th><th>狀態</th></tr></thead><tbody>'+L.map(function(p){return '<tr><td>'+esc(p.d)+'</td><td>'+esc(p.t)+'</td><td>NT$'+(+p.a||0).toLocaleString()+'</td><td>'+esc(p.s)+'</td></tr>';}).join("")+'</tbody></table>':'<div class="empty">目前沒有付款紀錄。第一階段完全免費。</div>'))
-   +(o?card(o.html):'');}
+  return card('<h2>付款紀錄</h2>'+(L.length?'<table class="tb"><thead><tr><th>日期</th><th>項目</th><th>金額</th><th>狀態</th></tr></thead><tbody>'+L.map(function(p,i){var od=o&&i===0;return '<tr'+(od?' class="odr" data-odr="1" title="點兩下看訂單明細"':'')+'><td>'+esc(p.d)+'</td><td>'+esc(p.t)+'</td><td>NT$'+(+p.a||0).toLocaleString()+'</td><td>'+esc(p.s)+(od?' <button class="ob ghost odb" data-odr="1">明細</button>':'')+'</td></tr>';}).join("")+'</tbody></table>'+(o?'<p class="mute" style="margin-top:10px;font-size:13px">設計稿訂單點兩下（或按「明細」）可以看報價與付款明細。</p>':''):'<div class="empty">目前沒有付款紀錄。第一階段完全免費。</div>'));}
+/* 設計稿訂單明細：點兩下（或「明細」鈕）用彈出視窗看 */
+function odrOpen(){var o=window.__rvOrder&&window.__rvOrder();if(!o)return;var w=document.getElementById("odrPop");if(!w){w=document.createElement("div");w.id="odrPop";document.body.appendChild(w);}
+  w._back=document.activeElement;w.innerHTML='<div class="odr-bg" data-odrx="1"></div><div class="odr-box" role="dialog" aria-modal="true" aria-label="設計稿訂單明細"><button class="odr-x" data-odrx="1" aria-label="關閉">×</button>'+o.html+'</div>';w.classList.add("on");w.querySelector(".odr-x").focus();}
+function odrClose(){var w=document.getElementById("odrPop");if(!w||!w.classList.contains("on"))return;w.classList.remove("on");w.innerHTML="";if(w._back&&w._back.focus)w._back.focus();}
+(function(){var c=document.createElement("style");c.textContent="#odrPop{display:none;position:fixed;inset:0;z-index:95;align-items:center;justify-content:center;padding:20px}#odrPop.on{display:flex}#odrPop .odr-bg{position:absolute;inset:0;background:rgba(31,29,26,.45)}#odrPop .odr-box{position:relative;background:#fff;border-radius:16px;padding:26px 24px 22px;width:min(980px,100%);max-height:calc(100vh - 40px);overflow:auto;box-shadow:0 20px 60px rgba(31,29,26,.3)}#odrPop .odr-box h2{font-size:20px}#odrPop .odr-x{position:absolute;top:10px;right:12px;width:36px;height:36px;border:0;background:none;font-size:26px;line-height:1;color:#6B655C;cursor:pointer;border-radius:8px}#odrPop .odr-x:hover{background:#F2EEE8}#odrPop .odr-box>.rv-row:first-of-type{padding-right:36px}tr.odr{cursor:pointer}tr.odr:hover td{background:#FBF7F1}.odb{min-height:28px!important;padding:0 10px!important;font-size:12.5px!important;margin-left:6px}";document.head.appendChild(c);})();
+document.addEventListener("dblclick",function(e){if(e.target.closest("tr[data-odr]")){var sel=window.getSelection&&getSelection();if(sel)sel.removeAllRanges();odrOpen();}});
+document.addEventListener("click",function(e){if(e.target.closest("button[data-odr]")){odrOpen();return;}if(e.target.closest("[data-odrx]"))odrClose();else if(e.target.closest("#odrPop a"))odrClose();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")odrClose();});
+addEventListener("hashchange",odrClose);
 function pInvoice(m){var v=m.inv||{type:"手機條碼",code:""};return card('<h2>發票／載具設定</h2><form id="mInv" class="fm"><label>發票類型<select id="mInvT">'+["手機條碼","自然人憑證","公司統編","捐贈發票"].map(function(t){return '<option'+(v.type===t?" selected":"")+'>'+t+'</option>';}).join("")+'</select></label><label>載具號碼／統編／捐贈碼<input id="mInvC" value="'+esc(v.code||"")+'" placeholder="例如 /ABC1234"></label><div><button class="ob">儲存</button></div></form><p class="mute">付費方案開通後，電子發票會依這裡的設定開立。</p>');}
 function pNotice(m){var L=notes();return card('<div class="ch"><h2>通知中心</h2><button class="ob ghost" data-m="readall">全部標為已讀</button></div><ul class="nl big">'+L.map(nItem).join("")+'</ul>');}
 
