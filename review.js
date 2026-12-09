@@ -42,7 +42,7 @@ css.textContent+="#rvFab{position:fixed;right:24px;bottom:24px;z-index:90;displa
  +".rv-fb{width:60px;height:60px;border-radius:50%;border:0;background:#C4521F;color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 24px rgba(31,29,26,.25);transition:transform .15s}.rv-fb:hover{transform:scale(1.06)}.rv-fb:focus-visible{outline:3px solid #1F1D1A;outline-offset:3px}"
  +".rv-fbn{position:absolute;right:-2px;bottom:44px;min-width:22px;height:22px;border-radius:11px;background:#1F1D1A;color:#fff;font:700 12px/22px sans-serif;text-align:center;border:2px solid #fff;pointer-events:none}"
  +".rv-fbt{opacity:0;transition:opacity .15s;position:absolute;right:72px;bottom:10px;background:#fff;border:1px solid #E4DED4;border-radius:12px;padding:6px 12px;font-size:13.5px;font-weight:700;color:#1F1D1A;white-space:nowrap;box-shadow:0 4px 14px rgba(31,29,26,.1);pointer-events:none}#rvFab:hover .rv-fbt,.rv-fb:focus-visible~.rv-fbt{opacity:1}.rv-fbt em{display:block;font-style:normal;font-weight:400;font-size:12px;color:#6B655C}"
- +".rv-pop{width:min(400px,calc(100vw - 32px));box-shadow:0 16px 48px rgba(31,29,26,.25);border-radius:16px}.rv-pop .rv-chat{max-height:min(560px,calc(100vh - 140px))}.rv-pop .rv-chb{flex:1;min-height:180px;max-height:none}"
+ +".rv-pop{width:min(400px,calc(100vw - 32px));box-shadow:0 16px 48px rgba(31,29,26,.25);border-radius:16px}.rv-pop .rv-chat{max-height:min(560px,calc(100vh - 140px))}.rv-pop .rv-chat{max-height:min(620px,calc(100vh - 120px))}.rv-pop .rv-chb{flex:1;min-height:160px;max-height:none}"
  +"@media(max-width:760px){#rvFab{right:16px;bottom:16px}.rv-fbt{display:none}.rv-pop{width:calc(100vw - 32px)}}";
 document.head.appendChild(css);
 
@@ -93,18 +93,20 @@ window.__clientReview=function(){var box=document.getElementById("rReview");if(!
   box.innerHTML=h;fab();};
 /* 右下角客服鈕：收到報價後、付款前才出現；點開是「問設計師」小視窗 */
 function fab(){var box=document.getElementById("rReview"),rv=get(),f=document.getElementById("rvFab");
-  var on=box&&box.offsetParent!==null&&rv&&rv.status==="approved"&&!rv.paid&&!rv.accepted&&DN[rv.reviewer];
+  var on=box&&box.offsetParent!==null&&rv&&rv.status==="approved"&&!rv.accepted&&DN[rv.reviewer];
   if(!on){if(f)f.remove();return;}
   if(!f){f=document.createElement("div");f.id="rvFab";document.body.appendChild(f);}
   var d=DN[rv.reviewer],left=ASK_MAX-preUsed(rv),ms=rv.msgs||[],wait=ms.length&&ms[ms.length-1].from!=="d";
-  var ta=document.getElementById("rvAskT"),draft=ta?ta.value:"";
-  f.innerHTML=(ASK_OPEN?'<div class="rv-pop" role="dialog" aria-label="問'+esc(d.name)+'設計師">'+preAsk(rv,d)+'</div>':'')
-   +'<button class="rv-fb" data-rv="'+(ASK_OPEN?'askx':'ask')+'" aria-label="'+(ASK_OPEN?'關閉對話':'問設計師，還可以問 '+left+' 次')+'">'
+  var pd=!!rv.paid,ta=document.getElementById(pd?"rvMsg":"rvAskT"),draft=ta?ta.value:"",pk=document.getElementById("rvPick"),pkOn=pk&&pk.style.display==="flex",pkV=pkOn&&document.getElementById("rvWhen").value,newD=pd&&ms.length>SEEN&&ms[ms.length-1].from==="d";if(ASK_OPEN)SEEN=ms.length;
+  f.innerHTML=(ASK_OPEN?'<div class="rv-pop" role="dialog" aria-label="'+(pd?'和':'問')+esc(d.name)+'設計師'+(pd?'的對話':'')+'">'+(pd?postChat(rv,d):preAsk(rv,d))+'</div>':'')
+   +'<button class="rv-fb" data-rv="'+(ASK_OPEN?'askx':'ask')+'" aria-label="'+(ASK_OPEN?'關閉對話':(pd?'和設計師對話、預約丈量':'問設計師，還可以問 '+left+' 次'))+'">'
    +(ASK_OPEN?'<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'
      :'<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="2.5" y="12.5" width="4" height="6" rx="1.6"/><rect x="17.5" y="12.5" width="4" height="6" rx="1.6"/><path d="M19.5 18.5c0 1.6-1.6 2.5-4 2.5h-2"/></svg>')
-   +'</button>'+(!ASK_OPEN?'<span class="rv-fbt">問設計師<em>'+(left?'還可以問 '+left+' 次':'提問已用完')+'</em></span>'+(left?'<span class="rv-fbn">'+left+'</span>':''):'');
-  var t2=document.getElementById("rvAskT");if(t2&&draft)t2.value=draft;
-  var ab=document.getElementById("rvAskB");if(ab)ab.scrollTop=ab.scrollHeight;}
+   +'</button>'+(!ASK_OPEN?(pd?'<span class="rv-fbt">和'+esc(d.name)+'設計師對話<em>約丈量時間、補充需求</em></span>'+(newD?'<span class="rv-fbn">1</span>':'')
+     :'<span class="rv-fbt">問設計師<em>'+(left?'還可以問 '+left+' 次':'提問已用完')+'</em></span>'+(left?'<span class="rv-fbn">'+left+'</span>':'')):'');
+  var t2=document.getElementById(pd?"rvMsg":"rvAskT");if(t2&&draft)t2.value=draft;
+  if(pkOn){var p2=document.getElementById("rvPick");if(p2){p2.style.display="flex";document.getElementById("rvWhen").value=pkV||"";}}
+  var ab=document.getElementById(pd?"rvChat":"rvAskB");if(ab)ab.scrollTop=ab.scrollHeight;}
 window.addEventListener("hashchange",function(){setTimeout(fab,60);});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&ASK_OPEN){ASK_OPEN=false;fab();var b=document.querySelector(".rv-fb");if(b)b.focus();}});
 if(window.__report){var orig=window.__report;window.__report=function(){orig.apply(this,arguments);window.__clientReview();};}
@@ -133,7 +135,7 @@ function needs(rv,sty){var F=(window.dbGet&&dbGet().front)||{},A=F.A||{};rv=rv||
 function convo(){var F=(window.dbGet&&dbGet().front)||{},A=F.A||{},Qs=((window.getKB&&getKB().questions)||[]).filter(function(q){return A[q.key]&&A[q.key].length;});if(!Qs.length)return '';
   return '<details class="rv-more"><summary>看我和邱大師數位學生的對話（'+Qs.length+' 題）</summary><div class="rv-chb" style="border-radius:12px;max-height:380px">'+Qs.map(function(q){return '<div class="rv-m l"><div class="rv-av sm" style="background:#C4521F">邱</div><div><span class="bb">'+esc(q.q)+'</span></div></div><div class="rv-m r"><div><span class="bb">'+esc([].concat(A[q.key]).join("、"))+'</span></div></div>';}).join('')+(F.photo?'<div class="rv-sys">已上傳 1 張現況照片</div>':'')+'</div></details>';}
 /* 付款前問設計師：最多 3 次（每則屋主訊息算 1 次）；存在 rv.msgs（pre:true），付款後的對話會接著顯示 */
-var ASK_MAX=3,ASK_OPEN=false;
+var ASK_MAX=3,ASK_OPEN=false,SEEN=0;
 function preUsed(rv){return ((rv&&rv.msgs)||[]).filter(function(m){return m.pre&&m.from!=="d";}).length;}
 function bubbles(ms,d){return ms.map(function(m){var me=m.from!=="d";return me?'<div class="rv-m r"><div><span class="bb">'+esc(m.t).replace(/\n/g,"<br>")+'</span><span class="tm">'+esc(m.at)+'・已送出</span></div></div>'
   :'<div class="rv-m l"><div class="rv-av sm">'+esc(d.name.slice(0,1))+'</div><div><span class="bb">'+esc(m.t).replace(/\n/g,"<br>")+'</span><span class="tm">'+esc(m.at)+'</span></div></div>';}).join("");}
@@ -146,17 +148,21 @@ function preAsk(rv,d){var ms=rv.msgs||[],used=preUsed(rv),left=ASK_MAX-used,nm=e
 function handoff(rv,d){var nm=esc(d.name),ms=rv.msgs||[],known=needs(rv);
   return '<div style="display:flex;flex-direction:column;gap:14px">'
    +'<p class="rv-mute" style="margin:0;line-height:1.8">你喜歡的樣子，接下來由'+nm+'設計師把它變成量身打造的設計稿。你和邱大師的數位學生聊出的需求，是依邱大師的設計理念一題一題整理出來的，已經完整交給設計師，不用再說一次；丈量前補上下面幾件事，那天就能直接開始討論。</p>'
-   +'<details class="rv-more" open><summary>設計師已經知道的事（'+known.length+' 項）</summary><div class="rv-sum" style="font-size:13.5px">'+known.join("")+'</div><p class="rv-mute" style="font-size:12.5px;margin-top:6px">有變動的話，在下面告訴設計師就好。</p></details>'
+   +'<details class="rv-more" open><summary>設計師已經知道的事（'+known.length+' 項）</summary><div class="rv-sum" style="font-size:13.5px">'+known.join("")+'</div><p class="rv-mute" style="font-size:12.5px;margin-top:6px">有變動的話，點右下角的客服鈕告訴設計師就好。</p></details>'
    +'<div class="rv-ban" style="background:#F7F4EF;color:#1F1D1A;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><span><b>彩色圖有想調整的地方？</b><br><span class="rv-mute" style="font-size:13.5px">跟邱大師的數位學生說，它會依邱大師的理念整理好，交給設計師。</span></span><button class="rv-btn g" data-rv="adj">跟數位學生說 →</button></div>'
-   +'<div class="rv-chat"><div class="rv-chd"><div class="rv-av sm">'+esc(d.name.slice(0,1))+'</div><div><b>和'+nm+'設計師的對話</b><span>通常 1–3 個工作天內回覆，回覆後會通知你</span></div></div>'
+   +'<div class="rv-ban" style="background:#FBF0E0;color:#1F1D1A;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><span><b>和'+nm+'設計師對話、預約丈量時間</b><br><span class="rv-mute" style="font-size:13.5px">點右下角的客服鈕就能找到設計師，通常 1–3 個工作天內回覆。</span></span><button class="rv-btn" data-rv="ask">打開對話</button></div></div>';}
+/* 付款後的設計師對話（右下角小視窗）：付款前的提問排在前面，接著是「已付款」分隔與設計師招呼 */
+function postChat(rv,d){var nm=esc(d.name),ms=rv.msgs||[],pre=ms.filter(function(m){return m.pre;}),post=ms.filter(function(m){return !m.pre;});
+  return '<div class="rv-chat"><div class="rv-chd"><div class="rv-av sm">'+esc(d.name.slice(0,1))+'</div><div><b>和'+nm+'設計師的對話</b><span>通常 1–3 個工作天內回覆，回覆後會通知你</span></div></div>'
    +'<div class="rv-chb" id="rvChat">'
+   +bubbles(pre,d)+(pre.length?'<div class="rv-sys" style="color:#6B655C;background:#fff">'+esc(rv.paid)+'・已付款，'+nm+'設計師接手</div>':'')
    +'<div class="rv-m l"><div class="rv-av sm">'+esc(d.name.slice(0,1))+'</div><div><span class="bb">你好，我是'+nm+'。你和邱大師數位學生聊的需求、確認的風格和彩色圖我都看過了。丈量前想先跟你約時間，有任何想法或問題也可以直接在這裡問我。</span><span class="tm">'+esc(rv.paid)+'・自動訊息</span></div></div>'
-   +bubbles(ms,d)
-   +(ms.length&&ms[ms.length-1].from!=="d"?'<div class="rv-sys">已通知'+nm+'設計師，回覆後會通知你</div>':'')
+   +bubbles(post,d)
+   +(post.length&&post[post.length-1].from!=="d"?'<div class="rv-sys">已通知'+nm+'設計師，回覆後會通知你</div>':'')
    +'</div>'
    +'<div class="rv-chf"><div class="rv-row" style="gap:6px">'+HINTS.map(function(h,k){return '<button class="rv-qk" data-rvh="'+k+'">'+h[0]+'</button>';}).join("")+'<button class="rv-qk" data-rv="book">📅 預約丈量時間</button></div>'
-   +'<div class="rv-chi"><textarea class="rv-ta" id="rvMsg" rows="2" placeholder="輸入訊息，例如：小孩的房間想改成可以放上下舖。"></textarea><button class="rv-btn" data-rv="msg" aria-label="傳送訊息">傳送</button></div></div></div>'
-   +'<div id="rvPick" class="rv-ban" style="background:#F7F4EF;color:#1F1D1A;display:none;flex-direction:column;gap:10px"><b>選一個方便丈量的時間</b><div class="rv-row"><input type="datetime-local" id="rvWhen" step="1800" style="height:44px;border:1px solid #CFC7BA;border-radius:8px;padding:0 10px;font:inherit;font-size:16px;background:#fff"><button class="rv-btn" data-rv="when">帶入訊息</button><button class="rv-lnk" data-rv="whenx">取消</button></div><span class="rv-mute" style="font-size:12.5px">丈量約 1–2 小時，設計師會再跟你確認。</span></div></div>';}
+   +'<div id="rvPick" style="display:none;flex-direction:column;gap:8px;background:#F7F4EF;border-radius:10px;padding:10px 12px"><b style="font-size:14px">選一個方便丈量的時間</b><div class="rv-row" style="gap:8px"><input type="datetime-local" id="rvWhen" step="1800" style="height:40px;flex:1;min-width:0;border:1px solid #CFC7BA;border-radius:8px;padding:0 8px;font:inherit;font-size:16px;background:#fff"><button class="rv-btn" data-rv="when" style="min-height:40px;padding:0 14px">帶入訊息</button><button class="rv-lnk" data-rv="whenx">取消</button></div><span class="rv-mute" style="font-size:12px">丈量約 1–2 小時，設計師會再跟你確認。</span></div>'
+   +'<div class="rv-chi"><textarea class="rv-ta" id="rvMsg" rows="2" placeholder="輸入訊息，例如：小孩的房間想改成可以放上下舖。"></textarea><button class="rv-btn" data-rv="msg" aria-label="傳送訊息">傳送</button></div></div></div>';}
 /* ================= 設計師工作台：屋主諮詢裡的審核與報價 ================= */
 var who=function(){try{return localStorage.getItem("jc-rv-who")||"d1";}catch(e){return "d1";}};
 function readEdit(rv){var b=document.getElementById("stReview"),r={note:b.querySelector("#rvRn").value.trim(),adjust:b.querySelector("#rvRa").value.trim(),valid:Math.max(1,+b.querySelector("#rvRv").value||30),items:[]};
@@ -192,16 +198,16 @@ document.addEventListener("click",function(e){var hb=e.target.closest("[data-rvh
     rv={status:"pending",style:sty,note:n?n.value.trim():"",submittedAt:now(),log:(rv&&rv.log)||[]};logIt(rv,"屋主確認「"+sty+"」風格並送審");put(rv);window.__clientReview();toast("已送交設計師，等待報價中。");return;}
   if(a==="accept"){if(!rv||rv.status!=="approved")return;rv.accepted=now();logIt(rv,"屋主接受報價");put(rv);window.__clientReview();toast("已接受報價，杰初業務會聯絡你安排丈量。");return;}
   if(a==="msg"){if(!rv||!rv.paid)return;var mb=document.getElementById("rvMsg"),tx=mb?mb.value.trim():"";if(!tx){toast("先寫幾句想跟設計師說的話，或點上面的提示帶入。");if(mb)mb.focus();return;}
-    rv.msgs=rv.msgs||[];rv.msgs.push({at:now(),t:tx});if(tx.indexOf("想預約現場丈量")>=0)rv.bookReq=now();logIt(rv,"屋主傳訊息給設計師："+tx.slice(0,30));put(rv);window.__clientReview();var cb=document.getElementById("rvChat");if(cb)cb.scrollTop=cb.scrollHeight;toast("已傳給設計師，回覆後會通知你。");return;}
+    rv.msgs=rv.msgs||[];rv.msgs.push({at:now(),t:tx});if(tx.indexOf("想預約現場丈量")>=0)rv.bookReq=now();logIt(rv,"屋主傳訊息給設計師："+tx.slice(0,30));put(rv);mb.value="";window.__clientReview();var cb=document.getElementById("rvChat");if(cb)cb.scrollTop=cb.scrollHeight;toast("已傳給設計師，回覆後會通知你。");return;}
   if(a==="adj"){try{sessionStorage.setItem("jc-adj","1");}catch(x){}location.hash="#consult";return;}
   if(a==="book"){if(!rv||!rv.paid)return;openPick();return;}
   if(a==="whenx"){var pk0=document.getElementById("rvPick");if(pk0)pk0.style.display="none";return;}
   if(a==="when"){var w=document.getElementById("rvWhen"),v=w&&w.value;if(!v){toast("先選日期和時間。");if(w)w.focus();return;}
     var dt=new Date(v),pad=function(n){return String(n).padStart(2,"0");},txt=dt.getFullYear()+"/"+pad(dt.getMonth()+1)+"/"+pad(dt.getDate())+" "+pad(dt.getHours())+":"+pad(dt.getMinutes());
     var mb2=document.getElementById("rvMsg");if(mb2){var line="想預約現場丈量，方便的時間是："+txt;mb2.value=(mb2.value.replace(/\s+$/,"")?mb2.value.replace(/\s+$/,"")+"\n":"")+line;mb2.focus();}
-    document.getElementById("rvPick").style.display="none";toast("已帶入時間，按「傳訊息」送給設計師。");return;}
+    document.getElementById("rvPick").style.display="none";toast("已帶入時間，按「傳送」送給設計師。");return;}
   if(a==="pay"){if(!rv||rv.status!=="approved")return;payOpen(rv);return;}
-  if(a==="ask"){if(!rv||rv.status!=="approved")return;ASK_OPEN=true;fab();var ta=document.getElementById("rvAskT");if(ta)ta.focus({preventScroll:true});return;}
+  if(a==="ask"){if(!rv||rv.status!=="approved")return;ASK_OPEN=true;fab();var ta=document.getElementById(rv.paid?"rvMsg":"rvAskT");if(ta)ta.focus({preventScroll:true});return;}
   if(a==="askx"){ASK_OPEN=false;fab();return;}
   if(a==="asksend"){if(!rv||rv.status!=="approved"||rv.paid)return;if(preUsed(rv)>=ASK_MAX){toast("付款前的 "+ASK_MAX+" 次提問已經用完。");return;}var at=document.getElementById("rvAskT"),q=at?at.value.trim():"";if(!q){toast("先寫下想問設計師的問題。");if(at)at.focus();return;}
     rv.msgs=rv.msgs||[];rv.msgs.push({at:now(),t:q,pre:true});var lf=ASK_MAX-preUsed(rv);logIt(rv,"屋主付款前提問（第 "+(ASK_MAX-lf)+" 次）："+q.slice(0,30));put(rv);at.value="";window.__clientReview();toast(lf?"已送給設計師，還可以問 "+lf+" 次。":"已送給設計師。付款前的提問次數已用完。");return;}
