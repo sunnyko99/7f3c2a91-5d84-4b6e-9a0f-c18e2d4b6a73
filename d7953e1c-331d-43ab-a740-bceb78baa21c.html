@@ -82,6 +82,17 @@ textarea{min-height:80px;resize:vertical}
 .secret{font:600 15px ui-monospace,Menlo,monospace;letter-spacing:.08em;background:var(--tint);border-radius:8px;padding:8px 10px;word-break:break-all}
 .codes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;font:600 15px ui-monospace,Menlo,monospace}.codes span{background:var(--tint);border-radius:7px;padding:6px 10px;text-align:center}.codes span.used{text-decoration:line-through;opacity:.45}
 .steps3{display:grid;gap:14px;counter-reset:st}.steps3>div{display:grid;gap:8px;padding-left:34px;position:relative}.steps3>div::before{counter-increment:st;content:counter(st);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--deep);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
+.works{display:grid;gap:12px}
+.wk{display:grid;grid-template-columns:220px minmax(0,1fr) auto;gap:14px;align-items:start;border:1px solid var(--line);border-radius:12px;padding:12px}
+.wk .pair{display:grid;grid-template-columns:1fr 1fr;gap:4px}.wk .pair figure{margin:0;position:relative}.wk .pair img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:7px;display:block}
+.wk .pair figcaption{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;border-radius:5px;padding:0 6px}
+.wk .acts{display:flex;flex-direction:column;gap:6px}
+.up{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.drop{border:2px dashed var(--line);border-radius:12px;min-height:150px;display:grid;place-items:center;text-align:center;color:var(--mute);font-size:13.5px;cursor:pointer;position:relative;overflow:hidden;background:var(--tint)}
+.drop:hover,.drop.over{border-color:var(--brass)}.drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.drop b{display:block;color:var(--ink);font-size:14.5px}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.drop .tg{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;border-radius:6px;padding:1px 8px;z-index:1}
+@media(max-width:760px){.wk{grid-template-columns:minmax(0,1fr)}.wk .acts{flex-direction:row;flex-wrap:wrap}.up{grid-template-columns:minmax(0,1fr)}}
 /* RD 註解：只在 RD 檢視顯示 */
 .rdn{display:none;background:#e3ecfe;color:#173d94;border-left:4px solid var(--rd);border-radius:8px;padding:10px 13px;font-size:13.5px}
 body.rd .rdn{display:block}
@@ -197,7 +208,7 @@ function render(){document.body.classList.toggle("rd",mode==="rd");
   var me=dz(who());if(!me||me.status!=="active"){$("#root").innerHTML=gate(me);return;}
   if(!(me.mfa&&me.mfa.on)){$("#root").innerHTML=mfaSetup(me);return;}
   if(!mfaPassed(me.id)){$("#root").innerHTML=mfaVerify(me);setTimeout(function(){var i=$("#mCode");if(i)i.focus();},0);return;}
-  var h=(location.hash.slice(1)||"dash"),pg=h.split("/")[0];if(!TITLE[pg]||(pg==="rd"&&mode!=="rd"))pg="dash";if(pg!=="account")showCodes=false;
+  var h=(location.hash.slice(1)||"dash"),pg=h.split("/")[0];if(!TITLE[pg]||(pg==="rd"&&mode!=="rd"))pg="dash";if(pg!=="account")showCodes=false;if(pg!=="profile"){wkDraft=null;wkEdit=null;}
   var cnt={pool:pool().length,mine:mine(me.id).filter(function(c){return c.status==="reviewing";}).length};
   var nav=MENU.map(function(m){return '<a href="#'+m[0]+'" class="'+(pg===m[0]?"on":"")+'">'+m[1]+(cnt[m[0]]?'<em>'+cnt[m[0]]+'</em>':'')+'</a>';}).join("")+(mode==="rd"?'<a href="#rd" class="rdonly '+(pg==="rd"?"on":"")+'">RD 規格</a>':"");
   var title=TITLE[pg],body={dash:pDash,pool:pPool,mine:pMine,tpl:pTpl,profile:pProfile,account:pAccount,rd:pRD}[pg](me,h.split("/")[1]);
@@ -310,7 +321,29 @@ function pProfile(me){var ck=function(name,L,sel){return '<div class="checks">'+
    +'<div class="row"><button class="btn" data-act="saveProfile">儲存</button></div></div>'
    +'<div style="display:grid;gap:10px"><b class="muted sm">屋主前台看到的樣子</b><div class="pv"><span class="muted sm">負責設計師</span><div class="who"><div class="av">'+esc(me.name.slice(0,1))+'</div><div><b style="font:700 18px \'Noto Serif TC\',serif">'+esc(me.name)+'</b><div class="muted sm">'+esc(me.firm)+'・'+esc(me.yrs)+' 年經驗・杰初合作設計師</div></div></div>'
    +(me.intro?'<p style="font-size:14.5px">'+esc(me.intro)+'</p>':"")+'<div>'+(me.styles||[]).map(function(s){return '<span class="tag">'+esc(s)+'</span>';}).join("")+'</div></div>'
-   +rdn('姓名、事務所、年資在審核通過後顯示於前台報價區；修改後已公開的報價也會顯示最新資料。正式版加大頭照與作品集，作品上架前由杰初審核。')+'</div></div>';}
+   +rdn('姓名、事務所、年資在審核通過後顯示於前台報價區；修改後已公開的報價也會顯示最新資料。正式版加大頭照。')+'</div></div>'+worksSection(me);}
+/* ---------- 作品集：每組 = 3D 效果圖＋完工實景＋說明；存進 designers.works，前台報價區自動顯示（最多前 4 組） ---------- */
+var wkDraft=null,wkEdit=null;
+function worksSection(me){var W=me.works||[];
+  var h='<div class="box" style="display:grid;gap:14px" id="worksBox"><div class="row between"><div><h2>作品集</h2><p class="muted sm" style="margin-top:4px">每組作品放同一個角度的 3D 效果圖和完工實景，屋主在前台可以左右拖曳比較。前台報價區顯示前 4 組。</p></div>'+(wkDraft?"":'<button class="btn brass" data-act="wkNew">＋ 上傳作品</button>')+'</div>';
+  if(wkDraft)h+=wkForm();
+  h+=W.length?'<div class="works">'+W.map(function(w,i){return '<div class="wk"><div class="pair"><figure><img src="'+esc(w.img3d)+'" alt=""><figcaption>3D</figcaption></figure><figure><img src="'+esc(w.real)+'" alt=""><figcaption>實景</figcaption></figure></div>'
+     +'<div style="display:grid;gap:4px"><b>'+esc(w.title)+'</b>'+(w.style||w.space?'<div>'+[w.space,w.style].filter(Boolean).map(function(x){return '<span class="tag">'+esc(x)+'</span>';}).join("")+'</div>':'')+'<p class="muted sm">'+esc(w.desc)+'</p>'+(i<4?'<span class="sm" style="color:var(--good)">● 前台顯示中</span>':'<span class="sm muted">排在第 5 組以後，前台不顯示</span>')+'</div>'
+     +'<div class="acts"><button class="btn ghost sm" data-wk="up" data-i="'+i+'"'+(i?"":" disabled")+'>上移</button><button class="btn ghost sm" data-wk="edit" data-i="'+i+'">編輯</button><button class="btn danger sm" data-wk="del" data-i="'+i+'">刪除</button></div></div>';}).join("")+'</div>'
+    :(wkDraft?'':'<div class="ban info">還沒有作品。沒上傳作品時，前台會顯示杰初的示範圖。</div>');
+  return h+rdn('designers.works[]：{id, title, desc, space, style, img3d, real, created_at}。原型把圖片壓成 1280px JPEG 存在瀏覽器（容量有限，大約 5～8 組）；正式版上傳到物件儲存（S3／GCS），資料庫只存網址，並產生縮圖。目前存檔即在前台顯示；是否要杰初先審核再上架，待討論。')+'</div>';}
+function wkForm(){var w=wkDraft;var sel=function(id,L,v){return '<select id="'+id+'"><option value="">（選填）</option>'+L.map(function(x){return '<option'+(x===v?" selected":"")+'>'+x+'</option>';}).join("")+'</select>';};
+  var drop=function(k,label){return '<label class="drop" data-drop="'+k+'"><input type="file" accept="image/*" data-file="'+k+'" aria-label="上傳'+label+'">'+(w[k]?'<img src="'+esc(w[k])+'" alt=""><span class="tg">'+label+'・點一下更換</span>':'<span><b>'+label+'</b>點一下或把圖片拖進來<br>JPG／PNG</span>')+'</label>';};
+  return '<div style="display:grid;gap:12px;border:1px solid var(--brass);border-radius:12px;padding:14px;background:#fffdf8"><b>'+(wkEdit!=null?"編輯作品":"新增作品")+'</b><div class="up">'+drop("img3d","3D 效果圖")+drop("real","完工實景")+'</div>'
+   +'<label class="f">作品名稱 *<input type="text" id="wTitle" maxlength="30" value="'+esc(w.title)+'" placeholder="例如：客廳・中古屋翻新"></label>'
+   +'<label class="f">說明 *<textarea id="wDesc" maxlength="150" placeholder="屋況、屋主需求、你怎麼解決的（150 字內）">'+esc(w.desc)+'</textarea></label>'
+   +'<div class="grid2"><label class="f">空間'+sel("wSpace",["客廳","餐廚","主臥","次臥","書房","浴室","玄關","全室"],w.space)+'</label><label class="f">風格'+sel("wStyle",STYLES,w.style)+'</label></div>'
+   +'<div class="row"><button class="btn brass" data-act="wkSave">儲存，前台立即顯示</button><button class="btn ghost" data-act="wkCancel">取消</button></div></div>';}
+function readImg(file){return new Promise(function(ok,no){if(!file||!/^image\//.test(file.type)){no("請選擇圖片檔");return;}var r=new FileReader();r.onerror=function(){no("讀取失敗");};
+  r.onload=function(){var im=new Image();im.onerror=function(){no("圖片格式無法讀取");};im.onload=function(){var M=1280,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+    c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.8));};im.src=r.result;};r.readAsDataURL(file);});}
+function wkKeep(){if(!wkDraft)return;var g=function(id){var e=$(id);return e?e.value.trim():"";};wkDraft.title=g("#wTitle");wkDraft.desc=g("#wDesc");wkDraft.space=g("#wSpace");wkDraft.style=g("#wStyle");}
+function wkFile(k,file){wkKeep();readImg(file).then(function(u){wkDraft[k]=u;render();},function(m){toast(m);});}
 
 /* ---------- 帳號設定 ---------- */
 var showCodes=false;
@@ -325,7 +358,7 @@ function pAccount(me){return '<div class="box" style="display:grid;gap:14px;max-
 function pRD(){return '<div class="box spec" style="display:grid;gap:14px">'
  +'<h2>定位</h2><p>給<b>外部合作設計師</b>的獨立後台（與業務後台分開）。平台之後會陸續加入不同設計師：申請加入 → 杰初審核 → 啟用後才能登入接案。</p>'
  +'<h2>身分與權限</h2><table><thead><tr><th>身分</th><th>看得到</th><th>能做</th></tr></thead><tbody><tr><td>合作設計師（active）</td><td>待接案池（全部）＋自己是審核人的案件；屋主手機只在屋主接受報價後</td><td>接案、審核報價、退回、撤回、改自己的公開資料與報價範本</td></tr><tr><td colspan="3"><b>登入：</b>LINE／Google 登入 → <b>Google Authenticator 兩步驟驗證（必開）</b> → 進後台。第一次登入先強制設定；可用 10 組一次性備用碼；可信任裝置 30 天；管理員可在業務後台重設。</td></tr><tr><td>申請中（pending）</td><td>只看到「等待審核」</td><td>—</td></tr><tr><td>停用（suspended）</td><td>無法登入</td><td>—</td></tr><tr><td>杰初業務／管理員</td><td>（在業務後台）全部設計師與案件</td><td>核准／停用設計師、轉派案件</td></tr></tbody></table>'
- +'<h2>資料</h2><table><tbody><tr><td><code>designers</code></td><td>id, name, firm, years, intro, styles[], areas[], phone, email, line_uid, status, joined_at, quote_template[], quote_valid_days, mfa_secret（加密）, mfa_enabled_at, mfa_backup_hashes[]</td></tr><tr><td><code>cases.review</code></td><td>status（pending / reviewing / approved / returned）, style, owner_note, reviewer_id, review_note, adjust_note, return_note, quote_items[], valid_days, submitted_at, published_at, accepted_at, log[]</td></tr></tbody></table>'
+ +'<h2>資料</h2><table><tbody><tr><td><code>designers</code></td><td>id, name, firm, years, intro, styles[], areas[], phone, email, line_uid, status, joined_at, quote_template[], quote_valid_days, mfa_secret（加密）, mfa_enabled_at, mfa_backup_hashes[], works[]（title, desc, space, style, img3d_url, real_url）</td></tr><tr><td><code>cases.review</code></td><td>status（pending / reviewing / approved / returned）, style, owner_note, reviewer_id, review_note, adjust_note, return_note, quote_items[], valid_days, submitted_at, published_at, accepted_at, log[]</td></tr></tbody></table>'
  +'<h2>建議 API</h2><table><tbody><tr><td><code>POST /designers/apply</code></td><td>申請加入</td></tr><tr><td><code>GET /studio/pool</code></td><td>待接案（不含屋主個資）</td></tr><tr><td><code>POST /studio/cases/:id/claim</code></td><td>接案（條件更新：status=pending 才成功）</td></tr><tr><td><code>PUT /studio/cases/:id/draft</code> · <code>/approve</code> · <code>/return</code> · <code>/revoke</code></td><td>只有 reviewer 本人</td></tr><tr><td><code>GET/PUT /studio/me</code> · <code>/studio/me/template</code></td><td>公開資料、報價範本</td></tr><tr><td><code>POST /studio/mfa/setup</code> · <code>/mfa/enable {code}</code> · <code>/mfa/verify {code | backup_code, trust}</code> · <code>/mfa/backup-codes</code></td><td>兩步驟驗證（TOTP，RFC 6238）</td></tr><tr><td><code>PATCH /admin/designers/:id {status}</code> · <code>POST /admin/designers/:id/mfa-reset</code></td><td>業務後台核准／停用、重設兩步驟驗證</td></tr></tbody></table>'
  +'<h2>待討論</h2><ul><li>派案方式：目前是「待接案池、先接先審」；也可以改成杰初依風格／地區派案，或一案讓多位設計師各自報價給屋主比較</li><li>設計師加入條件與審核標準、是否收費或成交抽成</li><li>審核時限：接案後幾天沒報價自動釋出回池</li><li>業務後台要新增「設計師管理」頁（核准、停用、轉派）</li></ul></div>';}
 
@@ -359,6 +392,17 @@ document.addEventListener("click",function(e){var t=e.target.closest("button,[da
   if(a==="add"||t.dataset.del!=null){var L=readItems();if(a==="add")L.push({n:"",q:1,u:"式",p:0});else L.splice(+t.dataset.del,1);
     if(c){c.edit=readEdit();c.edit.items=L;saveCase(c);}else{me.tpl=L;me.valid=+$("#tV").value||30;saveDz(me);}render();return;}
   if(a==="saveTpl"){me.tpl=readItems().filter(function(i){return i.n;});me.valid=Math.max(1,+$("#tV").value||30);saveDz(me);toast("範本已儲存");render();return;}
+  if(a==="wkNew"){wkDraft={title:"",desc:"",space:"",style:"",img3d:"",real:""};wkEdit=null;render();setTimeout(function(){var b=$("#worksBox");if(b)b.scrollIntoView({block:"start"});},0);return;}
+  if(a==="wkCancel"){wkDraft=null;wkEdit=null;render();return;}
+  if(a==="wkSave"){wkKeep();var w=wkDraft;if(!w.img3d||!w.real){toast("請上傳 3D 效果圖和完工實景兩張圖");return;}if(!w.title){toast("請填作品名稱");$("#wTitle").focus();return;}if(!w.desc){toast("請填說明");$("#wDesc").focus();return;}
+    var L=(me.works||[]).slice(),o={id:w.id||("w"+Date.now().toString(36)),title:w.title,desc:w.desc,space:w.space,style:w.style,img3d:w.img3d,real:w.real,at:w.at||now()};if(wkEdit!=null)L[wkEdit]=o;else L.push(o);
+    var keep=me.works;me.works=L;try{var d=D();d.designers=(d.designers||[]).map(function(x){return x.id===me.id?me:x;});localStorage.setItem(STORE,JSON.stringify(d));}catch(err){me.works=keep;toast("瀏覽器空間不夠了（原型限制），請先刪掉幾組作品再試。");return;}
+    wkDraft=null;wkEdit=null;render();toast("作品已儲存，前台報價區會顯示");return;}
+  if(t.dataset.wk){var i=+t.dataset.i,L2=(me.works||[]).slice();
+    if(t.dataset.wk==="del"){if(!confirm("刪除「"+L2[i].title+"」？前台也會一起拿掉。"))return;L2.splice(i,1);}
+    else if(t.dataset.wk==="up"){if(!i)return;var x=L2[i];L2[i]=L2[i-1];L2[i-1]=x;}
+    else{wkDraft=Object.assign({},L2[i]);wkEdit=i;render();setTimeout(function(){var b=$("#worksBox");if(b)b.scrollIntoView({block:"start"});},0);return;}
+    me.works=L2;saveDz(me);render();return;}
   if(a==="saveProfile"){var s=function(n){return [].map.call(document.querySelectorAll('input[name='+n+']:checked'),function(i){return i.value;});};
     me.name=$("#pName").value.trim()||me.name;me.firm=$("#pFirm").value.trim()||me.firm;me.yrs=+$("#pYrs").value||0;me.intro=$("#pIntro").value.trim();me.styles=s("pSty");me.areas=s("pArea");saveDz(me);toast("已儲存，前台會顯示最新資料");render();return;}
   if(a==="saveAccount"){me.phone=$("#aPhone").value.trim();me.email=$("#aEmail").value.trim();saveDz(me);toast("已儲存");return;}
@@ -374,9 +418,12 @@ document.addEventListener("click",function(e){var t=e.target.closest("button,[da
 });
 document.addEventListener("input",function(e){if(!e.target.closest("#items")||!$("#tot"))return;var L=readItems();
   document.querySelectorAll("#items .qi").forEach(function(row,k){row.querySelector(".s").textContent=money(L[k].q*L[k].p);});$("#tot").textContent=money(total({items:L}));});
+document.addEventListener("change",function(e){var k=e.target.dataset&&e.target.dataset.file;if(k&&e.target.files[0])wkFile(k,e.target.files[0]);});
+["dragover","dragleave","drop"].forEach(function(ev){document.addEventListener(ev,function(e){var z=e.target.closest&&e.target.closest("[data-drop]");if(!z)return;e.preventDefault();
+  if(ev==="dragover")z.classList.add("over");else z.classList.remove("over");if(ev==="drop"&&e.dataTransfer.files[0])wkFile(z.dataset.drop,e.dataTransfer.files[0]);});});
 document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="mCode"){var b=document.querySelector("[data-act=mfaEnable],[data-act=mfaVerify]");if(b)b.click();}});
 addEventListener("hashchange",render);
-addEventListener("storage",function(e){if(e.key===STORE||e.key===WHO){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;render();}});
+addEventListener("storage",function(e){if(e.key===STORE||e.key===WHO){if(wkDraft)return;var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;render();}});
 render();
 })();
 </script>
