@@ -82,7 +82,7 @@ window.__demoReport=function(round){round=round||0;
   DB.report=r;dbSet({report:r});return r;};
 /* 各方案每期 AI 渲染張數：免費 0（只看預設線稿，不打 AI）、進階 100、專業 300（與會員中心方案卡一致） */
 window.planQuota=function(m){return ({plus:100,pro:300})[m&&!m.out&&m.plan]||0;};
-window.__regen=function(){if(!isPaid()){toast("免費方案看的是預設線稿。升級後，AI 才能幫你換一種氛圍重新生成。");return;}var r=DB.report||dbGet().report,m=(dbShared().member)||null,n=(r&&r.renders||[]).length||3,u=(r&&r.gen)||n;
+window.__regen=function(){if(!isPaid()){toast("免費方案看的是預設範例圖。升級後，AI 才能幫你換一種氛圍重新生成。");return;}var r=DB.report||dbGet().report,m=(dbShared().member)||null,n=(r&&r.renders||[]).length||3,u=(r&&r.gen)||n;
   if(m){var Q=planQuota(m);if(u+n>Q){var need=u+n-Q;if((m.points||0)<need){toast("本期 "+Q+" 張已用完，點數也不夠了。可以到會員中心購買點數（示範）。");return;}
     m.points-=need;var d=dbShared();d.member=m;try{localStorage.setItem(STORE,JSON.stringify(d));}catch(e){}toast("本期 "+Q+" 張已用完，這次使用 "+need+" 點。");}}
   var nr=window.__demoReport(((r&&r.round)||0)+1);nr.gen=u+n;dbSet({report:nr});window.__report();if(window.renderWho)window.renderWho();};
@@ -97,7 +97,7 @@ function sketchOf(x){var o=((window.dbGet&&dbGet().sketch)||{})[x.style+"|"+x.sp
   return {src:"img/"+(SPACE_IMG[x.space]||"living")+"_3d.jpg",fx:"url(#jcSketch)"};}
 function renderFig(x,i,fresh,r){
   if(!isPaid()&&!x.trial){var sk=sketchOf(x),pal=((r&&r.palette)||[]).filter(function(p){return p&&/^#[0-9a-f]{6}$/i.test(p.hex);}).slice(0,5);
-    return '<figure class="rfig" style="margin:0;display:flex;flex-direction:column;gap:10px"><div class="rimgw lock"><img src="'+esc(sk.src)+'" alt="'+esc(x.style)+'・'+esc(x.space)+' 預設線稿" style="filter:'+sk.fx+'"><span class="rlk">'+esc(x.style)+'預設線稿</span><span class="rchip">'+esc(x.space)+'・'+esc(x.style)+'</span></div>'
+    return '<figure class="rfig" style="margin:0;display:flex;flex-direction:column;gap:10px"><div class="rimgw lock"><img src="'+esc(sk.src)+'" alt="'+esc(x.style)+'・'+esc(x.space)+' 預設範例圖" style="filter:'+sk.fx+'"><span class="rlk">'+esc(x.style)+'預設範例圖</span><span class="rchip">'+esc(x.space)+'・'+esc(x.style)+'</span></div>'
      +'<figcaption class="rsk"><span><b>依你的回答挑選</b>　'+esc(x.style)+'・'+esc(x.space)+'</span>'
      +(pal.length?'<span class="rsw">'+pal.map(function(p){return '<i title="'+esc(p.name)+'" style="background:'+p.hex+'"></i>';}).join("")+'<small>你的色票</small></span>':'')
      +'<span class="rbt"><a href="#member-plan">升級看你家的彩色渲染</a></span></figcaption></figure>';}

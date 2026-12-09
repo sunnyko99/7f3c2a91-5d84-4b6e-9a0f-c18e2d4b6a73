@@ -10,7 +10,7 @@ var NEWS=[                           /* 平台公告（示範內容，正式版�
   {d:"2026-11-20",t:"【功能更新】風格概念報告新增色票與大師提醒"},
   {d:"2026-11-05",t:"【維護通知】11/08（六）02:00～04:00 系統維護"}];
 var PLANS=[
-  {n:"免費體驗",m:0,y:0,f:["AI 需求訪談與風格概念報告","依你的風格挑選預設線稿","設計師平面方案回覆"],key:"free"},
+  {n:"免費體驗",m:0,y:0,f:["AI 需求訪談與風格概念報告","依你的風格挑選預設範例圖","設計師平面方案回覆"],key:"free"},
   {n:"進階方案",m:499,y:399,f:["AI 依你的回答生成彩色渲染圖，每期 100 張","多種風格與氛圍比較","報告可分享給家人"],hot:true,key:"plus"},
   {n:"專業方案",m:999,y:799,f:["每期渲染圖 300 張","局部修改與材質鎖定","優先預約設計師"],key:"pro"},
   {n:"深度設計委託",custom:true,f:["邱大師團隊到府丈量","完整設計與施工圖","軟裝與工程統籌"],key:"vip"}];
@@ -54,7 +54,7 @@ window.renderWho=function(){var m=mem(),on=isMember();
      +'<a class="mc" href="#member"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.5a6.5 6.5 0 0 1 11 0"/></svg>會員中心</a>'
      +'<div class="pop" role="dialog" aria-label="會員選單">'
      +'<div class="ph"><span class="avb lg">'+esc(short(m.name))+'</span><div class="pn"><b>'+esc(m.name)+'</b><span>'+planName(m.plan)+' <em>'+(m.plan==="free"?"FREE":"PRO")+'</em></span></div><a class="ob" href="#member-plan">訂閱方案</a></div>'
-     +(m.plan==="free"?'<div class="use"><span>渲染圖</span><span>預設線稿・升級後 AI 生成</span></div>':'<div class="use"><span>當期渲染用量</span><span><b>'+u+'</b> / '+QQ()+' 張</span></div><div class="bar"><i style="width:'+(u/QQ()*100)+'%"></i></div>')
+     +(m.plan==="free"?'<div class="use"><span>渲染圖</span><span>預設範例圖・升級後 AI 生成</span></div>':'<div class="use"><span>當期渲染用量</span><span><b>'+u+'</b> / '+QQ()+' 張</span></div><div class="bar"><i style="width:'+(u/QQ()*100)+'%"></i></div>')
      +'<div class="pts"><span>Ⓟ 剩餘點數：<b>'+m.points+'</b> 點</span><a class="ob sm" href="#member-plan">購買</a></div>'
      +(m.plan==="free"?'<a class="promo" href="#member-plan"><b>想看你家的彩色渲染？</b><span>升級進階方案，AI 依你的回答生成，每期 100 張（示範價格）</span><span class="pc"><s>月繳 NT$499</s><em>年繳 NT$399／月</em></span></a>':'')
      +'<div class="pl"><a href="#member">會員中心</a><a href="#result">我的風格報告</a><a href="#member-notice">通知'+(n?' <em>'+n+'</em>':'')+'</a></div>'
