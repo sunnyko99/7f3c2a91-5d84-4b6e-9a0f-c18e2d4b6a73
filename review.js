@@ -86,12 +86,12 @@ if(window.__report){var orig=window.__report;window.__report=function(){orig.app
 var HINTS=[["我最喜歡的一張","上方的彩色圖裡，我最喜歡的是＿＿，想保留它的感覺。"],["格局不一樣的地方","我家實際格局跟圖上不一樣的地方是：＿＿"],["一定要有的收納","家裡最需要收納的東西是：＿＿"],["預算與優先順序","預算上限大約＿＿，最想先做好的是＿＿。"],["希望入住時間","希望＿＿之前可以入住。"],["方便丈量的時間","方便丈量的時間：平日晚上／週末＿＿"]];
 function handoff(rv,d){var nm=esc(d.name),ms=rv.msgs||[];
   return '<div style="border-top:1px solid #E4DED4;padding-top:18px;display:flex;flex-direction:column;gap:14px">'
-   +'<div class="rv-row" style="flex-wrap:nowrap;align-items:flex-start"><div class="rv-av">'+esc(d.name.slice(0,1))+'</div><div><h3 class="rv-h" style="font-size:20px">'+nm+' 設計師接手你的案子了</h3>'
-   +'<p class="rv-mute" style="margin-top:4px;line-height:1.8">AI 彩色圖是方向，真正照你家尺寸畫的設計稿，要靠設計師。先跟 '+nm+' 說說你的想法，丈量那天就能直接討論設計，不用從頭講起。</p></div></div>'
-   +(ms.length?'<div class="rv-log" style="font-size:13.5px;color:#4A4540">'+ms.map(function(m){return '<span><b>你</b>　'+esc(m.at)+'<br>'+esc(m.t).replace(/\n/g,"<br>")+'</span>';}).join("")+'<span style="color:#2F7A4F">'+nm+' 通常 1 個工作天內回覆，回覆後會通知你。</span></div>':'')
+   +'<div class="rv-row" style="flex-wrap:nowrap;align-items:flex-start"><div class="rv-av">'+esc(d.name.slice(0,1))+'</div><div><h3 class="rv-h" style="font-size:20px">'+nm+'設計師接手你的案子了</h3>'
+   +'<p class="rv-mute" style="margin-top:4px;line-height:1.8">AI 彩色圖幫你抓到了方向，接下來要依你家的實際尺寸畫成設計稿，就交給'+nm+'設計師。現在先把想法告訴設計師，丈量那天就能直接討論設計，不用從頭說起。</p></div></div>'
+   +(ms.length?'<div class="rv-log" style="font-size:13.5px;color:#4A4540">'+ms.map(function(m){return '<span><b>你</b>　'+esc(m.at)+'<br>'+esc(m.t).replace(/\n/g,"<br>")+'</span>';}).join("")+'<span style="color:#2F7A4F">'+nm+'設計師通常 1 個工作天內回覆，回覆後會通知你。</span></div>':'')
    +'<div><b style="font-size:15px">不知道從哪說起？點一下帶入：</b><div class="rv-row" style="gap:8px;margin-top:8px">'+HINTS.map(function(h,k){return '<button class="rv-btn g" style="min-height:36px;padding:0 14px;font-size:13.5px;font-weight:500;border-radius:999px" data-rvh="'+k+'">'+h[0]+'</button>';}).join("")+'</div></div>'
    +'<textarea class="rv-ta" id="rvMsg" style="min-height:96px" placeholder="例如：客廳那張的木質感很喜歡，但我家有一根大樑，想問怎麼處理？"></textarea>'
-   +'<div class="rv-row"><button class="rv-btn" data-rv="msg">傳訊息給 '+nm+' 設計師</button><button class="rv-btn g" data-rv="book">預約丈量時間</button></div></div>';}
+   +'<div class="rv-row"><button class="rv-btn" data-rv="msg">傳訊息給'+nm+'設計師</button><button class="rv-btn g" data-rv="book">預約丈量時間</button></div></div>';}
 /* ================= 設計師工作台：屋主諮詢裡的審核與報價 ================= */
 var who=function(){try{return localStorage.getItem("jc-rv-who")||"d1";}catch(e){return "d1";}};
 function readEdit(rv){var b=document.getElementById("stReview"),r={note:b.querySelector("#rvRn").value.trim(),adjust:b.querySelector("#rvRa").value.trim(),valid:Math.max(1,+b.querySelector("#rvRv").value||30),items:[]};
