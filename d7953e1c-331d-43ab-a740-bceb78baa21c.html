@@ -152,6 +152,7 @@ body.rd .rdn b{color:#0f2e7a}
 <div class="vsw"><b>檢視</b><div class="seg"><button data-mode="user" aria-pressed="true">使用者</button><button data-mode="rd" aria-pressed="false">RD</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script src="kb.js?v=20261209a"></script>
+<script src="intake.js?v=20261209a"></script>
 <script>
 (function(){
 "use strict";
@@ -217,7 +218,7 @@ function saveDz(o){var d=D();d.designers=(d.designers||[]).map(function(x){retur
 var LIVE_KEYS=["id","owner","phone","area","ping","house","budget","live"];
 function cases(){var d=D(),L=(d.dcases||[]).slice();
   if(d.review){var m=d.member||{},f=d.front||{},p=f.profile||{},A=f.A||{},one=function(k){return (A[k]||[]).join("、");};
-    L.unshift(Object.assign({},d.review,{id:"LIVE",live:true,owner:m.name||"屋主",phone:m.phone||"",area:p.area||"地區未填",ping:parseFloat(p.size)||"",house:p.house||one("房屋")||"房屋未填",budget:p.budget||one("預算")||"未填"}));}
+    L.unshift(Object.assign({},d.review,{id:"LIVE",live:true,owner:m.name||"屋主",phone:m.phone||"",area:p.area||(one("地點坪數").split(/[，,、]/)[0]||"").trim()||"地區未填",ping:parseFloat(p.size)||"",house:p.house||one("房屋")||"房屋未填",budget:p.budget||one("預算")||"未填"}));}
   return L;}
 var caseById=function(id){return cases().filter(function(c){return c.id===id;})[0];};
 function saveCase(c){var d=D();if(c.live){var r={};Object.keys(c).forEach(function(k){if(LIVE_KEYS.indexOf(k)<0)r[k]=c[k];});d.review=r;}
@@ -340,7 +341,8 @@ function quote(r){return '<table class="t"><thead><tr><th>項目</th><th class="
 function detail(c,me){
   var h='<div class="row between">'+chip(c)+'<span class="muted sm">送出 '+esc(c.submittedAt)+'</span></div><div class="box"><dl class="kv"><dt>屋主確認風格</dt><dd><b>'+esc(c.style)+'</b></dd><dt>房屋</dt><dd>'+esc(c.area)+'・'+esc(c.house)+(c.ping?'・'+esc(c.ping)+' 坪':'')+'</dd><dt>預算</dt><dd>'+esc(c.budget)+'</dd><dt>屋主補充</dt><dd>'+(c.note?esc(c.note):'<span class="muted">（無）</span>')+'</dd>'
    +'<dt>聯絡方式</dt><dd>'+(c.paid?esc(c.owner)+'・'+esc(c.phone||"（未填）"):'<span class="muted">屋主付款後顯示</span>')+'</dd></dl></div>'
-   +rdn('屋主手機在付款（paid_at）之前不回傳給設計師（個資保護）；付款後才開放。付款前屋主可以問設計師 3 次（每則屋主訊息算 1 次），設計師回覆不限次數。');
+   +rdn('屋主手機在付款（paid_at）之前不回傳給設計師（個資保護）；付款後才開放。付款前屋主可以問設計師 3 次（每則屋主訊息算 1 次），設計師回覆不限次數。')
+   +(window.JCIntake?'<div style="margin:16px 0">'+JCIntake.box(c.live?(D().front||{}):JCIntake.demo({area:c.area,ping:c.ping,house:c.house,budget:c.budget,style:c.style,note:c.note}))+'</div>'+rdn('房屋資訊與 AI 對話來自前台 front.A（訪談＋會員中心「我的房子與需求」）、front.photo（上傳照片）、front.qa（問邱大師）。設計師付款前就看得到（估價需要），但不含手機等聯絡資料。示範案件為依欄位組出的示範資料。'):'');
   if(c.status==="approved"){var r=c.rv,o=c.order||{},bw=bookWhen(c);
     if(!c.paid)h+='<div class="ban info">已於 '+esc(r.at)+' 公開到屋主前台，等屋主付款設計稿費 '+money(total(r))+'。報價 '+r.valid+' 天內有效；屋主付款前可以問你 '+ASK_MAX+' 次，目前問了 '+preUsed(c)+' 次。</div>';
     else if(c.bookOk)h+='<div class="ban ok"><b>已約好現場丈量：'+esc(c.bookOk.when)+'</b>　'+esc(c.bookOk.at)+' 確認，屋主前台已顯示。</div>';

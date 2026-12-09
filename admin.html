@@ -326,6 +326,7 @@ tr.acgh td{background:var(--tint);font-weight:700;font-size:13px;color:var(--mut
 </div>
 <div id="modal"></div>
 <script src="kb.js?v=20261209d"></script>
+<script src="intake.js?v=20261209a"></script>
 <script src="rdkit.js?v=20261208e"></script>
 <script>
 {
@@ -899,7 +900,8 @@ function member(){const m=M.find(x=>x.id===A.cur);if(!m)return '';const ed=A.edi
   <div class="bkgrid"><div class="bkmain"><div class="box bkup"><h2>更新進度</h2>
   <div class="bkf"><label class="fld">跟進狀態<select id="mb_st" ${dis}>${STATUS.map(s=>`<option ${s===m.status?'selected':''}>${s}</option>`).join('')}</select></label><label class="fld">負責業務<select id="mb_own" ${dis}>${OWN.map(s=>`<option ${s===m.owner?'selected':''}>${s}</option>`).join('')}</select></label></div>
   ${can(3)?`<label class="fld" style="margin-top:12px">跟進紀錄<textarea id="nt" rows="3" placeholder="例如：已致電，約 12/5 晚上再談估價"></textarea></label><div class="tools" style="margin-top:12px;justify-content:flex-end"><button class="btn" data-a="mbsave:${m.id}" style="min-width:120px">存檔</button></div>`:'<p class="note" style="margin-top:10px">目前身分只能查看，不能修改。</p>'}</div>
-  <div class="box"><h2>跟進歷程</h2><ul class="tl">${tl}</ul></div></div>
+  <div class="box"><h2>跟進歷程</h2><ul class="tl">${tl}</ul></div>
+  ${window.JCIntake?JCIntake.box(m.live?(dbGet().front||{}):JCIntake.demo({house:m.house,size:m.size,budget:m.budget,movein:m.movein,city:m.city,styles:m.styles.map(k=>(STY[k]||{}).n).filter(Boolean),answers:m.answers})):''}</div>
   ${ed?`<div class="bkside">${edBox(m,'contact','聯絡','')}${edBox(m,'house','房屋與預算','')}<div class="box bkinfo">${ai}</div></div>`:`<div class="box bkinfo" role="complementary" aria-label="會員資料">${info}${ai}</div>`}</div>
   ${m.gens.length?verBox(m):'<div class="box"><h2>版本紀錄</h2><p class="note">還沒有生成。</p></div>'}`;}
 
