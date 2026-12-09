@@ -76,17 +76,30 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")document.que
 
 /* ---------- 會員中心 ---------- */
 var NAV=[["","首頁"],["account","我的資料"],["login","登入方式"],["pay","付款與發票"],["notice","通知"]];
-var ICON={"":'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',notice:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/>'};
+var ICON={account:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',login:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',pay:'<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19"/>',"":'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',notice:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/>'};
 window.__member=function(){var box=$("mBody"),nav=$("mNav");if(!box)return;var m=mem();if(!m||!isMember()){box.innerHTML="";return;}
   /* 付費會員且已有報告：右上按鈕直接開報告，不用再回對話多按一步 */
   var go=$("mGo"),d=dbGet(),hasRep=!!(d.report||(d.front&&d.front.done));if(go){var paid=!!(d.review&&d.review.paid),toRep=paid||(m.plan&&m.plan!=="free"&&hasRep);/* 已付設計稿費：回到我的報告 */go.textContent=toRep?"回到我的報告":"繼續與 AI 大師對話";go.setAttribute("href",toRep?"#result":"#consult");}
-  var sub=(location.hash.split("-")[1]||""),n=unread();
-  nav.innerHTML='<a href="#member" class="'+(sub===""?"on":"")+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">'+ICON[""]+'</svg>首頁</a>'
-   +'<span class="grp"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.5a6.5 6.5 0 0 1 11 0"/></svg>個人中心</span>'
-   +NAV.slice(1,4).map(function(x){return '<a class="s'+(sub===x[0]||(x[0]==="pay"&&sub==="invoice")?" on":"")+'" href="#member-'+x[0]+'">'+x[1]+'</a>';}).join("")
-   +'<a href="#member-notice" class="'+(sub==="notice"?"on":"")+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">'+ICON.notice+'</svg>通知'+(n?'<em>'+n+'</em>':'')+'</a>';
+  var sub=(location.hash.split("-")[1]||""),n=unread(),col=MCOL();nav.classList.toggle("col",col);
+  var ic=function(k){return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">'+ICON[k]+'</svg>';};
+  nav.innerHTML='<button class="mtog" data-mtog aria-label="'+(col?"展開選單":"收合選單")+'" title="'+(col?"展開選單":"收合選單")+'" aria-expanded="'+(!col)+'"><svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><path d="'+(col?"M7 4l6 6-6 6":"M13 4l-6 6 6 6")+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
+   +'<a href="#member" data-tip="首頁" class="'+(sub===""?"on":"")+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">'+ICON[""]+'</svg><span class="lb">首頁</span></a>'
+   +'<span class="grp"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.5a6.5 6.5 0 0 1 11 0"/></svg><span class="lb">個人中心</span></span>'
+   +NAV.slice(1,4).map(function(x){return '<a class="s'+(sub===x[0]||(x[0]==="pay"&&sub==="invoice")?" on":"")+'" href="#member-'+x[0]+'" data-tip="'+x[1]+'">'+ic(x[0])+'<span class="lb">'+x[1]+'</span></a>';}).join("")
+   +'<a href="#member-notice" data-tip="通知" class="'+(sub==="notice"?"on":"")+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">'+ICON.notice+'</svg><span class="lb">通知</span>'+(n?'<em>'+n+'</em>':'')+'</a>';
+  if(col)nav.querySelectorAll("a").forEach(function(a){a.setAttribute("aria-label",a.dataset.tip+(a.querySelector("em")?"（"+a.querySelector("em").textContent+" 則未讀）":""));});
   box.innerHTML=({account:pAccount,login:pLogin,pay:pPayInv,invoice:pPayInv,notice:pNotice}[sub]||pHome)(m);};
 
+/* 左側選單收合：收成圖示列，記住狀態（只在這台瀏覽器）；手機版是橫向選單，不收合 */
+function MCOL(){try{return localStorage.getItem("jc-mnav")==="col";}catch(x){return false;}}
+document.addEventListener("click",function(e){var b=e.target.closest("[data-mtog]");if(!b)return;try{localStorage.setItem("jc-mnav",MCOL()?"open":"col");}catch(x){}window.__member();var t=document.querySelector("[data-mtog]");if(t)t.focus();});
+(function(){var c=document.createElement("style");c.textContent="#mNav{position:relative;transition:width .18s}#mNav a.s svg{display:none}"
+ +".mtog{position:absolute;top:30px;right:-13px;z-index:30;display:grid;place-items:center;width:26px;height:26px;padding:0;border:1px solid #E4DED4;border-radius:50%;background:#fff;color:#4A4540;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.12)}.mtog:hover{background:#F7F4EF}.mtog:focus-visible{outline:2px solid #C4521F;outline-offset:2px}"
+ +"#mNav.col{width:68px;padding-left:10px;padding-right:10px}#mNav.col .grp{display:none}#mNav.col .lb{display:none}#mNav.col a,#mNav.col a.s{justify-content:center;padding:0;position:relative}#mNav.col a.s svg{display:block}"
+ +"#mNav.col em{position:absolute;top:4px;right:6px;margin:0;min-width:18px;text-align:center;font-size:10px;line-height:16px;padding:0 4px}"
+ +"#mNav.col a:hover::after,#mNav.col a:focus-visible::after{content:attr(data-tip);position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);background:#1F1D1A;color:#fff;font-size:13px;font-weight:500;white-space:nowrap;padding:5px 10px;border-radius:8px;pointer-events:none;z-index:40}"
+ +"#mNav.col a.s+a:not(.s){margin-top:0}#mNav.col a[href='#member-account']{margin-top:6px;border-top:0}"
+ +"@media(max-width:760px){.mtog{display:none}#mNav.col{width:auto;padding:10px}#mNav.col .lb{display:inline}#mNav.col .grp{display:none}#mNav.col a,#mNav.col a.s{padding:0 14px;justify-content:flex-start}#mNav.col a.s svg{display:none}#mNav.col em{position:static;margin-left:4px}#mNav.col a:hover::after{display:none}}";document.head.appendChild(c);})();
 function card(h,cls){return '<section class="mcard'+(cls?" "+cls:"")+'">'+h+'</section>';}
 function planCards(m){return '<div class="cyc"><button data-m="cyc:m" class="'+(STATE.yearly?"":"on")+'">月繳</button><button data-m="cyc:y" class="'+(STATE.yearly?"on":"")+'">年繳 <em>更划算</em></button></div><p class="demo">方案內容與價格為示範，待杰初確認後替換。</p>'
   +'<div class="plans">'+PLANS.map(function(p){var cur=m.plan===p.key;
