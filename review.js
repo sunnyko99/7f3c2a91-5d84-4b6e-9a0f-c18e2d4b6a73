@@ -47,12 +47,11 @@ function logs(rv){return rv.log&&rv.log.length?'<div class="rv-log">'+rv.log.sli
 var STEPS=["確認風格","設計師審核","收到報價","預約丈量"];
 function steps(cur,err){return '<ol class="rv-steps" aria-label="進度">'+STEPS.map(function(t,i){var c=i<cur?"done":i===cur?(err?"cur err":"cur"):"";return '<li class="'+c+'"'+(i===cur?' aria-current="step"':'')+'>'+t+'</li>';}).join("")+'</ol>';}
 window.__clientReview=function(){var box=document.getElementById("rReview");if(!box)return;loadDz();
-  var sty=styleOf(),rv=get(),h="",gal=document.getElementById("rRenders"),gh=document.getElementById("rRefHd");if(!sty){box.innerHTML="";if(gh)gh.hidden=true;return;}
+  var sty=styleOf(),rv=get(),h="",gal=document.getElementById("rRenders");if(!sty){box.innerHTML="";return;}
   var sent=rv&&rv.status!=="returned";if(gal)gal.classList.toggle("rv-mini",!!sent);
-  if(gh){gh.hidden=!sent;gh.textContent=sent?"你送審的「"+(rv.style||sty)+"」範例圖（參考用）":"";}
   if(!rv||rv.status==="returned"){
     h='<div class="rv-card">'+steps(0,!!rv)+(rv?'<div class="rv-ban" style="background:#F9E7E3;color:#6D2419"><b>設計師 '+esc(DN[rv.reviewer]?DN[rv.reviewer].name:"")+' 請你調整後再送一次</b><br>'+esc(rv.returnNote)+'</div>':"")
-     +'<div class="rv-row rv-sp"><h3 class="rv-h">喜歡下面這組「'+esc(sty)+'」範例圖的方向嗎？</h3></div>'
+     +'<div class="rv-row rv-sp"><h3 class="rv-h">喜歡上面這組「'+esc(sty)+'」範例圖的方向嗎？</h3></div>'
      +'<p class="rv-mute">確認後會送交杰初合作設計師，設計師看過你的回答與範例圖，會給你意見和初步報價。通常 1–2 個工作天內回覆，回覆後會通知你。</p>'
      +'<textarea class="rv-ta" id="rvNote" placeholder="想讓設計師知道的事（選填），例如：長輩偶爾來住、想保留舊餐桌">'+esc(rv?rv.note:"")+'</textarea>'
      +'<div class="rv-row"><button class="rv-btn" data-rv="submit">確認「'+esc(sty)+'」，送設計師報價</button><a class="rv-lnk" href="#consult">想換風格，先回去跟 AI 大師多聊幾題</a></div></div>';
@@ -65,7 +64,7 @@ window.__clientReview=function(){var box=document.getElementById("rReview");if(!
      +'<li><i>2</i><span>設計師給你意見，並附上初步報價（設計費與主要項目）。</span></li>'
      +'<li><i>3</i><span>我們用你註冊時的方式（簡訊、LINE 或 Email）通知你回來看結果。</span></li></ol></div>'
      +'<details class="rv-more"'+(rv.note?'':'')+'><summary>'+(rv.note?"你給設計師的備註（可補充）":"補充說明給設計師")+'</summary><textarea class="rv-ta" id="rvNote2" placeholder="例如：長輩偶爾來住、想保留舊餐桌">'+esc(rv.note)+'</textarea><div class="rv-row" style="margin-top:8px"><button class="rv-btn g" data-rv="note">更新備註</button></div></details>'
-     +'<div class="rv-row"><a class="rv-btn g" href="#consult" style="display:inline-flex;align-items:center;text-decoration:none">等待時，繼續跟 AI 大師聊</a>'+(rd?'':'<button class="rv-lnk" data-rv="cancel">取消送審</button>')+'</div></div>';
+     +'</div>';
   }else{var r=rv.rv,d=DN[rv.reviewer];
     h='<div class="rv-card">'+steps(rv.accepted?3:2)+'<div class="rv-row rv-sp"><h3 class="rv-h">設計師回報了：審核結果與報價</h3>'+chip("approved")+'</div>'
      +'<div class="rv-two"><div style="display:flex;flex-direction:column;gap:14px">'

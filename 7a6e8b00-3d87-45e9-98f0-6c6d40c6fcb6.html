@@ -419,8 +419,6 @@ button:hover{filter:brightness(0.96)}
     <section style="display: flex; flex-direction: column; gap: 16px">
       <h2 style="margin: 0; font-family: 'Noto Serif TC', serif; font-size: 26px">視覺美學渲染圖</h2>
       <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="jcSketch" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feConvolveMatrix order="3" kernelMatrix="-1 -1 -1 -1 8 -1 -1 -1 -1" preserveAlpha="true"/><feComponentTransfer><feFuncR type="linear" slope="-5" intercept="1"/><feFuncG type="linear" slope="-5" intercept="1"/><feFuncB type="linear" slope="-5" intercept="1"/></feComponentTransfer></filter></svg>
-      <div id="rReview"></div>
-      <p id="rRefHd" hidden style="margin: 4px 0 -6px; font-size: 14px; font-weight: 700; color: #4A4540"></p>
       <div id="rRenders" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px">
         <figure style="margin: 0; display: flex; flex-direction: column; gap: 10px">
           <div style="aspect-ratio: 4 / 3; border-radius: 16px; background: repeating-linear-gradient(135deg,#ECE6DC 0 14px,#E4DDD1 14px 28px); display: flex; align-items: center; justify-content: center; color: #6B655C; font-size: 14px">[客廳渲染圖]</div>
@@ -435,6 +433,7 @@ button:hover{filter:brightness(0.96)}
           <figcaption style="font-size: 14px; color: #4A4540">餐廳｜可延伸餐桌，週末親友來也坐得下</figcaption>
         </figure>
       </div>
+      <div id="rReview"></div>
     </section>
 
     <section style="display: flex; flex-wrap: wrap; gap: 32px; align-items: center; padding: 36px 40px; border-radius: 20px; background: #FFFFFF; border: 1px solid #E4DED4">
@@ -704,7 +703,7 @@ renderStages();renderProfile();maybeStart();
 </script>
 <script src="front.js?v=20261209d"></script>
 <script src="member.js?v=20261209e"></script>
-<script src="review.js?v=20261209f"></script>
+<script src="review.js?v=20261209g"></script>
 <script src="rdkit.js?v=20261208e"></script>
 <script>
 /* ===================== 使用者 / RD 切換（rdkit.js） =====================
