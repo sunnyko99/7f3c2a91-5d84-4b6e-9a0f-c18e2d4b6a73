@@ -181,6 +181,9 @@ async function totp(secret,step){var key=await crypto.subtle.importKey("raw",b32
 async function totpOk(secret,code){code=String(code||"").replace(/\D/g,"");if(code.length!==6)return false;var t=Math.floor(Date.now()/30000);
   for(var w=-1;w<=1;w++){if(await totp(secret,t+w)===code)return true;}return false;}
 function newBackup(){var L=[],b=new Uint8Array(40);crypto.getRandomValues(b);for(var i=0;i<10;i++){var x="";for(var j=0;j<4;j++)x+=("0"+b[i*4+j].toString(16)).slice(-2);L.push(x.slice(0,4)+"-"+x.slice(4));}return L;}
+/* 原型：兩步驟驗證先放行，隨便輸入都能通過（正式版改回 false，才會真的比對 Google Authenticator 驗證碼） */
+var MFA_ANY=true;
+var MFA_ANY_TIP='<span class="muted sm" style="display:block;margin-top:6px">原型階段：隨便輸入幾個數字就能通過。</span>';
 var MFA_OK="jc-dz-mfa",TRUST="jc-dz-trust";
 var mfaPassed=function(id){try{if(sessionStorage.getItem(MFA_OK)===id)return true;var t=JSON.parse(localStorage.getItem(TRUST)||"{}");return !!(t[id]&&t[id]>Date.now());}catch(e){return false;}};
 var mfaPass=function(id,trust){try{sessionStorage.setItem(MFA_OK,id);if(trust){var t=JSON.parse(localStorage.getItem(TRUST)||"{}");t[id]=Date.now()+30*864e5;localStorage.setItem(TRUST,JSON.stringify(t));}}catch(e){}};
@@ -293,14 +296,14 @@ function mfaSetup(me){var sec=tmpSecret();
    +'<p class="muted">設計師後台會看到屋主的聯絡資料與報價，杰初要求每位合作設計師都開啟 Google Authenticator 兩步驟驗證，設定好才能進入後台。</p>'
    +'<div class="steps3"><div><b>在手機安裝 Google Authenticator</b><span class="muted sm">也可以用 Microsoft Authenticator、1Password 等支援 TOTP 的 App。</span></div>'
    +'<div><b>用 App 掃描 QR Code</b><div class="qr">'+qrSVG(otpURI(me,sec))+'</div><span class="muted sm">無法掃描時，在 App 選「輸入設定金鑰」：</span><div class="secret">'+sec.replace(/(.{4})/g,"$1 ").trim()+'</div></div>'
-   +'<div><b>輸入 App 顯示的 6 位數驗證碼</b><input type="text" id="mCode" class="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">'+demoCode(sec)+'</div></div>'
+   +'<div><b>輸入 App 顯示的 6 位數驗證碼</b><input type="text" id="mCode" class="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">'+(MFA_ANY?MFA_ANY_TIP:"")+demoCode(sec)+'</div></div>'
    +rdn('正式版：金鑰由後端產生並加密存放（不回傳給前端第二次）；驗證在後端，允許前後 30 秒誤差；連續錯 5 次鎖 15 分鐘。帳號名稱用設計師 Email，發行者「杰初設計師後台」。')
    +'<div class="row"><button class="btn brass" data-act="mfaEnable">驗證並啟用</button><button class="btn ghost" data-act="logout">登出</button></div>');}
 function mfaVerify(me){var useB=location.hash==="#backup";
   return mfaShell('<div class="brand" style="color:var(--deep)"><i style="background:var(--deep);color:#fff">杰</i><span><b>設計師後台</b></span></div><h1>兩步驟驗證</h1>'
    +'<div class="row"><div class="av">'+esc(me.name.slice(0,1))+'</div><span>'+esc(me.name)+'<br><small class="muted">'+esc(me.firm)+'</small></span></div>'
    +(useB?'<label class="f">輸入一組備用碼<input type="text" id="mCode" class="otp" style="letter-spacing:.15em" maxlength="9" placeholder="xxxx-xxxx"></label><span class="muted sm">每組備用碼只能用一次。</span>'
-     :'<label class="f">打開 Google Authenticator，輸入「杰初設計師後台」的 6 位數驗證碼<input type="text" id="mCode" class="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"></label>'+demoCode(me.mfa.secret))
+     :'<label class="f">打開 Google Authenticator，輸入「杰初設計師後台」的 6 位數驗證碼<input type="text" id="mCode" class="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"></label>'+(MFA_ANY?MFA_ANY_TIP:"")+demoCode(me.mfa.secret))
    +'<label class="row sm"><input type="checkbox" id="mTrust">在這台裝置 30 天內不用再輸入</label>'
    +'<div class="row"><button class="btn brass" data-act="mfaVerify">驗證</button><button class="btn ghost" data-act="logout">換帳號</button></div>'
    +'<p class="sm">'+(useB?'<a href="#">改用驗證碼</a>':'手機不在身邊？<a href="#backup">改用備用碼</a>')+'　·　<span class="muted">都不能用時，請聯絡杰初業務重設</span></p>'
@@ -440,7 +443,8 @@ document.addEventListener("click",function(e){var t=e.target.closest("button,[da
   if(a==="demoApprove"){me.status="active";me.joinedAt=new Date().toLocaleDateString("zh-TW");saveDz(me);location.hash="#profile";render();toast("已核准，先把公開資料補齊吧。");return;}
   if(a==="mfaEnable"||a==="mfaVerify"){var code=$("#mCode").value.trim();t.disabled=true;
     (async function(){var ok=false,usedB=false;
-      if(a==="mfaEnable")ok=await totpOk(tmpSecret(),code);
+      if(MFA_ANY&&code)ok=true;
+      else if(a==="mfaEnable")ok=await totpOk(tmpSecret(),code);
       else if(location.hash==="#backup"){var b=(me.mfa.backup||[]).filter(function(x){return !x.used&&x.c===code.toLowerCase();})[0];if(b){b.used=now();ok=usedB=true;}}
       else ok=await totpOk(me.mfa.secret,code);
       t.disabled=false;if(!ok){toast(a==="mfaEnable"?"驗證碼不對，請確認 App 上的數字再試一次。":"驗證碼不對或已過期。");$("#mCode").select();return;}
