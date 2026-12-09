@@ -694,7 +694,7 @@ renderStages();renderProfile();maybeStart();
 
 </script>
 <script src="front.js?v=20261209e"></script>
-<script src="member.js?v=20261209p"></script>
+<script src="member.js?v=20261209q"></script>
 <script src="review.js?v=20261209zs"></script>
 <script src="rdkit.js?v=20261208e"></script>
 <script>
@@ -719,7 +719,7 @@ var SPEC={
  member:{t:'會員中心・首頁',r:'#member',perm:'會員（未登入會先跳登入）',d:['member','case（預約進度）','notices'],
   f:[['進度','預約狀態（同步自業務後台）'],['快捷','繼續與 AI 大師對話 / 回到我的報告（已付款時）']],
   rules:['業務後台改預約狀態時，會員中心與右上角通知數即時更新'],api:['GET /me','GET /me/case']},
- 'member-account':{t:'個人帳號設置',r:'#member-account',perm:'會員',d:['member'],f:[['欄位','姓名、手機、Email']],rules:['修改後即時存檔'],api:['PATCH /me']},
+ 'member-account':{t:'我的資料（基本資料＋我的房子與需求）',r:'#member-account',perm:'會員',d:['member'],f:[['欄位','姓名、手機、Email']],rules:['修改後即時存檔'],api:['PATCH /me']},
  'member-login':{t:'登入方式',r:'#member-login',perm:'會員',d:['member.links'],f:[['綁定','LINE、Google、手機號碼、Email（後兩者需先通過驗證碼）']],rules:['每種方式只能綁一個帳號；至少保留一種登入方式；舊會員第一次登入自動綁定','同一支手機／同一個 Email 只能屬於一位會員'],api:['POST /me/links/:provider','DELETE /me/links/:provider','POST /auth/otp/send {channel: phone|email, id}','POST /auth/otp/verify {channel, id, code}']},
  'member-plan':{t:'我的方案',r:'#member-plan',perm:'會員',d:['plans','member.plan / points'],f:[['方案卡','月繳 / 年繳切換、價格、內容、立即訂閱'],['點數','點數餘額與點數包']],rules:['方案與價格為示範，待確認（傾向點數制，體驗參考 LINE Points）'],api:['GET /plans','POST /orders {plan}']},
  'member-pay':{t:'付款紀錄',r:'#member-pay',perm:'會員',d:['orders'],f:[['欄位','日期、方案、金額、狀態、發票']],rules:['狀態以金流商回傳並經後台驗證為準'],api:['GET /me/orders']},
