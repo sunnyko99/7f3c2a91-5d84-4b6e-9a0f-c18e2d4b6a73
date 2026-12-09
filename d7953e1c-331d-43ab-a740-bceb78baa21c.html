@@ -19,8 +19,26 @@ h1{font:700 clamp(22px,2.6vw,28px)/1.2 "Noto Serif TC",serif;margin:0}
 h2{font-size:17px;margin:0}
 p{margin:0}
 [hidden]{display:none!important}
-.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100%}
-aside{background:var(--deep);color:#e8ede9;padding:20px 14px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100%;transition:grid-template-columns .18s ease}
+.app.collapsed{grid-template-columns:60px minmax(0,1fr)}
+.app.collapsed aside{padding:16px 8px;align-items:center;gap:14px;z-index:20}
+.brandrow{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}.brandrow .brand{flex:1;min-width:0}
+.sidetog{position:absolute;top:30px;right:-13px;z-index:30;display:grid;place-items:center;width:26px;height:26px;padding:0;border:1px solid var(--line);border-radius:50%;background:#fff;color:var(--deep);cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.sidetog:hover{background:var(--tint,#f2f4f1)}
+.sidetog svg{width:14px;height:14px}
+.app.collapsed .sidetog{top:20px}
+.rail{display:flex;flex-direction:column;align-items:center;gap:6px}
+.rl{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:9px;color:#dfe6e1;text-decoration:none}
+.rl:hover{background:rgba(255,255,255,.1);color:#fff}
+.rl.on{background:#f2f4f1;color:var(--deep)}
+.rl.rdonly{color:#bcd3ff}
+.rl em{position:absolute;top:1px;right:-2px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--brass);color:#fff;font:700 10px/16px "Noto Sans TC",sans-serif;font-style:normal;text-align:center}
+.rl::after,.tipb::after{content:attr(data-tip);position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;background:#1f2622;color:#fff;font:400 13px "Noto Sans TC",sans-serif;padding:5px 10px;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.2);opacity:0;pointer-events:none;transition:opacity .12s}
+.rl:hover::after,.rl:focus-visible::after,.tipb:hover::after,.tipb:focus-visible::after{opacity:1}
+.mec{margin-top:auto;border-top:1px solid rgba(255,255,255,.15);padding-top:12px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.tipb{position:relative}
+.outi{display:grid;place-items:center;width:34px;height:34px;border:1px solid rgba(255,255,255,.3);border-radius:8px;background:none;color:#e8ede9;cursor:pointer}
+aside{background:var(--deep);color:#e8ede9;padding:20px 14px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh;z-index:6}
 .brand{display:flex;gap:10px;align-items:center}.brand i{width:34px;height:34px;border-radius:9px;background:#f2f4f1;color:var(--deep);display:grid;place-items:center;font:700 17px "Noto Serif TC",serif;font-style:normal}
 .brand b{display:block;font-size:15px}.brand small{font-size:12px;opacity:.7}
 nav{display:flex;flex-direction:column;gap:2px}
@@ -104,10 +122,11 @@ body.rd .rdn b{color:#0f2e7a}
 @media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){
   .app{grid-template-columns:minmax(0,1fr)}
+  .sidetog{display:none}
   aside{position:sticky;top:0;z-index:10;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px 12px;gap:10px}
   .brand small{display:none}
   nav{flex-direction:row;overflow-x:auto;order:3;width:100%;gap:8px;scrollbar-width:none}
-  nav a{white-space:nowrap;padding:6px 11px;font-size:13.5px}
+  nav a{flex:none;white-space:nowrap;padding:6px 11px;font-size:13.5px}
   .me{margin:0 0 0 auto;border:0;padding:0}.me .nm{display:none}
   .head{position:static}
   nav a em{margin-left:2px}
@@ -200,6 +219,11 @@ var mine=function(me){return cases().filter(function(c){return c.reviewer===me&&
 
 /* ================= 版面 ================= */
 var mode=new URLSearchParams(location.search).get("mode")==="rd"?"rd":"user";
+var ICO={dash:'<rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/>',pool:'<path d="M3 11l2.5-6h9L17 11v5H3z"/><path d="M3 11h4l1 2h4l1-2h4"/>',mine:'<path d="M3 6.5h14V16H3z"/><path d="M7.5 6.5V4.5h5v2"/>',tpl:'<path d="M5 3h7l3 3v11H5z"/><path d="M8 9h4M8 12h4"/>',profile:'<circle cx="10" cy="7" r="3"/><path d="M4 17c.8-3 3.2-4.5 6-4.5s5.2 1.5 6 4.5"/>',account:'<circle cx="10" cy="10" r="2.5"/><path d="M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M4.7 15.3l1.6-1.6M13.7 6.3l1.6-1.6"/>',rd:'<path d="M7 6l-4 4 4 4M13 6l4 4-4 4"/>',out:'<path d="M8 4H4v12h4M12 6.5L15.5 10 12 13.5M15.5 10H8"/>'};
+var ico=function(k){return '<svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICO[k]+'</svg>';};
+var SIDE_COL=false;try{SIDE_COL=localStorage.getItem("jc_designer_side")==="col";}catch(e){}
+var WIDE=matchMedia("(min-width:761px)");if(WIDE.addEventListener)WIDE.addEventListener("change",function(){if(document.querySelector(".app"))render();});
+var sideTog=function(col){return '<button class="sidetog" data-act="sideToggle" aria-label="'+(col?"展開選單":"收合選單")+'" title="'+(col?"展開選單":"收合選單")+'" aria-expanded="'+(!col)+'"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="'+(col?"M7 4l6 6-6 6":"M13 4l-6 6 6 6")+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';};
 var MENU=[["dash","總覽"],["pool","待接案"],["mine","我的案件"],["tpl","報價範本"],["profile","我的公開資料"],["account","帳號設定"]];
 var TITLE={dash:["總覽","今天要處理的案件與你的報價狀況"],pool:["待接案","屋主在前台確認風格後送來的案件，接案後由你審核並報價"],mine:["我的案件","你接的案件：審核、報價、追蹤屋主回覆"],tpl:["報價範本","接案時自動帶入的報價項目，可以每案再調整"],profile:["我的公開資料","屋主在前台看到的設計師介紹"],account:["帳號設定","登入方式與聯絡資料"],rd:["RD 規格","設計師後台的資料、權限與 API（只在 RD 檢視出現）"]};
 var rdn=function(t){return '<div class="rdn"><b>RD 註解</b>　'+t+'</div>';};
@@ -213,8 +237,13 @@ function render(){document.body.classList.toggle("rd",mode==="rd");
   var nav=MENU.map(function(m){return '<a href="#'+m[0]+'" class="'+(pg===m[0]?"on":"")+'">'+m[1]+(cnt[m[0]]?'<em>'+cnt[m[0]]+'</em>':'')+'</a>';}).join("")+(mode==="rd"?'<a href="#rd" class="rdonly '+(pg==="rd"?"on":"")+'">RD 規格</a>':"");
   var title=TITLE[pg],body={dash:pDash,pool:pPool,mine:pMine,tpl:pTpl,profile:pProfile,account:pAccount,rd:pRD}[pg](me,h.split("/")[1]);
   if(pg==="mine"&&h.split("/")[1]){var c=caseById(h.split("/")[1]);if(c)title=[c.owner+" 的案件",(c.live?"前台送審":c.id)+"・"+c.area];}
-  $("#root").innerHTML='<div class="app"><aside><div class="brand"><i>杰</i><span><b>設計師後台</b><small>杰初 AI 設計師・合作設計師</small></span></div><nav>'+nav+'</nav>'
-   +'<div class="me"><div class="av">'+esc(me.name.slice(0,1))+'</div><span class="nm">'+esc(me.name)+'<br><small style="opacity:.7">'+esc(me.firm)+'</small></span><button class="out" data-act="logout">登出</button></div></aside>'
+  var col=SIDE_COL&&WIDE.matches,side;
+  if(col){var items=MENU.concat(mode==="rd"?[["rd","RD 規格"]]:[]);
+    side='<aside><div class="brand" title="設計師後台"><i>杰</i></div>'+sideTog(true)+'<nav class="rail" aria-label="主選單">'+items.map(function(m){return '<a href="#'+m[0]+'" class="rl'+(m[0]==="rd"?" rdonly":"")+(pg===m[0]?" on":"")+'" aria-label="'+m[1]+'" data-tip="'+m[1]+'"'+(pg===m[0]?' aria-current="page"':"")+'>'+ico(m[0])+(cnt[m[0]]?'<em>'+cnt[m[0]]+'</em>':"")+'</a>';}).join("")+'</nav>'
+     +'<div class="mec"><div class="av tipb" tabindex="0" data-tip="'+esc(me.name+"・"+me.firm)+'">'+esc(me.name.slice(0,1))+'</div><button class="outi tipb" data-act="logout" aria-label="登出" data-tip="登出">'+ico("out")+'</button></div></aside>';}
+  else side='<aside><div class="brandrow"><div class="brand"><i>杰</i><span><b>設計師後台</b><small>杰初 AI 設計師・合作設計師</small></span></div>'+sideTog(false)+'</div><nav>'+nav+'</nav>'
+   +'<div class="me"><div class="av">'+esc(me.name.slice(0,1))+'</div><span class="nm">'+esc(me.name)+'<br><small style="opacity:.7">'+esc(me.firm)+'</small></span><button class="out" data-act="logout">登出</button></div></aside>';
+  $("#root").innerHTML='<div class="app'+(col?" collapsed":"")+'">'+side
    +'<div class="main"><div class="head"><h1>'+esc(title[0])+'</h1><span class="sp"></span>'+(pg==="mine"&&h.split("/")[1]?'<a class="btn ghost sm" href="#mine" style="text-decoration:none">← 回案件列表</a>':"")+'<p>'+esc(title[1])+'</p></div><div class="content">'+body+'</div></div></div>';}
 
 /* ---------- 登入／申請加入 ---------- */
@@ -364,6 +393,7 @@ function pRD(){return '<div class="box spec" style="display:grid;gap:14px">'
 
 /* ================= 事件 ================= */
 document.addEventListener("click",function(e){var t=e.target.closest("button,[data-go]");if(!t)return;var me=dz(who()),c,a=t.dataset.act,d;
+  if(a==="sideToggle"){SIDE_COL=!SIDE_COL;try{localStorage.setItem("jc_designer_side",SIDE_COL?"col":"open");}catch(x){}render();var b=document.querySelector(".sidetog");if(b)b.focus();return;}
   if(t.dataset.mode){mode=t.dataset.mode;render();return;}
   if(t.dataset.go){location.hash=t.dataset.go;return;}
   if(t.dataset.login){setWho(t.dataset.login);location.hash="#dash";render();toast("已登入："+dz(t.dataset.login).name);return;}
