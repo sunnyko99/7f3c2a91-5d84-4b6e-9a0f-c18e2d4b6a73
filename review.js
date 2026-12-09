@@ -77,11 +77,19 @@ window.__clientReview=function(){var box=document.getElementById("rReview");if(!
      +'<p class="rv-mute" style="font-size:12.5px;margin-top:8px">初步報價，實際金額以現場丈量後的正式報價單為準。</p>'
      +(rv.paid?'<div class="rv-ban" style="background:#E6F3EA;color:#1C4D31;margin-top:12px"><b>你已於 '+esc(rv.paid)+' 完成付款</b>'+(rv.order?'（訂單 '+esc(rv.order.no)+'，'+money(rv.order.amt)+'）':'')+'。上方已換成你家的 AI 彩色渲染圖。</div>'
  :rv.accepted?'<div class="rv-ban" style="background:#E6F3EA;color:#1C4D31;margin-top:12px"><b>你已於 '+esc(rv.accepted)+' 接受報價</b>，杰初業務會聯絡你安排現場丈量。</div>'
- :'<div class="rv-row" style="margin-top:12px">'+(SHOW_BOOK?'<button class="rv-btn g" data-rv="accept">接受報價，預約丈量</button>':'')+'<button class="rv-btn" data-rv="pay">接受報價，付款取得設計稿</button><button class="rv-btn g" data-rv="ask">有問題，問設計師</button></div>')+'</div></div>'+(rv.paid?handoff(rv,d):'')+'</div>';}
+ :'<div class="rv-row" style="margin-top:12px">'+(SHOW_BOOK?'<button class="rv-btn g" data-rv="accept">接受報價，預約丈量</button>':'')+'<button class="rv-btn" data-rv="pay">接受報價，付款取得設計稿</button><button class="rv-btn g" data-rv="ask">有問題，問設計師</button></div>')+'</div></div>'+works(d)+(rv.paid?handoff(rv,d):'')+'</div>';}
   box.innerHTML=h;};
 if(window.__report){var orig=window.__report;window.__report=function(){orig.apply(this,arguments);window.__clientReview();};}
 
 
+
+/* 設計師作品：3D 效果圖 ↔ 完工實景（設計師後台「我的公開資料」上傳 d.works；沒有時用示範圖） */
+var DEMO_WORKS={d1:[["living","客廳・中古屋翻新"],["dining","餐廳・收納整合"]],d2:[["bed","主臥・自然療癒"],["green","客廳・植物與木質"]],d3:[["green","客廳・大理石主牆"],["living","客廳・老屋改造"]]};
+function works(d){var W=(d.works&&d.works.length)?d.works.map(function(w){return {b:w.img3d,a:w.real,t:w.title||""};}):(DEMO_WORKS[d.id]||DEMO_WORKS.d1).map(function(w){return {b:"img/"+w[0]+"_3d.jpg",a:"img/"+w[0]+"_real.jpg",t:w[1],demo:true};});
+  var demo=W.some(function(w){return w.demo;});
+  return '<div style="border-top:1px solid #E4DED4;padding-top:18px;display:flex;flex-direction:column;gap:12px"><div class="rv-row rv-sp"><h3 class="rv-h" style="font-size:19px">'+esc(d.name)+'設計師的作品：3D 效果圖 → 完工實景</h3><span class="rv-mute" style="font-size:13px">左右拖曳比較</span></div>'
+   +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px">'+W.slice(0,4).map(function(w){return '<figure style="margin:0;display:grid;gap:6px"><div class="cmp"><div class="b"><img src="'+esc(w.b)+'" alt="'+esc(w.t)+' 3D 效果圖" loading="lazy"></div><div class="a"><img src="'+esc(w.a)+'" alt="'+esc(w.t)+' 完工實景" loading="lazy"></div><div class="h"></div><span class="tg l">3D 效果圖</span><span class="tg r">完工實景</span><input type="range" min="0" max="100" value="50" aria-label="拖曳比較"></div><figcaption style="font-size:14px;color:#4A4540">'+esc(w.t)+'</figcaption></figure>';}).join("")+'</div>'
+   +(demo?'<p class="rv-mute" style="font-size:12px">示範圖片；正式版由設計師在後台「我的公開資料」上傳作品，經杰初審核後顯示。</p>':'')+'</div>';}
 /* 付款後：設計師已拿到屋主和邱大師數位學生聊出的需求，屋主不用重講，只補丈量前還缺的資訊 */
 var HINTS=[["方便丈量的時間","方便丈量的時間：平日晚上／週末＿＿"],["需求有變動","跟之前和邱大師數位學生聊的相比，有變動的是：＿＿"]];
 var KNOW=[["成員","居住成員"],["房屋","屋況"],["地點坪數","地點與坪數"],["主要困擾","主要困擾"],["生活重心","生活重心"],["預算","預算範圍"],["時程","希望入住"],["平面圖","平面圖／照片"]];
