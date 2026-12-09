@@ -96,20 +96,22 @@ function planCards(m){return '<div class="cyc"><button data-m="cyc:m" class="'+(
      +'<ul>'+p.f.map(function(f){return '<li>'+f+'</li>';}).join("")+'</ul>'
      +(cur?'<span class="curp">目前方案</span>':'<button class="ob" data-m="sub:'+p.key+'">'+(p.custom?"立即洽詢":"立即訂閱")+'</button>')+'</div>';}).join("")+'</div>';}
 
-function pHome(m){var u=used(),L=notes().slice(0,5);
-  var months=[],now=new Date();for(var i=5;i>=0;i--){var d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({l:(d.getMonth()+1)+"月",v:i===0?u:0,p:i===0?(m.points>0?m.points:0):0});}
-  var mx=Math.max(10,QQ());
-  return '<p class="hi"><b>'+esc(m.name)+'</b>，歡迎回來。選擇適合你的方案，享受更多專屬服務！</p>'
-   +'<div class="mgrid"><div class="mcol">'
-   +'<div class="two">'+card('<h2>'+planName(m.plan)+'</h2><span class="nm">◎ '+esc(m.name)+'</span>'+(m.plan==="free"?'':'<span class="lb">當期渲染用量</span><div class="bar"><i style="width:'+(u/QQ()*100)+'%"></i></div><span class="ct">'+u+' / '+QQ()+' 張</span>'),"pcard")
-   +card('<h2>點數 <small>（1 點＝1 張 AI 彩色渲染圖）</small></h2><p class="mute">'+(m.plan==="free"?'點數需付費購買，升級方案後可用點數生成彩色渲染圖。':'當期張數用完後，可以用點數繼續生成。')+'點數無期限，靈感不中斷！</p><div class="pt"><span>Ⓟ <b>'+m.points+'</b> 點</span><button class="ob" data-m="buy">購買點數</button></div>')+'</div>'
-   +planCards(m)
-   +card('<div class="ch"><h2>每月使用量</h2><span class="lgd"><i class="c1"></i>渲染張數<i class="c2"></i>點數</span></div><div class="chart">'+months.map(function(x){return '<div class="cc"><div class="bars"><i class="c1" style="height:'+(x.v/mx*100)+'%" title="渲染 '+x.v+' 張"></i><i class="c2" style="height:'+(x.p/mx*100)+'%" title="點數 '+x.p+'"></i></div><span>'+x.l+'</span></div>';}).join("")+'</div>')
-   +'</div><div class="mcol side">'
+function pHome(m){var L=notes().slice(0,5),S=window.__rvSummary&&window.__rvSummary(),d=S&&S.d;
+  var btn=function(c){return c[1]==="chat"?'<button class="ob'+(c[2]?'':' ghost')+'" data-rvgo="chat">'+esc(c[0])+'</button>':'<a class="ob'+(c[2]?'':' ghost')+'" href="'+c[1]+'">'+esc(c[0])+'</a>';};
+  var main=S?card('<div class="ch"><h2>我的案子</h2>'+(S.idle?'':'<a href="#result">看報告 ›</a>')+'</div>'+(S.idle?'':window.__rvSteps(S.cur,S.err))
+     +'<div class="mcs"><b>'+esc(S.title)+'</b>'+(S.desc?'<p>'+esc(S.desc)+'</p>':'')+'<div class="mcb">'+S.ctas.map(btn).join("")+'</div></div>',"mcase"):'';
+  var dz=d?card('<div class="ch"><h2>負責設計師</h2></div><div class="mdz"><span class="mav">'+esc(d.name.slice(0,1))+'</span><div><b>'+esc(d.name)+'</b><span class="mute">'+esc(d.firm||"")+(d.yrs?'・'+d.yrs+' 年經驗':'')+'・杰初合作設計師</span>'+(d.intro?'<p>'+esc(d.intro)+'</p>':'')+'</div></div><div><button class="ob ghost" data-rvgo="chat">和'+esc(d.name)+'設計師對話</button></div>'):'';
+  var o=window.__rvOrder&&window.__rvOrder();
+  var pay=card('<div class="ch"><h2>付款紀錄</h2><a href="#member-pay">全部紀錄 ›</a></div>'+(o?'<div class="mpy"><div><b>'+esc(o.item)+'</b><span class="mute">'+esc(o.at)+(o.no?'・訂單 '+esc(o.no):'')+'</span></div><div class="r"><b>NT$'+(+o.amt||0).toLocaleString()+'</b><span class="ok">已付款</span></div></div>'
+     :'<p class="mute" style="margin:0">目前沒有付款紀錄。需求訪談和風格概念報告都是免費的；接受設計師報價後，才需要支付設計稿費用。</p>'));
+  return '<p class="hi"><b>'+esc(m.name)+'</b>，歡迎回來。</p>'
+   +'<div class="mgrid"><div class="mcol">'+main+dz+pay+'</div><div class="mcol side">'
    +card('<div class="ch"><h2>🔔 通知</h2><a href="#member-notice">前往通知中心 ›</a></div><ul class="nl">'+L.map(nItem).join("")+'</ul>')
-   +card('<div class="ch"><h2>我的設計進度</h2><a href="#result">看報告 ›</a></div>'+bookCard(dbGet())+progress())
    +card('<div class="ch"><h2>案例欣賞</h2><a href="#home-about">更多作品 ›</a></div><div class="cases">'+CASES.slice(0,2).map(function(c){return '<figure><img src="img/'+c[0]+'_real.jpg" alt="'+c[1]+' 完工實景"><figcaption>邱大師作品｜'+c[1]+'</figcaption></figure>';}).join("")+'</div>')
    +'</div></div>';}
+(function(){var c=document.createElement("style");c.textContent=".mcase{gap:16px}.mcase .rv-steps{margin:6px 0 2px}.mcs{background:#F7F4EF;border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}.mcs>b{font-size:17px}.mcs p{margin:0;color:#4A4540;font-size:14.5px;line-height:1.75}.mcb{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}.mcb .ob{min-height:42px;padding:0 18px}"
+ +".mdz{display:flex;gap:14px;align-items:flex-start}.mav{width:52px;height:52px;flex:none;border-radius:50%;background:#1F1D1A;color:#F7F4EF;display:grid;place-items:center;font:700 21px 'Noto Serif TC',serif}.mdz b{display:block;font-size:17px}.mdz .mute{font-size:13px}.mdz p{margin:6px 0 0;font-size:14px;color:#4A4540}"
+ +".mpy{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-top:1px solid #EFEAE2}.mpy b{display:block}.mpy .mute{font-size:13px}.mpy .r{text-align:right;flex:none}.mpy .ok{display:inline-block;margin-top:2px;font-size:12px;font-weight:700;color:#2F7A4F;background:#E6F3EA;border-radius:999px;padding:2px 10px}";document.head.appendChild(c);})();
 function progress(){var d=dbGet(),f=d.front||{},steps=[["需求訪談",f.done],["風格概念報告",!!d.report],["設計師平面方案",!!((d.studio&&d.studio.plans)||[]).some(function(p){return p.sent;})],["平面定案",!!(d.final&&d.final.confirmed)],["軟裝方向",!!(d.s2&&d.s2.soft&&d.s2.soft.confirmed)]];
   return '<ol class="prog">'+steps.map(function(s){return '<li class="'+(s[1]?"ok":"")+'"><i>'+(s[1]?"✓":"")+'</i>'+s[0]+'</li>';}).join("")+'</ol>';}
 function nItem(n){var m=mem(),nw=m.read.indexOf(n.id)<0;return '<li><button data-m="read:'+n.id+'" data-go="'+n.go+'">'+(nw?'<em>New</em>':'<em class="old">已讀</em>')+'<span class="d">'+n.d+'</span><span class="t">'+esc(n.t)+'</span></button></li>';}

@@ -82,7 +82,7 @@ window.__clientReview=function(){var box=document.getElementById("rReview");if(!
        +handoff(rv,d)
        +'<p class="rv-mute" style="border-top:1px solid #E4DED4;padding-top:14px;font-size:13.5px">報價與付款明細'+(rv.order?'（訂單 '+esc(rv.order.no)+'・'+money(rv.order.amt)+'）':'')+'在會員中心的付款紀錄。 <a href="#member-pay" style="color:#C4521F;font-weight:700">到付款紀錄看 ›</a></p></div>';}
     else h='<div class="rv-card">'+steps(rv.accepted?3:2)+'<div class="rv-row rv-sp"><h3 class="rv-h">設計師回報了：審核結果與報價</h3>'+chip("approved")+'</div>'+two+works(d)+'</div>';}
-  box.innerHTML=h;fab();};
+  box.innerHTML=h;try{if(sessionStorage.getItem("jc-chat")&&rv&&rv.status==="approved"){sessionStorage.removeItem("jc-chat");ASK_OPEN=true;}}catch(x){}fab();};
 /* 右下角客服鈕：收到報價後、付款前才出現；點開是「問設計師」小視窗 */
 function fab(){var box=document.getElementById("rReview"),rv=get(),f=document.getElementById("rvFab");
   var on=box&&box.offsetParent!==null&&rv&&rv.status==="approved"&&!rv.accepted&&DN[rv.reviewer];
@@ -105,6 +105,20 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&ASK_OPEN){A
 window.__rvOrder=function(){loadDz();var rv=get();if(!rv||!rv.paid||!rv.rv||!DN[rv.reviewer])return null;var d=DN[rv.reviewer],o=rv.order||{};
   return {no:o.no||"",at:o.at||rv.paid,amt:o.amt||total(rv.rv),item:"設計稿設計費・"+d.name+"設計師",
     html:'<div class="rv-row rv-sp" style="margin-bottom:12px"><h2 style="margin:0">設計稿訂單'+(o.no?'　<span class="rv-mute" style="font-size:14px;font-weight:400">'+esc(o.no)+'</span>':'')+'</h2><a href="#result" style="color:#C4521F;font-weight:700;font-size:14px">回到報告與設計師對話 ›</a></div>'+twoCol(rv,d)};};
+/* 會員中心首頁「我的案子」：依目前進度回傳標題、說明、按鈕（和報告頁同一套 7 步） */
+window.__rvSteps=steps;
+window.__rvSummary=function(){loadDz();var D=(window.dbGet&&dbGet())||{},rv=get(),sty=styleOf(),d=rv&&rv.reviewer&&DN[rv.reviewer],S={d:null};
+  if(!sty&&!D.report){S.cur=0;S.title="從和邱大師的數位學生聊聊開始";S.desc="回答幾題關於你的家和生活習慣，就能拿到風格概念報告和範例圖。";S.ctas=[["開始對話","#consult",1]];S.idle=1;return S;}
+  if(!rv){S.cur=0;S.title="確認喜歡的風格，送設計師報價";S.desc="你的風格概念報告已經完成。確認風格後，杰初合作設計師會給你意見和初步報價。";S.ctas=[["去報告確認風格","#result",1]];return S;}
+  if(rv.status==="returned"){S.cur=0;S.err=1;S.title="設計師請你調整後再送一次";S.desc=rv.returnNote||"";S.ctas=[["去報告調整","#result",1]];return S;}
+  if(rv.status==="pending"||rv.status==="reviewing"){S.cur=1;S.title=rv.status==="reviewing"&&d?d.name+"設計師正在看你的需求":"已送出，等待設計師審核與報價";S.desc="送審風格「"+rv.style+"」，"+rv.submittedAt+" 送出。通常 1–2 個工作天內回覆，有回報會通知你。";S.ctas=[["看送審內容","#result",0]];return S;}
+  S.d=d;var t=total(rv.rv),left=ASK_MAX-preUsed(rv);
+  if(!rv.paid){S.cur=2;S.title="設計師回報了：初步報價 "+money(t);S.desc=d.name+"設計師已審核你的「"+rv.style+"」風格，報價 "+(rv.rv.valid||30)+" 天內有效。接受報價、付款後就能拿到彩色渲染圖，並和設計師約丈量。";
+    S.ctas=[["看報價與付款","#result",1],[left?"問設計師（剩 "+left+" 次）":"付款前提問已用完","chat",0]];return S;}
+  S.cur=rv.bookReq?6:5;S.title=rv.bookReq?"已送出丈量時間，等"+d.name+"設計師確認":"付款完成，"+d.name+"設計師接手你的案子了";
+  S.desc=rv.bookReq?"設計師確認後會通知你。有變動可以直接在對話裡告訴設計師。":"下一步：和設計師約現場丈量時間。你和數位學生聊出的需求已經交給設計師，不用再說一次。";
+  S.ctas=[[rv.bookReq?"和設計師對話":"和設計師約丈量","chat",1],["看報告與彩色渲染圖","#result",0]];S.order=rv.order;return S;};
+document.addEventListener("click",function(e){var g=e.target.closest("[data-rvgo]");if(!g)return;e.preventDefault();try{sessionStorage.setItem("jc-chat","1");}catch(x){}location.hash="#result";});
 if(/^#member/.test(location.hash)&&window.__member)setTimeout(window.__member,0);
 if(window.__report){var orig=window.__report;window.__report=function(){orig.apply(this,arguments);window.__clientReview();};}
 
