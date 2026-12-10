@@ -328,8 +328,8 @@ function pDash(me){var M=mine(me.id),P=pool(),rv=M.filter(function(c){return c.s
 
 /* ---------- 待接案 ---------- */
 function pPool(me){var P=pool();
-  return '<div class="box">'+(P.length?'<table class="t stack"><thead><tr><th>案件</th><th>風格</th><th>坪數・房屋</th><th>預算</th><th>送出</th><th></th></tr></thead><tbody>'+P.map(function(c){var fit=(me.styles||[]).indexOf(c.style)>=0;
-     return '<tr><td><b>'+esc(c.owner)+'</b>'+(c.live?' <span class="chip c-approved">前台真實送審</span>':'')+'<div class="muted sm">'+(c.live?'前台送審':esc(c.id))+'・'+esc(c.area)+'</div></td><td>'+esc(c.style)+(fit?' <span class="chip c-active">你擅長</span>':'')+'</td><td>'+esc(c.ping||"—")+' 坪・'+esc(c.house)+'</td><td>'+esc(c.budget)+'</td><td class="sm muted">'+esc(c.submittedAt)+'</td><td class="n"><button class="btn brass sm" data-claim="'+c.id+'">接案</button></td></tr>'+(c.note?'<tr><td colspan="6" class="sm muted" style="padding-top:0">屋主補充：'+esc(c.note)+'</td></tr>':"");}).join("")+'</tbody></table>':'<p class="muted">目前沒有待接案。屋主在前台報告頁的範例圖下方確認風格送審後，會出現在這裡。</p>')+'</div>'
+  return '<div class="box">'+(P.length?'<table class="t stack"><thead><tr><th>案件</th><th>風格</th><th>坪數・房屋</th><th>預算</th><th>補充</th><th>送出</th><th></th></tr></thead><tbody>'+P.map(function(c){var fit=(me.styles||[]).indexOf(c.style)>=0;
+     return '<tr><td><b>'+esc(c.owner)+'</b>'+(c.live?' <span class="chip c-approved">前台真實送審</span>':'')+'<div class="muted sm">'+(c.live?'前台送審':esc(c.id))+'・'+esc(c.area)+'</div></td><td>'+esc(c.style)+(fit?' <span class="chip c-active">你擅長</span>':'')+'</td><td>'+esc(c.ping||"—")+' 坪・'+esc(c.house)+'</td><td>'+esc(c.budget)+'</td><td class="sm" style="max-width:220px">'+(c.note?esc(c.note):'<span class="muted">—</span>')+'</td><td class="sm muted">'+esc(c.submittedAt)+'</td><td class="n"><button class="btn brass sm" data-claim="'+c.id+'">接案</button></td></tr>';}).join("")+'</tbody></table>':'<p class="muted">目前沒有待接案。屋主在前台報告頁的範例圖下方確認風格送審後，會出現在這裡。</p>')+'</div>'
    +rdn('待接案對<b>所有合作中的設計師</b>可見，先按「接案」的人成為審核人（後端要用交易／條件更新避免兩人同時接）。接案前看不到屋主姓名全名與手機：列表只顯示稱謂、地區、坪數、預算。「你擅長」依設計師公開資料的擅長風格比對。');}
 
 /* ---------- 我的案件 ---------- */
