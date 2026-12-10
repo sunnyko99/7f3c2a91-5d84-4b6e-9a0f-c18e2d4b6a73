@@ -161,7 +161,7 @@ body.rd .rdn b{color:#0f2e7a}
 <div class="toast" id="toast" role="status"></div>
 <div class="vsw"><b>檢視</b><div class="seg"><button data-mode="user" aria-pressed="true">使用者</button><button data-mode="rd" aria-pressed="false">RD</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="kb.js?v=20261209a"></script>
+<script src="kb.js?v=20261210a"></script>
 <script src="intake.js?v=20261209d"></script>
 <script>
 (function(){
@@ -203,7 +203,7 @@ function qrSVG(text){try{var q=qrcode(0,"M");q.addData(text);q.make();return q.c
 var otpURI=function(me,sec){return "otpauth://totp/"+encodeURIComponent("杰初設計師後台:"+(me.email||me.name))+"?secret="+sec+"&issuer="+encodeURIComponent("杰初設計師後台")+"&algorithm=SHA1&digits=6&period=30";};
 var demoCode=function(sec){totp(sec,Math.floor(Date.now()/30000)).then(function(c){var e=document.getElementById("demoCode");if(e)e.textContent=c;});return '<span class="rdn" style="margin-top:4px">原型測試用：目前驗證碼 <b id="demoCode">…</b>（只在 RD 檢視顯示，正式版沒有）</span>';};
 var D=function(){return window.dbShared();};
-var W=function(d){try{localStorage.setItem(STORE,JSON.stringify(d));}catch(e){}};
+var W=function(d){if(window.dbSave)return window.dbSave(JSON.stringify(d));try{localStorage.setItem(STORE,JSON.stringify(d));}catch(e){}};
 function seed(){var d=D(),ch=false;
   if(!d.designers){ch=true;d.designers=[
     {id:"d1",name:"陳以安",firm:"以安空間設計",yrs:12,phone:"0911-222-333",email:"ian@example.com",intro:"擅長中古屋翻新與收納規劃，讓小坪數也住得從容。",styles:["新極簡","日式北歐"],areas:["台北市","新北市"],status:"active",joinedAt:"2026/11/20",line:true},
@@ -452,8 +452,8 @@ function wkForm(){var w=wkDraft;var sel=function(id,L,v){return '<select id="'+i
    +'<div class="grid2"><label class="f">空間'+sel("wSpace",["客廳","餐廚","主臥","次臥","書房","浴室","玄關","全室"],w.space)+'</label><label class="f">風格'+sel("wStyle",STYLES,w.style)+'</label></div>'
    +'<div class="row"><button class="btn brass" data-act="wkSave">儲存，前台立即顯示</button><button class="btn ghost" data-act="wkCancel">取消</button></div></div>';}
 function readImg(file){return new Promise(function(ok,no){if(!file||!/^image\//.test(file.type)){no("請選擇圖片檔");return;}var r=new FileReader();r.onerror=function(){no("讀取失敗");};
-  r.onload=function(){var im=new Image();im.onerror=function(){no("圖片格式無法讀取");};im.onload=function(){var M=1280,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
-    c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.8));};im.src=r.result;};r.readAsDataURL(file);});}
+  r.onload=function(){var im=new Image();im.onerror=function(){no("圖片格式無法讀取");};im.onload=function(){var M=1024,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+    c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.75));};im.src=r.result;};r.readAsDataURL(file);});}
 function wkKeep(){if(!wkDraft)return;var g=function(id){var e=$(id);return e?e.value.trim():"";};wkDraft.title=g("#wTitle");wkDraft.desc=g("#wDesc");wkDraft.space=g("#wSpace");wkDraft.style=g("#wStyle");}
 function wkFile(k,file){wkKeep();readImg(file).then(function(u){wkDraft[k]=u;render();},function(m){toast(m);});}
 
@@ -558,8 +558,8 @@ document.addEventListener("change",function(e){var k=e.target.dataset&&e.target.
 document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="mCode"){var b=document.querySelector("[data-act=mfaEnable],[data-act=mfaVerify]");if(b)b.click();}});
 addEventListener("hashchange",render);
 document.addEventListener("change",function(e){var t=e.target;if(t.dataset&&t.dataset.rendup!==undefined&&t.files&&t.files[0]){var ix=+t.dataset.rendup,f=t.files[0],h=location.hash.slice(1),cid=h.indexOf("mine/")===0?h.slice(5):"",c=caseById(cid),me=dz(who());if(!c||!me||c.rend)return;
-    var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var W=Math.min(1280,im.width),H=Math.round(im.height*W/im.width),cv=document.createElement("canvas");cv.width=W;cv.height=H;cv.getContext("2d").drawImage(im,0,0,W,H);
-      var url=cv.toDataURL("image/jpeg",.82);c.rendImg=c.rendImg||[null,null,null];c.rendImg[ix]=url;logIt(c,me.name+" 上傳修改後的「"+SPC[ix][0]+"」彩色渲染圖");try{saveCase(c);}catch(x){toast("圖片太大，存不下，請換小一點的圖");return;}DTAB[c.id]="design";render();toast("已換成你修改後的「"+SPC[ix][0]+"」，屋主還看不到");};im.src=rd.result;};rd.readAsDataURL(f);return;}
+    var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var W=Math.min(1024,im.width),H=Math.round(im.height*W/im.width),cv=document.createElement("canvas");cv.width=W;cv.height=H;cv.getContext("2d").drawImage(im,0,0,W,H);
+      var url=cv.toDataURL("image/jpeg",.75);c.rendImg=c.rendImg||[null,null,null];c.rendImg[ix]=url;logIt(c,me.name+" 上傳修改後的「"+SPC[ix][0]+"」彩色渲染圖");try{saveCase(c);}catch(x){toast("圖片太大，存不下，請換小一點的圖");return;}DTAB[c.id]="design";render();toast("已換成你修改後的「"+SPC[ix][0]+"」，屋主還看不到");};im.src=rd.result;};rd.readAsDataURL(f);return;}
   if(t.dataset&&t.dataset.okfor){var b=document.querySelector('[data-act="'+t.dataset.okfor+'"]');if(b)b.disabled=!t.checked;}});
 addEventListener("storage",function(e){if(e.key===STORE||e.key===WHO){if(wkDraft)return;var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;render();}});
 render();

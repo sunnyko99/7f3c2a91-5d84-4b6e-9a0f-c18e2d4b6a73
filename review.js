@@ -201,8 +201,8 @@ window.__studioReview=function(){var box=document.getElementById("stReview");if(
 /* ================= 事件 ================= */
 document.addEventListener("click",function(e){
   var t=e.target.closest("[data-rv],[data-rvdel]");if(!t)return;var a=t.dataset.rv,rv=get(),r;
-  if(a==="submit"){var sty=styleOf();if(!sty)return;var n=document.getElementById("rvNote");
-    rv={status:"pending",style:sty,note:n?n.value.trim():"",submittedAt:now(),log:(rv&&rv.log)||[]};logIt(rv,"屋主確認「"+sty+"」風格並送審");put(rv);window.__clientReview();toast("已送交設計師，等待報價中。");return;}
+  if(a==="submit"){var sty=styleOf();if(!sty)return;if(window.FRONT_DRAFT&&window.isMember&&!window.isMember()){toast("請先登入會員，再送交設計師。");return;}var n=document.getElementById("rvNote");
+    rv={status:"pending",style:sty,note:n?n.value.trim():"",submittedAt:now(),log:(rv&&rv.log)||[]};logIt(rv,"屋主確認「"+sty+"」風格並送審");put(rv);var sv=window.dbShared&&dbShared().review;if(!sv||sv.submittedAt!==rv.submittedAt){toast("送審沒有存到，請看畫面上方的提示。");return;}window.__clientReview();toast("已送交設計師，等待報價中。");return;}
   if(a==="accept"){if(!rv||rv.status!=="approved")return;rv.accepted=now();logIt(rv,"屋主接受報價");put(rv);window.__clientReview();toast("已接受報價，杰初業務會聯絡您安排丈量。");return;}
   if(a==="adj"){try{sessionStorage.setItem("jc-adj","1");}catch(x){}location.hash="#consult";return;}
   if(a==="needgo"){location.hash="#member-account-house";return;}

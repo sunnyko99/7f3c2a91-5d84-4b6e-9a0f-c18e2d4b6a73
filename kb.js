@@ -7,6 +7,22 @@ window.STORE=STORE;
 /* 會員註冊後才開始收集：屋主前台（FRONT_DRAFT）在註冊前只把對話暫存在這個分頁（sessionStorage），
    後台與設計師工作台看不到；註冊時才把暫存資料併入共用資料庫。 */
 var DRAFT=STORE+"-draft";
+/* 寫入共用資料：瀏覽器儲存空間（約 5MB）滿了時不再默默失敗，畫面上方顯示提示，可一鍵清掉上傳的大圖片後重存 */
+var BIG=40000;
+function slim(d){var n=0,cut=function(o,k){if(o&&typeof o[k]==="string"&&o[k].length>BIG&&o[k].indexOf("data:")===0){o[k]="";n++;}};
+  (d.designers||[]).forEach(function(x){(x.works||[]).forEach(function(w){cut(w,"img3d");cut(w,"real");});});
+  [].concat(d.dcases||[],d.review?[d.review]:[]).forEach(function(c){(c.rendImg||[]).forEach(function(_,i){cut(c.rendImg,i);});});
+  var F=d.front||{};cut(F,"photo");(F.photos||[]).forEach(function(_,i){cut(F.photos,i);});
+  return n;}
+function warnFull(str){if(typeof document==="undefined")return;var id="jcFull",b=document.getElementById(id);if(!b){b=document.createElement("div");b.id=id;
+  b.style.cssText="position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:9999;max-width:560px;width:calc(100% - 24px);background:#FBEAE6;color:#6D2419;border:1px solid #E3A99B;border-radius:12px;padding:12px 14px;font:14px/1.6 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.15)";
+  (document.body||document.documentElement).appendChild(b);}
+  b.innerHTML='<b>這次的資料沒有存到：瀏覽器的儲存空間滿了</b><br>原型把資料和上傳的圖片都存在這台瀏覽器（約 5MB）。可以清掉之前上傳的大圖片（作品集、修改後的渲染圖、屋主照片），再重存一次。<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="jcSlim" style="padding:6px 12px;border-radius:8px;border:0;background:#6D2419;color:#fff;cursor:pointer">清掉大圖片並重存</button><button type="button" id="jcFullX" style="padding:6px 12px;border-radius:8px;border:1px solid #6D2419;background:none;color:#6D2419;cursor:pointer">關閉</button></div>';
+  document.getElementById("jcFullX").onclick=function(){b.remove();};
+  document.getElementById("jcSlim").onclick=function(){var d;try{d=JSON.parse(str);}catch(e){d=shared();}var n=slim(d);var cur=shared();slim(cur);
+    try{localStorage.setItem(STORE,JSON.stringify(cur));}catch(e){}
+    try{localStorage.setItem(STORE,JSON.stringify(d));b.innerHTML="<b>已清掉 "+n+" 張大圖片並重存成功。</b>請重新整理頁面。";}catch(e){b.innerHTML="<b>清掉 "+n+" 張大圖片後還是存不下。</b>請到瀏覽器清除這個網站的資料，或換一個瀏覽器測試。";}};}
+window.dbSave=function(str){try{localStorage.setItem(STORE,str);return true;}catch(e){warnFull(str);return false;}};
 var shared=function(){try{return JSON.parse(localStorage.getItem(STORE))||{};}catch(e){return {};}};
 window.dbShared=shared;
 window.isMember=function(){var m=shared().member;return !!(m&&!m.out);};
@@ -20,14 +36,14 @@ window.dbLogin=function(provider,prof){var d=shared(),m=d.member;if(!m||!prof||!
   delete m.out;m.lastLogin=Date.now();m.lastVia=provider;try{localStorage.setItem(STORE,JSON.stringify(d));sessionStorage.removeItem(DRAFT);}catch(e){}return true;};
 var draftMode=function(){return !!window.FRONT_DRAFT&&!window.isMember();};
 window.dbGet=function(){if(draftMode()){try{return JSON.parse(sessionStorage.getItem(DRAFT))||{};}catch(e){return {};}}return shared();};
-window.dbPut=function(d){try{if(draftMode())sessionStorage.setItem(DRAFT,JSON.stringify(d));else localStorage.setItem(STORE,JSON.stringify(d));}catch(e){}};
+window.dbPut=function(d){try{if(draftMode())sessionStorage.setItem(DRAFT,JSON.stringify(d));else window.dbSave(JSON.stringify(d));}catch(e){}};
 window.dbSet=function(patch){var d=window.dbGet();Object.keys(patch).forEach(function(k){d[k]=patch[k];});window.dbPut(d);return d;};
 /* 新會員註冊：先清掉這台瀏覽器上前一個會員的個人資料（對話、報告、預約、設計與施工紀錄），
    後台共用的資料（題庫、線稿、工班、CRM 等）保留。 */
 var MEMBER_KEYS=["front","report","case","studio","final","s2","asked","review"];
 window.dbJoin=function(member){var dr={};try{dr=JSON.parse(sessionStorage.getItem(DRAFT))||{};}catch(e){}
   var d=shared();MEMBER_KEYS.forEach(function(k){delete d[k];});Object.keys(dr).forEach(function(k){d[k]=dr[k];});d.member=member;delete d.member.out;
-  try{localStorage.setItem(STORE,JSON.stringify(d));sessionStorage.removeItem(DRAFT);}catch(e){}return d;};
+  if(window.dbSave(JSON.stringify(d))){try{sessionStorage.removeItem(DRAFT);}catch(e){}}return d;};
 
 /* 內建題目：前台需求訪談的提問、大師提醒與常見問題（後台已不提供編輯，需修改請直接改這裡） */
 window.KB0={
