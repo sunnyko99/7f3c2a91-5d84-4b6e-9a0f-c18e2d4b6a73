@@ -62,7 +62,7 @@ aside{background:var(--deep);color:#dfe6e1;padding:20px 14px;position:sticky;top
 .nv.on{background:rgba(255,255,255,.14);color:#fff;font-weight:700}
 .nv b{background:#a8823f;color:#fff;font-size:12px;border-radius:999px;padding:0 8px;line-height:20px}
 .navgroup{display:grid;gap:2px}.navtoggle .chev{font-size:12px;opacity:.8;transition:transform .15s}.navtoggle[aria-expanded="true"] .chev{transform:rotate(90deg)}.subnav{display:grid;gap:2px;padding:0 0 4px 12px}.subnav[hidden]{display:none}.subnav .sb{float:right;background:#a8823f;color:#fff;font-size:11px;border-radius:999px;padding:0 7px;line-height:18px;font-weight:600}.subnav button{width:100%;text-align:left;background:none;border:0;border-left:2px solid rgba(255,255,255,.2);color:#dfe6e1;padding:8px 10px 8px 12px;border-radius:0 7px 7px 0;cursor:pointer;font-size:13px}.subnav button:hover{background:rgba(255,255,255,.08)}.subnav button.on{border-left-color:#d0ab66;background:rgba(255,255,255,.12);color:#fff;font-weight:700}.tkrefs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}.tkrefs figure{margin:0;display:grid;gap:6px}.tkrefs img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;background:#fff}.stage-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.stage-card{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--card)}.stage-card.on{border-color:var(--brass);box-shadow:0 0 0 1px color-mix(in srgb,var(--brass) 22%,transparent)}.stageflow{display:block;white-space:normal;overflow-wrap:anywhere;line-height:1.5;margin-top:8px}
-.navsec{font-size:11.5px;letter-spacing:.08em;opacity:.55;padding:14px 12px 4px;font-weight:500}.brandrow+.navsec{padding-top:4px}.rlsep{display:block;width:24px;height:1px;background:rgba(255,255,255,.18);margin:2px 0}
+.navsep{display:block;height:1px;margin:8px 12px;background:rgba(255,255,255,.12)}.rlsep{display:block;width:24px;height:1px;background:rgba(255,255,255,.18);margin:2px 0}
 .side-foot{margin-top:auto;font-size:12px;opacity:.75;padding:12px 10px 0;border-top:1px solid rgba(255,255,255,.15)}
 .role{display:grid;gap:6px;padding:12px 10px}
 .role label{font-size:12px;opacity:.75}
@@ -762,15 +762,14 @@ function side(){const col=SIDE_COL&&WIDE.matches,app=document.querySelector('.ap
   const inAcct=NAV_GRP(A.view)==='acct',acctOpen=A.navOpen==='acct';
   const inContract=A.view==='contracting',contractOpen=A.navOpen==='contract';
   $('side').innerHTML=`<div class="brandrow"><div class="brand">杰初 AI 設計師<small>運營後台 · 第一階段</small></div>${sideTog(false)}</div>
-<div class="navsec">日常營運</div>
   ${[['dash','營運總覽',''],['cases','案件管理',OPS_flagN()],['dzs','設計師管理',OPS_appN()]].map(navBtn).join('')}
   <div class="navgroup"><button class="nv navtoggle ${inMem?'on':''}" data-a="memToggle" aria-expanded="${memOpen?'true':'false'}" aria-controls="memSub"><span class="nvl">${ico('members')}會員</span><span class="chev">▶</span></button></div><div class="subnav" id="memSub" ${memOpen?'':'hidden'}>${[['members','會員名單',''],['feed','會員紀錄','']].map(([k,t,c])=>`<button class="${A.view===k||(k==='members'&&A.view==='member')||(k==='feed'&&A.view==='mlog')||(k==='book'&&A.view==='bkv')?'on':''}" data-a="go:${k}">${t}${c?` <b class="sb">${c}</b>`:''}</button>`).join('')}</div>
-  <div class="navsec">數據分析</div>
+  <i class="navsep" aria-hidden="true"></i>
   ${[['ana','營運分析',''],['ai','AI 用量與成本','']].map(navBtn).join('')}
-  <div class="navsec">內容與設定</div>
+  <i class="navsep" aria-hidden="true"></i>
   ${[['styles','風格與範例圖','']].map(navBtn).join('')}
   <div class="navgroup"><button class="nv navtoggle ${inAcct?'on':''}" data-a="acctToggle" aria-expanded="${acctOpen?'true':'false'}" aria-controls="acctSub"><span class="nvl">${ico('acct')}帳號與權限</span><span class="chev">▶</span></button></div><div class="subnav" id="acctSub" ${acctOpen?'':'hidden'}><button class="${A.view==='acct'?'on':''}" data-a="go:acct">後台人員</button><button class="${A.view==='roles'?'on':''}" data-a="go:roles">角色權限</button><button class="${A.view==='audit'?'on':''}" data-a="go:audit">操作紀錄</button></div>
-  <div class="navsec">第二階段</div>
+  <i class="navsep" aria-hidden="true"></i>
   <div class="navgroup"><button class="nv navtoggle ${inContract?'on':''}" data-a="contractToggle" aria-expanded="${contractOpen?'true':'false'}" aria-controls="contractSub"><span class="nvl">${ico('contracting')}<span>工程承包<small style="display:block;font-size:11px;opacity:.75;font-weight:400">待後續訪談</small></span></span>${CT_DB.jobs.length?`<b>${CT_DB.jobs.length}</b>`:''}<span class="chev">▶</span></button></div><div class="subnav" id="contractSub" ${contractOpen?'':'hidden'}>${CT_nav()}</div>
 
   <div class="side-foot">資料為示意樣本，共 ${M.length} 位會員；正式版接前台會員資料庫。</div>`;}
