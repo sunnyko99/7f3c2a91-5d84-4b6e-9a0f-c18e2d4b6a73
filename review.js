@@ -50,7 +50,7 @@ function logs(rv){return rv.log&&rv.log.length?'<div class="rv-log">'+rv.log.sli
 /* ================= 屋主前台：範例圖下方 ================= */
 /* 「接受報價，預約丈量」按鈕先隱藏（流程改為先付款）；要恢復改成 true */
 var SHOW_BOOK=false;
-/* 付款後：設計師在設計師後台先產生、確認彩色渲染圖與設計稿，再交給屋主（AI 用量含在屋主付的設計稿費）
+/* 付款後：設計師在設計師後台先產生、確認彩色渲染圖與設計稿，再交給屋主（AI 用量含在屋主付的設計費）
    rv.rend：設計師交付彩色渲染圖；rv.draft：設計師交付設計稿；rv.wq：設計稿報價（工程報價），和設計稿一起交付 */
 var STEPS=["確認風格","設計師審核","收到報價","付款","彩色渲染圖","預約丈量"];
 var stepOf=function(rv){return rv.bookOk?6:rv.rend?5:4;};
@@ -84,10 +84,10 @@ window.__clientReview=function(){var box=document.getElementById("rReview");if(!
        +handoff(rv,d)+'</div>';}
     else h='<div class="rv-card">'+steps(rv.accepted?3:2)+'<div class="rv-row rv-sp"><h3 class="rv-h">設計師回報了：審核結果與報價</h3>'+chip("approved")+'</div>'+two+works(d)+'</div>';}
   box.innerHTML=h;};
-/* 會員中心「付款紀錄」：設計稿訂單（報價與付款明細） */
+/* 會員中心「付款紀錄」：設計費訂單（報價與付款明細） */
 window.__rvOrder=function(){loadDz();var rv=get();if(!rv||!rv.paid||!rv.rv||!DN[rv.reviewer])return null;var d=DN[rv.reviewer],o=rv.order||{};
-  return {no:o.no||"",at:o.at||rv.paid,amt:o.amt||total(rv.rv),item:"設計稿設計費・"+d.name+"設計師",
-    html:'<div class="rv-row rv-sp" style="margin-bottom:12px"><h2 style="margin:0">設計稿訂單'+(o.no?'　<span class="rv-mute" style="font-size:14px;font-weight:400">'+esc(o.no)+'</span>':'')+'</h2><a href="#result" style="color:#C4521F;font-weight:700;font-size:14px">回到報告 ›</a></div>'+twoCol(rv,d)};};
+  return {no:o.no||"",at:o.at||rv.paid,amt:o.amt||total(rv.rv),item:"設計費・"+d.name+"設計師",
+    html:'<div class="rv-row rv-sp" style="margin-bottom:12px"><h2 style="margin:0">設計費訂單'+(o.no?'　<span class="rv-mute" style="font-size:14px;font-weight:400">'+esc(o.no)+'</span>':'')+'</h2><a href="#result" style="color:#C4521F;font-weight:700;font-size:14px">回到報告 ›</a></div>'+twoCol(rv,d)};};
 /* 會員中心首頁「我的案子」：依目前進度回傳標題、說明、按鈕（和報告頁同一套 7 步） */
 window.__rvSteps=steps;window.__rvStepNames=STEPS;
 window.__rvSummary=function(){loadDz();var D=(window.dbGet&&dbGet())||{},rv=get(),sty=styleOf(),d=rv&&rv.reviewer&&DN[rv.reviewer],S={d:null};

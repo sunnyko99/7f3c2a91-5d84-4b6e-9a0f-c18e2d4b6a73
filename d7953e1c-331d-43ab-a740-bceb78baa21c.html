@@ -212,9 +212,9 @@ function seed(){var d=D(),ch=false;
   if(!d.dcases){ch=true;d.dcases=[
     {id:"C-1019",owner:"王先生",phone:"0955-123-456",area:"新北市板橋區",ping:35,house:"新成屋",budget:"300–400 萬",style:"日式北歐",note:"書房希望可以兼客房",status:"pending",submittedAt:"12/9 上午08:40",log:[{at:"12/9 上午08:40",t:"屋主確認「日式北歐」風格並送審"}]},
     {id:"C-1015",owner:"陳太太",phone:"0966-234-567",area:"桃園市中壢區",ping:26,house:"10–30 年中古屋",budget:"150–200 萬",style:"自然療癒",note:"",status:"pending",submittedAt:"12/8 下午04:12",log:[{at:"12/8 下午04:12",t:"屋主確認「自然療癒」風格並送審"}]},
-    {id:"C-1008",owner:"吳先生",phone:"0977-345-678",area:"台北市中山區",ping:30,house:"10–30 年中古屋",budget:"200–300 萬",style:"新極簡",note:"養兩隻貓",status:"reviewing",reviewer:"d1",submittedAt:"12/7 上午10:05",edit:{note:"",adjust:"",valid:30,items:[{n:"設計稿設計費（平面配置＋3D 效果圖）",q:30,u:"坪",p:6000}]},log:[{at:"12/7 上午10:05",t:"屋主確認「新極簡」風格並送審"},{at:"12/7 下午02:30",t:"陳以安 接案，開始審核"}]},
+    {id:"C-1008",owner:"吳先生",phone:"0977-345-678",area:"台北市中山區",ping:30,house:"10–30 年中古屋",budget:"200–300 萬",style:"新極簡",note:"養兩隻貓",status:"reviewing",reviewer:"d1",submittedAt:"12/7 上午10:05",edit:{note:"",adjust:"",valid:30,items:[{n:"設計費（平面配置＋3D 效果圖）",q:30,u:"坪",p:6000}]},log:[{at:"12/7 上午10:05",t:"屋主確認「新極簡」風格並送審"},{at:"12/7 下午02:30",t:"陳以安 接案，開始審核"}]},
     {id:"C-1011",owner:"張小姐",phone:"0988-456-789",area:"台中市西屯區",ping:42,house:"30 年以上老屋",budget:"400 萬以上",style:"侘寂",note:"",status:"approved",paid:"12/6 下午07:20",order:{no:"JC2612061920",amt:273000,at:"12/6 下午07:20"},bookReq:{at:"12/7 上午10:30",when:"2026/12/12 10:00"},reviewer:"d3",submittedAt:"12/5 上午09:12",
-     rv:{note:"老屋先處理管線與防水，侘寂的礦物塗料很適合修飾老牆面。",adjust:"建議廚房改開放式，採光會好很多。",valid:30,at:"12/5 下午03:40",items:[{n:"設計稿設計費（平面配置＋3D 效果圖）",q:42,u:"坪",p:6500}]},
+     rv:{note:"老屋先處理管線與防水，侘寂的礦物塗料很適合修飾老牆面。",adjust:"建議廚房改開放式，採光會好很多。",valid:30,at:"12/5 下午03:40",items:[{n:"設計費（平面配置＋3D 效果圖）",q:42,u:"坪",p:6500}]},
      log:[{at:"12/5 上午09:12",t:"屋主確認「侘寂」風格並送審"},{at:"12/5 上午11:00",t:"王澄 接案，開始審核"},{at:"12/5 下午03:40",t:"王澄 審核通過，公開報價"},{at:"12/6 下午07:20",t:"屋主付款成功：JC2612061920・NT$ 273,000"},{at:"12/7 上午10:30",t:"屋主選了丈量時間：2026/12/12 10:00"}]}];}
   (d.dcases||[]).forEach(function(c){if(mig(c))ch=true;if(c.accepted&&!c.paid){c.paid=c.accepted;delete c.accepted;ch=true;}
     [c.edit,c.rv].forEach(function(r){if(r&&r.items){var n=r.items.length;r.items=r.items.filter(function(i){return !/^工程預估/.test(i.n);});if(r.items.length!==n)ch=true;}});});
@@ -260,7 +260,7 @@ var SIDE_COL=false;try{SIDE_COL=localStorage.getItem("jc_designer_side")==="col"
 var WIDE=matchMedia("(min-width:761px)");if(WIDE.addEventListener)WIDE.addEventListener("change",function(){if(document.querySelector(".app"))render();});
 var sideTog=function(col){return '<button class="sidetog" data-act="sideToggle" aria-label="'+(col?"展開選單":"收合選單")+'" title="'+(col?"展開選單":"收合選單")+'" aria-expanded="'+(!col)+'"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="'+(col?"M7 4l6 6-6 6":"M13 4l-6 6 6 6")+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';};
 var MENU=[["dash","總覽"],["pool","待接案"],["mine","我的案件"],["tpl","報價範本"],["profile","我的公開資料"],["account","帳號設定"]];
-var TITLE={dash:["總覽","今天要處理的案件與你的報價狀況"],pool:["待接案","屋主在前台確認風格後送來的案件，接案後由你審核並報價"],mine:["我的案件","你接的案件：審核報價、產生設計稿、確認現場丈量時間"],tpl:["報價範本","設計稿報價的預設項目，接案時自動帶入，可以每案再調整"],profile:["我的公開資料","屋主在前台看到的設計師介紹"],account:["帳號設定","登入方式與聯絡資料"],rd:["RD 規格","設計師後台的資料、權限與 API（只在 RD 檢視出現）"]};
+var TITLE={dash:["總覽","今天要處理的案件與你的報價狀況"],pool:["待接案","屋主在前台確認風格後送來的案件，接案後由你審核並報價"],mine:["我的案件","你接的案件：審核報價、產生彩色渲染圖、確認現場丈量時間"],tpl:["報價範本","設計費報價的預設項目，接案時自動帶入，可以每案再調整"],profile:["我的公開資料","屋主在前台看到的設計師介紹"],account:["帳號設定","登入方式與聯絡資料"],rd:["RD 規格","設計師後台的資料、權限與 API（只在 RD 檢視出現）"]};
 var rdn=function(t){return '<div class="rdn"><b>RD 註解</b>　'+t+'</div>';};
 function render(){document.body.classList.toggle("rd",mode==="rd");
   document.querySelectorAll(".vsw button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.mode===mode));});
@@ -325,8 +325,8 @@ function pDash(me){var M=mine(me.id),P=pool(),rv=M.filter(function(c){return c.s
   var miss=[!me.intro&&"自我介紹",!(me.styles||[]).length&&"擅長風格",!(me.areas||[]).length&&"服務地區"].filter(Boolean);
   var feed=[];cases().forEach(function(c){if(c.status==="pending"||c.reviewer===me.id)(c.log||[]).forEach(function(l){feed.push({c:c,l:l});});});
   return (miss.length?'<div class="ban warn">公開資料還缺 '+miss.join("、")+'，屋主在前台看到的介紹會比較單薄。<a href="#profile">去補齊 →</a></div>':"")
-   +'<div class="kpis"><a class="kpi'+(P.length?" hot":"")+'" href="#pool"><span>待接案</span><b>'+P.length+'</b><span>屋主已確認風格</span></a><a class="kpi'+(rv.length?" hot":"")+'" href="#mine"><span>審核中</span><b>'+rv.length+'</b><span>待你完成報價</span></a><a class="kpi'+(wr.length?" hot":"")+'" href="#mine"><span>待確認丈量</span><b>'+wr.length+'</b><span>屋主選好時間了</span></a><a class="kpi'+(pd.length?" hot":"")+'" href="#mine"><span>待交設計稿</span><b>'+pd.length+'</b><span>已付款，等你產生並確認</span></a></div>'
-   +rdn('數字只算這位設計師看得到的範圍：待接案＝所有 pending；其他三格＝reviewer 是自己的案件。待確認丈量＝屋主已選時間（book_time 有值）、還沒確認；待交設計稿＝paid_at 有值、還沒交付彩色渲染圖（rend_at）或設計稿（draft_at）。前後台沒有聊天對話。')
+   +'<div class="kpis"><a class="kpi'+(P.length?" hot":"")+'" href="#pool"><span>待接案</span><b>'+P.length+'</b><span>屋主已確認風格</span></a><a class="kpi'+(rv.length?" hot":"")+'" href="#mine"><span>審核中</span><b>'+rv.length+'</b><span>待你完成報價</span></a><a class="kpi'+(wr.length?" hot":"")+'" href="#mine"><span>待確認丈量</span><b>'+wr.length+'</b><span>屋主選好時間了</span></a><a class="kpi'+(pd.length?" hot":"")+'" href="#mine"><span>待發佈彩色圖</span><b>'+pd.length+'</b><span>已付款，等你產生並確認</span></a></div>'
+   +rdn('數字只算這位設計師看得到的範圍：待接案＝所有 pending；其他三格＝reviewer 是自己的案件。待確認丈量＝屋主已選時間（book_time 有值）、還沒確認；待發佈彩色圖＝paid_at 有值、還沒交付彩色渲染圖（rend_at）或設計稿（draft_at）。前後台沒有聊天對話。')
    +'<div class="box"><h2 style="margin-bottom:10px">最新動態</h2>'+(feed.length?'<div class="log">'+feed.sort(function(a,b){return tkey(b.l.at)-tkey(a.l.at);}).slice(0,8).map(function(f){return '<span>'+esc(f.l.at)+'　<a href="#'+(f.c.status==="pending"?"pool":"mine/"+f.c.id)+'">'+esc(f.c.owner)+'</a>　'+esc(f.l.t)+'</span>';}).join("")+'</div>':'<p class="muted">還沒有動態。</p>')+'</div>';}
 
 /* ---------- 待接案 ---------- */
@@ -356,8 +356,8 @@ function detail(c,me){
   var hist='<div class="box"><div class="log">'+(c.log||[]).slice().reverse().map(function(l){return '<span>'+esc(l.at)+'　'+esc(l.t)+'</span>';}).join("")+'</div></div>';
   var T=[],ban="";
   if(c.status==="approved"){var r=c.rv,o=c.order||{},bw=bookWhen(c);
-    if(!c.paid)ban='<div class="ban info">已於 '+esc(r.at)+' 公開到屋主前台，等屋主付款設計稿費 '+money(total(r))+'。報價 '+r.valid+' 天內有效。</div>';
-    else{ban='<div class="ban ok"><b>屋主已於 '+esc(c.paid)+' 付款設計稿費 '+money(o.amt||total(r))+'</b>'+(o.no?'（訂單 '+esc(o.no)+'）':'')+'。'+(c.bookOk?'已約好現場丈量：<b>'+esc(c.bookOk.when)+'</b>（'+esc(c.bookOk.at)+' 確認）':!c.rend?'下一步：產生彩色渲染圖，確認後發佈給屋主。':'彩色渲染圖已發佈給屋主，等屋主選丈量時間。')+'</div>';
+    if(!c.paid)ban='<div class="ban info">已於 '+esc(r.at)+' 公開到屋主前台，等屋主付款設計費 '+money(total(r))+'。報價 '+r.valid+' 天內有效。</div>';
+    else{ban='<div class="ban ok"><b>屋主已於 '+esc(c.paid)+' 付款設計費 '+money(o.amt||total(r))+'</b>'+(o.no?'（訂單 '+esc(o.no)+'）':'')+'。'+(c.bookOk?'已約好現場丈量：<b>'+esc(c.bookOk.when)+'</b>（'+esc(c.bookOk.at)+' 確認）':!c.rend?'下一步：產生彩色渲染圖，確認後發佈給屋主。':'彩色渲染圖已發佈給屋主，等屋主選丈量時間。')+'</div>';
       T.push(["design","彩色渲染圖與丈量",designPane(c,me)]);}
     var qbox='<div class="box" style="display:grid;gap:12px"><div><b>審核意見</b><p class="muted" style="margin-top:4px">'+esc(r.note)+'</p></div>'+(r.adjust?'<div><b>建議調整</b><p class="muted" style="margin-top:4px">'+esc(r.adjust)+'</p></div>':"")+quote(r)
      +(c.paid?'<p class="muted sm">屋主已付款，報價不能再修改。</p>':'<div class="row"><button class="btn danger" data-act="revoke">撤回並重新報價</button><span class="muted sm">撤回後屋主前台回到「等待報價中」；屋主付款後就不能撤回。</span></div>')+'</div>';
@@ -365,7 +365,7 @@ function detail(c,me){
   else if(c.status==="returned"){ban='<div class="ban bad">已退回屋主：'+esc(c.returnNote)+'</div><p class="muted">屋主調整風格後重新送審，會再出現在待接案。</p>';
     T=[["need","屋主需求",need],["log","歷程",hist]];}
   else{var e=c.edit||tplFor(me,c);
-    var ed='<div class="box" style="display:grid;gap:14px"><div class="ban warn">按「審核通過」後，屋主前台才會顯示你的姓名、事務所與以下設計稿報價。屋主付款的金額就是這份報價的合計；工程費在現場丈量後另外報價，不要放進來。先看「屋主需求」分頁，再回來填。</div>'
+    var ed='<div class="box" style="display:grid;gap:14px"><div class="ban warn">按「審核通過」後，屋主前台才會顯示你的姓名、事務所與以下設計費報價。屋主付款的金額就是這份報價的合計；工程費在現場丈量後另外報價，不要放進來。先看「屋主需求」分頁，再回來填。</div>'
      +'<label class="f">審核意見（屋主看得到）<textarea id="rN" placeholder="這個風格放在屋主的房子可不可行、要注意什麼">'+esc(e.note)+'</textarea></label>'
      +'<label class="f">建議調整（選填）<textarea id="rA" style="min-height:56px">'+esc(e.adjust)+'</textarea></label>'
      +itemsEditor(e.items)+'<label class="f" style="max-width:200px">報價有效天數<input type="number" id="rV" min="1" value="'+esc(e.valid)+'"></label>'
@@ -378,11 +378,11 @@ function detail(c,me){
    +T.map(function(x){return '<div class="dpane" role="tabpanel" data-dpane="'+x[0]+'"'+(x[0]===cur?'':' hidden')+'>'+x[2]+'</div>';}).join("")
    +rdn('案件明細用分頁，不必一直往下滑。審核中預設開「屋主需求」；公開報價後預設開「審核與報價」。分頁只是切換顯示，填到一半的報價不會清掉。');}
 /* 付款後：設計師在這裡用 AI 產生彩色渲染圖與設計稿，自己確認過才交給屋主（屋主前台不會直接看到 AI 結果）。
-   AI 用量（token）含在屋主付的設計稿費裡，不另外向設計師收費；c.ai 記每次用量給後台對帳。 */
+   AI 用量（token）含在屋主付的設計費裡，不另外向設計師收費；c.ai 記每次用量給後台對帳。 */
 var SPC=[["客廳","living"],["餐廳","dining"],["主臥","bed"]];
 var TOK={rend:4800,draft:3200};
 function aiUse(c){var L=c.ai||[];if(!L.length)return '';var n=L.reduce(function(s,x){return s+(+x.tok||0);},0);
-  return '<p class="muted sm" style="margin:0">AI 用量：'+L.length+' 次・約 '+n.toLocaleString()+' tokens（示範估算）・已含在屋主付的設計稿費，不另外向你收費。</p>';}
+  return '<p class="muted sm" style="margin:0">AI 用量：'+L.length+' 次・約 '+n.toLocaleString()+' tokens（示範估算）・已含在屋主付的設計費，不另外向你收費。</p>';}
 /* 彩色渲染圖：AI 產生後設計師可逐張調整（單張重新產生、上傳修過的圖替換），確認後才發佈；屋主前台顯示調整後的版本（rendImg[i]） */
 var RFX=["none","saturate(1.15) brightness(1.03)","contrast(1.06) saturate(.92)","brightness(1.06) sepia(.08)"];
 function rfx(c,i){var v=((c.rendV||[])[i]||0)+((c.rendGen&&c.rendGen.v)||0);return RFX[v%RFX.length];}
@@ -405,9 +405,9 @@ function designPane(c,me){var my=c.reviewer===me.id,e=c.dEdit,rs=!!c.rend,dr=!!c
     :bw?'<b>屋主想約現場丈量：'+esc(bw)+'</b><p class="muted sm" style="margin:0">'+esc(c.bookReq.at)+' 選的。確認後屋主前台會顯示「已約丈量」，屋主就不能再改時間或留話。</p>'+(my?'<div class="row"><button class="btn brass" data-act="bookOk">確認這個時間</button><button class="btn ghost" data-act="bookNo">不方便，請屋主改選</button></div>':'')
     :'<p class="muted sm" style="margin:0">等屋主在前台選丈量時間'+(c.bookNo?'（你已請屋主改選，原時間 '+esc(c.bookNo.when)+'）':'')+'。</p>')+'</div>';
   return '<div style="display:grid;gap:14px">'+aiUse(c)+s1+s3+'</div>'
-   +rdn('付款後流程：彩色渲染圖 → 現場丈量（設計稿與工程報價不在前台流程）。AI 產生的彩色渲染圖先存在後台（rend_generated_at），屋主前台看不到；設計師可逐張重新產生或上傳修改後的圖（rend_images[]），勾選確認後按「發佈給屋主」才寫入 rend_at，前台才顯示。屋主在 rend_at 有值後才能選丈量時間。每次 AI 呼叫寫一筆 ai_usage（case_id, kind, tokens, at），token 成本含在設計稿費，不向設計師扣點。正式版交付時要通知屋主（LINE／簡訊）。');}
+   +rdn('付款後流程：彩色渲染圖 → 現場丈量（設計稿與工程報價不在前台流程）。AI 產生的彩色渲染圖先存在後台（rend_generated_at），屋主前台看不到；設計師可逐張重新產生或上傳修改後的圖（rend_images[]），勾選確認後按「發佈給屋主」才寫入 rend_at，前台才顯示。屋主在 rend_at 有值後才能選丈量時間。每次 AI 呼叫寫一筆 ai_usage（case_id, kind, tokens, at），token 成本含在設計費，不向設計師扣點。正式版交付時要通知屋主（LINE／簡訊）。');}
 function readDraft(c){var e=c.dEdit||{};e.concept=$("#dC").value.trim();e.plan=$("#dP").value.trim();e.material=$("#dM").value.trim();e.note=$("#dN").value.trim();e.valid=Math.max(1,+$("#dV").value||30);e.items=readItems();c.dEdit=e;return e;}
-function tplFor(me,c){var T=me.tpl||[{n:"設計稿設計費（平面配置＋3D 效果圖）",q:"坪數",u:"坪",p:6000}];
+function tplFor(me,c){var T=me.tpl||[{n:"設計費（平面配置＋3D 效果圖）",q:"坪數",u:"坪",p:6000}];
   return {note:"",adjust:"",valid:me.valid||30,items:T.map(function(i){return {n:i.n,u:i.u,p:+i.p||0,q:i.q==="坪數"?(+c.ping||1):(+i.q||1)};})};}
 function itemsEditor(items,tpl){return '<div style="display:grid;gap:8px"><b style="font-size:14px">'+(tpl?"範本項目":"報價")+'</b><div class="qi h"><span>項目</span><span>單價</span><span>數量</span><span>單位</span><span style="text-align:right">'+(tpl?"":"小計")+'</span><span></span></div><div id="items" style="display:grid;gap:8px">'
   +items.map(function(i,k){return '<div class="qi" data-i="'+k+'"><input class="nm" type="text" data-k="n" value="'+esc(i.n)+'" aria-label="項目"><input type="number" min="0" data-k="p" value="'+esc(i.p)+'" aria-label="單價">'
@@ -418,7 +418,7 @@ function readItems(){var L=[];document.querySelectorAll("#items .qi").forEach(fu
 function readEdit(){return {note:$("#rN").value.trim(),adjust:$("#rA").value.trim(),valid:Math.max(1,+$("#rV").value||30),items:readItems()};}
 
 /* ---------- 報價範本 ---------- */
-function pTpl(me){var T=me.tpl||[{n:"設計稿設計費（平面配置＋3D 效果圖）",q:"坪數",u:"坪",p:6000}];
+function pTpl(me){var T=me.tpl||[{n:"設計費（平面配置＋3D 效果圖）",q:"坪數",u:"坪",p:6000}];
   return '<div class="box" style="display:grid;gap:14px"><p class="muted">接案時會用這份範本預填報價。數量選「坪數」會自動帶入屋主填的坪數。</p>'+itemsEditor(T,true)
    +'<label class="f" style="max-width:200px">預設報價有效天數<input type="number" id="tV" min="1" value="'+esc(me.valid||30)+'"></label><div class="row"><button class="btn" data-act="saveTpl">儲存範本</button></div></div>'
    +rdn('每位設計師各自一份（designers.quote_template）。只影響之後接的案件，不回頭改已公開的報價。');}
@@ -470,7 +470,7 @@ function pAccount(me){return '<div class="box" style="display:grid;gap:14px;max-
 function pRD(){return '<div class="box spec" style="display:grid;gap:14px">'
  +'<h2>定位</h2><p>給<b>外部合作設計師</b>的獨立後台（與運營後台分開）。平台之後會陸續加入不同設計師：申請加入 → 杰初審核 → 啟用後才能登入接案。</p>'
  +'<h2>身分與權限</h2><table><thead><tr><th>身分</th><th>看得到</th><th>能做</th></tr></thead><tbody><tr><td>合作設計師（active）</td><td>待接案池（全部）＋自己是審核人的案件；屋主手機只在屋主付款後</td><td>接案、審核報價、退回、撤回（付款前）、確認或請屋主改選丈量時間（沒有聊天對話）、改自己的公開資料與報價範本</td></tr><tr><td colspan="3"><b>登入：</b>LINE／Google 登入 → <b>Google Authenticator 兩步驟驗證（必開）</b> → 進後台。第一次登入先強制設定；可用 10 組一次性備用碼；可信任裝置 30 天；管理員可在運營後台重設。</td></tr><tr><td>申請中（pending）</td><td>只看到「等待審核」</td><td>—</td></tr><tr><td>停用（suspended）</td><td>無法登入</td><td>—</td></tr><tr><td>杰初運營／管理員</td><td>（在運營後台）全部設計師與案件</td><td>核准／停用設計師、轉派案件</td></tr></tbody></table>'
- +'<h2>資料</h2><table><tbody><tr><td><code>designers</code></td><td>id, name, firm, years, intro, styles[], areas[], phone, email, line_uid, status, joined_at, quote_template[], quote_valid_days, mfa_secret（加密）, mfa_enabled_at, mfa_backup_hashes[], works[]（title, desc, space, style, img3d_url, real_url）</td></tr><tr><td><code>cases.review</code></td><td>status（pending / reviewing / approved / returned）, style, owner_note, reviewer_id, review_note, adjust_note, return_note, quote_items[]（設計稿報價，屋主付款金額＝合計）, valid_days, submitted_at, published_at, paid_at, order_no, book_requested_at, book_time（屋主選的丈量時間）, book_confirmed_at, book_declined_at（請屋主改選）, log[]</td></tr></tbody></table>'
+ +'<h2>資料</h2><table><tbody><tr><td><code>designers</code></td><td>id, name, firm, years, intro, styles[], areas[], phone, email, line_uid, status, joined_at, quote_template[], quote_valid_days, mfa_secret（加密）, mfa_enabled_at, mfa_backup_hashes[], works[]（title, desc, space, style, img3d_url, real_url）</td></tr><tr><td><code>cases.review</code></td><td>status（pending / reviewing / approved / returned）, style, owner_note, reviewer_id, review_note, adjust_note, return_note, quote_items[]（設計費報價，屋主付款金額＝合計）, valid_days, submitted_at, published_at, paid_at, order_no, book_requested_at, book_time（屋主選的丈量時間）, book_confirmed_at, book_declined_at（請屋主改選）, log[]</td></tr></tbody></table>'
  +'<h2>建議 API</h2><table><tbody><tr><td><code>POST /designers/apply</code></td><td>申請加入</td></tr><tr><td><code>GET /studio/pool</code></td><td>待接案（不含屋主個資）</td></tr><tr><td><code>POST /studio/cases/:id/claim</code></td><td>接案（條件更新：status=pending 才成功）</td></tr><tr><td><code>PUT /studio/cases/:id/draft</code> · <code>/approve</code> · <code>/return</code> · <code>/revoke</code></td><td>只有 reviewer 本人；revoke 限 paid_at 為空</td></tr><tr><td><code>POST /studio/cases/:id/book-confirm</code> · <code>/book-decline</code></td><td>確認丈量時間、請屋主改選（只有 reviewer 本人）。前後台沒有聊天對話，不提供訊息 API</td></tr><tr><td><code>GET/PUT /studio/me</code> · <code>/studio/me/template</code></td><td>公開資料、報價範本</td></tr><tr><td><code>POST /studio/mfa/setup</code> · <code>/mfa/enable {code}</code> · <code>/mfa/verify {code | backup_code, trust}</code> · <code>/mfa/backup-codes</code></td><td>兩步驟驗證（TOTP，RFC 6238）</td></tr><tr><td><code>PATCH /admin/designers/:id {status}</code> · <code>POST /admin/designers/:id/mfa-reset</code></td><td>運營後台核准／停用、重設兩步驟驗證</td></tr></tbody></table>'
  +'<h2>待討論</h2><ul><li>派案方式：目前是「待接案池、先接先審」；也可以改成杰初依風格／地區派案，或一案讓多位設計師各自報價給屋主比較</li><li>設計師加入條件與審核標準、是否收費或成交抽成</li><li>審核時限：接案後幾天沒報價自動釋出回池</li><li>運營後台要新增「設計師管理」頁（核准、停用、轉派）</li></ul></div>';}
 
