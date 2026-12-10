@@ -13,13 +13,15 @@ function photos(f){return [].concat(f.photos||[]).concat(f.photo?[f.photo]:[]).f
 /* 房屋資訊與上傳資料 */
 /* opt.hideAddr：設計師在屋主付款前看不到詳細地址（和手機一樣屬於個資，付款後約丈量才需要） */
 function house(f,opt){opt=opt||{};var A=f.A||{},miss=[],n=0;
-  var h=HF.map(function(g){var rows=g[1].filter(function(x){var v=val(A,x[0]);if(!v)miss.push(x[1]);return !!v;});n+=rows.length;
-    return rows.length?'<div class="ji-g"><b>'+g[0]+'</b><dl>'+rows.map(function(x){return '<dt>'+x[1]+'</dt><dd>'+(x[0]==="地址"&&opt.hideAddr?'<span class="ji-lk">已填，屋主付款後顯示</span>':esc(val(A,x[0])))+'</dd>';}).join("")+'</dl></div>':'';}).join("");
-  var P=photos(f);
+  var cells=HF.map(function(g){var rows=g[1].filter(function(x){var v=val(A,x[0]);if(!v)miss.push(x[1]);return !!v;});n+=rows.length;
+    return rows.length?'<div class="ji-g"><b>'+g[0]+'</b><dl>'+rows.map(function(x){return '<dt>'+x[1]+'</dt><dd>'+(x[0]==="地址"&&opt.hideAddr?'<span class="ji-lk">已填，屋主付款後顯示</span>':esc(val(A,x[0])))+'</dd>';}).join("")+'</dl></div>':'';}).filter(Boolean);
+  var P=photos(f),up='<div class="ji-up"><b>上傳的平面圖／現況照片</b>'+(P.length?'<div class="ji-ph">'+P.map(function(u,i){return '<button type="button" data-ji-img="'+i+'" aria-label="放大第 '+(i+1)+' 張照片"><img src="'+esc(u)+'" alt="屋主上傳的照片 '+(i+1)+'"></button>';}).join("")+'</div>':'<p class="ji-m">屋主還沒上傳。</p>')+'</div>';
+  /* 照片放在中間那欄（現況與施工限制底下），不另起一列留白 */
+  if(cells.length>=2)cells[1]='<div class="ji-col">'+cells[1]+up+'</div>';else cells.push(up);var h=cells.join("");
   return '<section class="ji-box" aria-label="房屋資訊與上傳資料"><div class="ji-h"><h3>房屋資訊與上傳資料</h3><span>已填 '+n+' / '+(n+miss.length)+' 項'+(f.demo?'・示範資料':'')+'</span></div>'
    +(n?'<div class="ji-gs">'+h+'</div>':'<p class="ji-m">屋主還沒填房屋資料。</p>')
    +(miss.length?'<p class="ji-m">還沒填：'+miss.map(esc).join("、")+'</p>':'')
-   +'<div class="ji-up"><b>上傳的平面圖／現況照片</b>'+(P.length?'<div class="ji-ph">'+P.map(function(u,i){return '<button type="button" data-ji-img="'+i+'" aria-label="放大第 '+(i+1)+' 張照片"><img src="'+esc(u)+'" alt="屋主上傳的照片 '+(i+1)+'"></button>';}).join("")+'</div>':'<p class="ji-m">屋主還沒上傳。</p>')+'</div></section>';}
+   +(n?'':up)+'</section>';}
 
 /* AI 對話紀錄：依題目順序列出數位學生的提問與屋主回答，接著是「問邱大師」 */
 function chat(f){var A=f.A||{},Q=qs(),qa=f.qa||[],P=photos(f),rows=[],ans=0;
@@ -54,7 +56,7 @@ var c=document.createElement("style");c.textContent=
 +".ji-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}.ji-h h3{margin:0;font-size:17px}.ji-h span{font-size:12.5px;color:#6B655C}"
 +".ji-gs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px 24px}.ji-g>b{display:block;font-size:13px;color:#6B655C;margin-bottom:6px}"
 +".ji-g dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0}.ji-g dt{color:#6B655C;white-space:nowrap}.ji-g dd{margin:0;word-break:break-word}"
-+".ji-m{margin:0;color:#6B655C;font-size:13px;line-height:1.7}.ji-up{display:grid;gap:8px;border-top:1px solid #EFEAE2;padding-top:12px}.ji-up>b{font-size:13px;color:#6B655C}"
++".ji-m{margin:0;color:#6B655C;font-size:13px;line-height:1.7}.ji-up{display:grid;gap:8px;align-content:start}.ji-col{display:flex;flex-direction:column;gap:22px}.ji-up>b{font-size:13px;color:#6B655C}"
 +".ji-ph{display:flex;flex-wrap:wrap;gap:10px}.ji-ph button{padding:0;border:1px solid #E4DED4;border-radius:10px;overflow:hidden;cursor:zoom-in;background:#F7F4EF;width:120px;height:90px}.ji-ph img{width:100%;height:100%;object-fit:cover;display:block}"
 +".ji-d summary{cursor:pointer;font-weight:700;color:#C4521F;list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:36px}.ji-d summary::before{content:'▸'}.ji-d[open] summary::before{content:'▾'}.ji-d summary::-webkit-details-marker{display:none}"
 +".ji-chat{display:grid;gap:8px;max-height:520px;overflow:auto;padding:12px;background:#F7F4EF;border-radius:12px;margin-top:8px}"
