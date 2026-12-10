@@ -844,7 +844,7 @@ const OPS_money=n=>'NT$ '+Math.round(n||0).toLocaleString();
 const OPS_row=c=>`<tr class="rw${c.why?' ops-late':''}" data-a="ocase:${c.id}" tabindex="0"><td class="nm" data-l="案件"><b>${esc(c.live?'前台真實送審':c.id)}</b><span>${esc(c.owner)} · ${esc(c.area)}${c.ping?` · ${c.ping} 坪`:''}</span></td><td data-l="風格">${esc(c.style||'—')}</td><td data-l="設計師" style="white-space:nowrap">${c.reviewer?esc(OPS_dzName(c.reviewer)):'<span class="note">還沒人接</span>'}</td><td data-l="目前進度"><span class="st ${OPS_SC[c.st]||'s4'}">${OPS_ST[c.st]||c.st}</span>${c.why?`<div class="ops-why">⚠ ${esc(c.why)}</div>`:''}</td><td data-l="停留" style="white-space:nowrap">${OPS_dtxt(c.age)}</td><td data-l="設計費" style="text-align:right;white-space:nowrap">${c.amt?OPS_money(c.amt):'—'}<div class="note" style="${c.pay==='付款失敗'?'color:var(--bad)':''}">${c.pay}</div></td></tr>`;
 const OPS_table=L=>L.length?`<div class="scroll"><table class="stack"><thead><tr><th>案件</th><th>風格</th><th>設計師</th><th>目前進度</th><th>停留</th><th style="text-align:right">設計費</th></tr></thead><tbody>${L.map(OPS_row).join('')}</tbody></table></div>`:'<div class="empty">沒有符合的案件。</div>';
 
-/* 營運總覽：平台每個案件走到哪、哪裡卡住、設計師負載、營收 */
+/* 營運總覽：平台每個案件走到哪、哪裡卡住、設計師接案情況、營收 */
 function OPS_dash(){const C=OPS_cases(),act=C.filter(c=>!['booked','returned'].includes(c.st)),late=C.filter(c=>c.why),D=OPS_dz(),on=D.filter(x=>x.status==='active'),apps=D.filter(x=>x.status==='pending');
   const paid=C.filter(c=>c.paid),rev=paid.reduce((s,c)=>s+(c.order?c.order.amt:c.amt),0),tok=C.reduce((s,c)=>s+c.tok,0);
   const wk=M.filter(m=>m.joined>TODAY-7*DAY).length,fmax=Math.max(1,...OPS_FLOW.map(([k])=>C.filter(c=>c.st===k).length));
@@ -853,10 +853,10 @@ function OPS_dash(){const C=OPS_cases(),act=C.filter(c=>!['booked','returned'].i
     ['pay','付款失敗',C.filter(c=>c.pay==='付款失敗').map(c=>[`<b>${esc(c.live?'前台真實送審':c.id)}</b> ${esc(c.owner)}`,`付款失敗：${esc((c.payFail||{}).msg||'')}，等屋主重新付款`,`ocase:${c.id}`,'看案件'])]];
   const tk=(TD.find(t=>t[0]===A.todoT&&t[2].length)||TD.find(t=>t[2].length)||TD[0])[0],todo=TD.find(t=>t[0]===tk)[2],TN=5,more=todo.length-TN;
   const load=on.map(x=>{const mine=C.filter(c=>c.reviewer===x.id);return {x,rv:mine.filter(c=>c.st==='reviewing').length,wip:mine.filter(c=>['paid','design'].includes(c.st)).length,done:mine.filter(c=>['quoted','booked'].includes(c.st)).length,late:mine.filter(c=>c.why).length};});
-  return `${PT('營運總覽',{desc:'平台案件走到哪一步、哪裡卡住、合作設計師負載與營收'})}
+  return `${PT('營運總覽',{desc:'平台案件走到哪一步、哪裡卡住、合作設計師接案情況與營收'})}
   <div class="kpis"><div class="kpi"><span>進行中案件</span><b>${act.length}</b><small>全部 ${C.length} 件 · 已約丈量 ${C.filter(c=>c.st==='booked').length} 件</small></div><button class="kpi kpib ${late.length?'act':''}" data-a="opsLate"><span>卡關需處理</span><b style="color:${late.length?'var(--bad)':'inherit'}">${late.length}</b><small>超過該步驟的處理天數</small></button><div class="kpi"><span>設計費營收</span><b>${OPS_money(rev)}</b><small>已付款 ${paid.length} 件</small></div><button class="kpi kpib ${apps.length?'act':''}" data-a="go:dzs"><span>合作設計師</span><b>${on.length} 位</b><small>待審核申請 ${apps.length} 位</small></button></div>
   ${(()=>{const dt=A.dashT||'todo',nTodo=TD.reduce((x,t)=>x+t[2].length,0),nLate=C.filter(c=>c.why).length;
-  const tabs=`<div class="dtabs" role="tablist" aria-label="營運總覽">${[['todo','需要運營處理',nTodo],['flow','案件進度',nLate],['load','設計師負載','']].map(([k,t,n])=>`<button role="tab" aria-selected="${k===dt}" data-a="dashT:${k}">${t}${n?`<b class="ops-cnt">${n}</b>`:''}</button>`).join('')}</div>`;
+  const tabs=`<div class="dtabs" role="tablist" aria-label="營運總覽">${[['todo','需要運營處理',nTodo],['flow','案件進度',nLate],['load','設計師接案情況','']].map(([k,t,n])=>`<button role="tab" aria-selected="${k===dt}" data-a="dashT:${k}">${t}${n?`<b class="ops-cnt">${n}</b>`:''}</button>`).join('')}</div>`;
   const todoP=`<div class="vh" style="margin-bottom:6px"><label class="ops-sel">類別<select data-todo aria-label="需要運營處理的類別">${TD.map(([k,t,L])=>`<option value="${k}" ${k===tk?'selected':''}>${t}（${L.length}）</option>`).join('')}</select></label></div>
   ${todo.length?`<ul class="ops-todo">${todo.slice(0,TN).map(([w,t,a,b])=>`<li><div>${w}<span>${t}</span></div><button class="btn ghost sm" data-a="${a}">${b}</button></li>`).join('')}</ul>${more>0?`<div class="tools" style="margin-top:10px"><button class="mlink" data-a="${tk==='case'?'opsLate':tk==='dz'?'go:dzs':'todoPay'}">還有 ${more} 筆，查看全部 →</button></div>`:''}`:'<div class="empty">這一類目前沒有要處理的事。</div>'}`;
   const flowP=`<p class="sub">每一步目前有幾件；點一列看這一步的案件</p><div class="bars">${OPS_FLOW.map(([k,t])=>{const n=C.filter(c=>c.st===k).length,l=C.filter(c=>c.st===k&&c.why).length;return `<button class="br ops-br" data-a="opsSt:${k}"><span>${t}</span><div class="tr"><i style="width:${n/fmax*100}%"></i></div><span class="n">${n}${l?`<em> · ${l} 卡關</em>`:''}</span></button>`;}).join('')}</div>`;
@@ -1346,7 +1346,7 @@ document.addEventListener('change',e=>{const t=e.target;
    格式：{v:'members', el:'元素', now:'現況', next:'改版', tag:'新增'|'改'|'移除'|'沿用'}，v 用 '*' 代表全站。 */
 const RD_SPEC={
  dash:{t:'營運總覽',r:'#dash',d:['cases','designers','orders','members'],
-  f:[['數字卡','進行中案件、卡關需處理、設計費營收、合作設計師（含待審核申請）'],['需要運營處理','卡關案件、待審核設計師、付款失敗訂單'],['案件進度','每一步的案件數與卡關數，點一列到案件管理'],['設計師負載','每位設計師審核中、製作中、已交付、卡關'],['轉換','會員、送審率、報價→付款、案件 AI 用量']],
+  f:[['數字卡','進行中案件、卡關需處理、設計費營收、合作設計師（含待審核申請）'],['需要運營處理','卡關案件、待審核設計師、付款失敗訂單'],['案件進度','每一步的案件數與卡關數，點一列到案件管理'],['設計師接案情況','每位設計師審核中、製作中、已交付、卡關'],['轉換','會員、送審率、報價→付款、案件 AI 用量']],
   rules:['卡關規則同案件管理','運營不聯絡屋主跟進；預約丈量由設計師在設計師後台確認'],
   api:['GET /admin/stats/ops']},
  ana:{t:'營運分析',r:'#ana',d:['members','generations（AI 生成）','bookings'],
