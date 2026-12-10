@@ -113,15 +113,17 @@ if(window.__report){var orig=window.__report;window.__report=function(){orig.app
 
 /* 設計師＋報價（兩欄）：報告頁與會員中心「付款紀錄」共用 */
 function twoCol(rv,d){var r=rv.rv;
-    var two='<div class="rv-two"><div style="display:flex;flex-direction:column;gap:14px">'
+    var dz='<div style="display:flex;flex-direction:column;gap:14px">'
      +'<div class="rv-row" style="flex-wrap:nowrap"><div class="rv-av">'+esc(d.name.slice(0,1))+'</div><div><span class="rv-mute" style="font-size:12.5px">負責設計師</span><div style="font:700 19px \'Noto Serif TC\',serif">'+esc(d.name)+'</div><span class="rv-mute" style="font-size:13px">'+esc(d.firm)+'・'+d.yrs+' 年經驗・杰初合作設計師</span>'+(d.intro?'<p style="margin:6px 0 0;font-size:14px;color:#4A4540">'+esc(d.intro)+'</p>':'')+'</div></div>'
      +'<div><b>確認風格</b>　'+esc(rv.style)+'</div><div><b>設計師意見</b><p style="margin:4px 0 0;font-size:15px;line-height:1.8">'+esc(r.note)+'</p></div>'
-     +(r.adjust?'<div><b>建議調整</b><p style="margin:4px 0 0;font-size:15px;line-height:1.8">'+esc(r.adjust)+'</p></div>':"")+'</div>'
-     +'<div><div class="rv-row rv-sp"><b>報價</b>'+(rv.paid?'':'<span class="rv-mute" style="font-size:13px">'+esc(r.at)+' 報價・'+r.valid+' 天內有效</span>')+'</div>'+quote(r)
+     +(r.adjust?'<div><b>建議調整</b><p style="margin:4px 0 0;font-size:15px;line-height:1.8">'+esc(r.adjust)+'</p></div>':"")+'</div>';
+    var qb='<div><div class="rv-row rv-sp"><b>報價</b>'+(rv.paid?'':'<span class="rv-mute" style="font-size:13px">'+esc(r.at)+' 報價・'+r.valid+' 天內有效</span>')+'</div>'+quote(r)
      +(rv.paid?'':'<p class="rv-mute" style="font-size:12.5px;margin-top:8px">初步報價，實際金額以現場丈量後的正式報價單為準。</p>')
      +(rv.paid?''
  :rv.accepted?'<div class="rv-ban" style="background:#E6F3EA;color:#1C4D31;margin-top:12px"><b>您已於 '+esc(rv.accepted)+' 接受報價</b>，杰初業務會聯絡您安排現場丈量。</div>'
- :'<div class="rv-row" style="margin-top:12px">'+(SHOW_BOOK?'<button class="rv-btn g" data-rv="accept">接受報價，預約丈量</button>':'')+'<button class="rv-btn" data-rv="pay">接受報價，前往付款</button></div>')+'</div></div>';
+ :'<div class="rv-row" style="margin-top:12px">'+(SHOW_BOOK?'<button class="rv-btn g" data-rv="accept">接受報價，預約丈量</button>':'')+'<button class="rv-btn" data-rv="pay">接受報價，前往付款</button></div>')+'</div>';
+    /* 已付款：報價放上面、設計師資料移到下面；未付款維持左右兩欄 */
+    var two=rv.paid?'<div style="display:flex;flex-direction:column;gap:20px">'+qb+'<div style="border-top:1px solid #E4DED4;padding-top:16px">'+dz+'</div></div>':'<div class="rv-two">'+dz+qb+'</div>';
     return two;}
 /* 設計師作品：3D 效果圖 ↔ 完工實景（設計師後台「我的公開資料」上傳 d.works；沒有時用示範圖） */
 var DEMO_WORKS={d1:[["living","客廳・中古屋翻新"],["dining","餐廳・收納整合"]],d2:[["bed","主臥・自然療癒"],["green","客廳・植物與木質"]],d3:[["green","客廳・大理石主牆"],["living","客廳・老屋改造"]]};
