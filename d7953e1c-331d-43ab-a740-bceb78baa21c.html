@@ -121,6 +121,7 @@ textarea{min-height:80px;resize:vertical}
 .steps3{display:grid;gap:14px;counter-reset:st}.steps3>div{display:grid;gap:8px;padding-left:34px;position:relative}.steps3>div::before{counter-increment:st;content:counter(st);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--deep);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
 .gal .gacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.gal .upl{position:relative;overflow:hidden;cursor:pointer}.gal .upl input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .btn:disabled,.btn[disabled]{opacity:.45;cursor:not-allowed}
+.content:has(.cwrap){max-width:1560px}.cwrap{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;align-items:start}.cmain{display:grid;gap:18px;min-width:0}.cside{position:sticky;top:18px}.cside .box{display:grid;gap:12px}.cs-h{display:flex;justify-content:space-between;align-items:baseline}.cs-big{all:unset;display:block;cursor:zoom-in;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--tint)}.cs-big img{width:100%;aspect-ratio:4/3;object-fit:contain;display:block}.cs-th{display:flex;gap:8px;flex-wrap:wrap}.cs-th button{padding:0;width:64px;height:48px;border-radius:7px;overflow:hidden;border:2px solid transparent;background:var(--tint);cursor:pointer}.cs-th button[aria-current]{border-color:var(--brass)}.cs-th img{width:100%;height:100%;object-fit:cover;display:block}.cs-empty{padding:30px 14px;text-align:center;color:var(--mute);font-size:14px;border:1px dashed var(--line);border-radius:10px}@media(max-width:1280px){.cwrap{grid-template-columns:minmax(0,1fr)}.cside{position:static}}
 .okchk{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border:1px solid var(--brass);border-radius:10px;background:color-mix(in srgb,var(--brass) 7%,transparent);font-size:14px;cursor:pointer}.okchk input{margin-top:3px}
 .works{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
 .wk{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px}.wk .info{display:grid;gap:6px;flex:1;align-content:start}
@@ -165,7 +166,7 @@ body.rd .rdn b{color:#0f2e7a}
 <div class="vsw"><b>檢視</b><div class="seg"><button data-mode="user" aria-pressed="true">使用者</button><button data-mode="rd" aria-pressed="false">RD</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script src="kb.js?v=20261210a"></script>
-<script src="intake.js?v=20261210a"></script>
+<script src="intake.js?v=20261210b"></script>
 <script>
 (function(){
 "use strict";
@@ -349,13 +350,22 @@ function pMine(me,id){if(id){var c=caseById(id);if(!c||c.reviewer!==me.id)return
    +'<div class="box">'+(L.length?'<table class="t stack"><thead><tr><th>案件</th><th>風格</th><th>狀態</th><th class="n">報價合計</th><th>最後更新</th></tr></thead><tbody>'+L.map(function(c){var r=c.rv||c.edit;return '<tr class="clk" data-go="#mine/'+c.id+'"><td><b>'+esc(c.owner)+'</b><div class="muted sm">'+(c.live?'前台送審':esc(c.id))+'・'+esc(c.area)+'</div></td><td>'+esc(c.style)+'</td><td>'+chip(c)+'</td><td class="n">'+(r&&total(r)?money(total(r)):'<span class="muted">—</span>')+'</td><td class="sm muted">'+esc((c.log||[]).slice(-1)[0]?c.log.slice(-1)[0].at:"")+'</td></tr>';}).join("")+'</tbody></table>':'<p class="muted">沒有案件。到<a href="#pool">待接案</a>接一件吧。</p>')+'</div>';}
 function quote(r){return '<table class="t"><thead><tr><th>項目</th><th class="n">數量</th><th class="n">小計</th></tr></thead><tbody>'+r.items.map(function(i){return '<tr><td>'+esc(i.n)+'<div class="muted sm">'+money(i.p)+' / '+esc(i.u)+'</div></td><td class="n">'+esc(i.q)+' '+esc(i.u)+'</td><td class="n">'+money(i.q*i.p)+'</td></tr>';}).join("")+'<tr><td colspan="2"><b>合計（含稅）</b></td><td class="n"><b>'+money(total(r))+'</b></td></tr></tbody></table>';}
 var DTAB={};
+/* 案件右側固定面板：屋主上傳的平面圖／現況照片，切到哪個分頁都看得到 */
+var CPH={};
+function photoSide(c){var P=window.JCIntake&&c.live?JCIntake.photos(D().front||{}):[],i=Math.min(CPH[c.id]||0,Math.max(0,P.length-1));
+  return '<div class="cside" role="complementary" aria-label="平面圖與現況照片"><div class="box"><div class="cs-h"><b>平面圖／現況照片</b><span class="muted sm">'+(P.length?(i+1)+' / '+P.length:'')+'</span></div>'
+   +(P.length?'<button type="button" class="cs-big" data-ji-img="'+i+'" title="點一下全螢幕放大"><img src="'+esc(P[i])+'" alt="屋主上傳的平面圖／照片 '+(i+1)+'"></button>'
+     +(P.length>1?'<div class="cs-th">'+P.map(function(u,k){return '<button type="button" data-cph="'+c.id+'|'+k+'" aria-label="看第 '+(k+1)+' 張"'+(k===i?' aria-current="true"':'')+'><img src="'+esc(u)+'" alt=""></button>';}).join("")+'</div>':'')
+     +'<p class="muted sm" style="margin:0">點大圖可以全螢幕放大。</p>'
+    :'<div class="cs-empty">屋主還沒上傳平面圖或現況照片。</div>')+'</div></div>';}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-cph]");if(!b)return;var p=b.getAttribute("data-cph").split("|");CPH[p[0]]=+p[1];var a=document.querySelector(".cside");if(a){var c=caseById(p[0]);if(c)a.outerHTML=photoSide(c);}});
 function detail(c,me){
   var top='<div class="row between">'+chip(c)+'<span class="muted sm">送出 '+esc(c.submittedAt)+'</span></div>';
   /* 屋主需求：基本資料＋房屋資訊與上傳資料＋和數位學生的對話 */
   var need='<div class="box"><dl class="kv"><dt>屋主確認風格</dt><dd><b>'+esc(c.style)+'</b></dd><dt>房屋</dt><dd>'+esc(c.area)+'・'+esc(c.house)+(c.ping?'・'+esc(c.ping)+' 坪':'')+'</dd><dt>預算</dt><dd>'+esc(c.budget)+'</dd><dt>屋主補充</dt><dd>'+(c.note?esc(c.note):'<span class="muted">（無）</span>')+'</dd>'
    +'<dt>聯絡方式</dt><dd>'+(c.paid?esc(c.owner)+'・'+esc(c.phone||"（未填）"):'<span class="muted">屋主付款後顯示</span>')+'</dd></dl></div>'
    +rdn('屋主手機在付款（paid_at）之前不回傳給設計師（個資保護）；付款後才開放。前後台沒有聊天對話：屋主付款後只能在前台選丈量時間，設計師在這裡確認或請屋主改選。')
-   +(window.JCIntake?'<div>'+JCIntake.box(c.live?(D().front||{}):JCIntake.demo({area:c.area,ping:c.ping,house:c.house,budget:c.budget,style:c.style,note:c.note,addr:c.area?c.area+"（示範地址）":""}),{hideAddr:!c.paid})+'</div>'+rdn('房屋資訊與 AI 對話來自前台 front.A（訪談＋會員中心「我的房子與需求」）、front.photo（上傳照片）、front.qa（問邱大師）。設計師付款前就看得到（估價需要），但不含手機；詳細地址（front.A.地址）付款後才回傳給設計師，付款前只顯示「已填」。示範案件為依欄位組出的示範資料。'):'');
+   +(window.JCIntake?'<div>'+JCIntake.box(c.live?(D().front||{}):JCIntake.demo({area:c.area,ping:c.ping,house:c.house,budget:c.budget,style:c.style,note:c.note,addr:c.area?c.area+"（示範地址）":""}),{hideAddr:!c.paid,noPhotos:true})+'</div>'+rdn('房屋資訊與 AI 對話來自前台 front.A（訪談＋會員中心「我的房子與需求」）、front.photo（上傳照片）、front.qa（問邱大師）。設計師付款前就看得到（估價需要），但不含手機；詳細地址（front.A.地址）付款後才回傳給設計師，付款前只顯示「已填」。示範案件為依欄位組出的示範資料。'):'');
   var hist='<div class="box"><div class="log">'+(c.log||[]).slice().reverse().map(function(l){return '<span>'+esc(l.at)+'　'+esc(l.t)+'</span>';}).join("")+'</div></div>';
   var T=[],ban="";
   if(c.status==="approved"){var r=c.rv,o=c.order||{},bw=bookWhen(c);
@@ -377,8 +387,8 @@ function detail(c,me){
     T=[["need","屋主需求",need],["quote","審核與報價",ed],["log","歷程",hist]];}
   /* 分頁：預設開第一個；切換只切換顯示，不重畫，正在填的報價不會不見 */
   var cur=DTAB[c.id];if(!T.some(function(x){return x[0]===cur;}))cur=T[0][0];
-  return top+ban+'<div class="dtabs" role="tablist">'+T.map(function(x){return '<button role="tab" data-dtab="'+x[0]+'" aria-selected="'+(x[0]===cur)+'">'+x[1]+(x[3]?'<i class="dot" aria-label="有新訊息"></i>':'')+'</button>';}).join("")+'</div>'
-   +T.map(function(x){return '<div class="dpane" role="tabpanel" data-dpane="'+x[0]+'"'+(x[0]===cur?'':' hidden')+'>'+x[2]+'</div>';}).join("")
+  return '<div class="cwrap"><div class="cmain">'+top+ban+'<div class="dtabs" role="tablist">'+T.map(function(x){return '<button role="tab" data-dtab="'+x[0]+'" aria-selected="'+(x[0]===cur)+'">'+x[1]+(x[3]?'<i class="dot" aria-label="有新訊息"></i>':'')+'</button>';}).join("")+'</div>'
+   +T.map(function(x){return '<div class="dpane" role="tabpanel" data-dpane="'+x[0]+'"'+(x[0]===cur?'':' hidden')+'>'+x[2]+'</div>';}).join("")+'</div>'+photoSide(c)+'</div>'
    +rdn('案件明細用分頁，不必一直往下滑。審核中預設開「屋主需求」；公開報價後預設開「審核與報價」。分頁只是切換顯示，填到一半的報價不會清掉。');}
 /* 付款後：設計師在這裡用 AI 產生彩色渲染圖與設計稿，自己確認過才交給屋主（屋主前台不會直接看到 AI 結果）。
    AI 用量（token）含在屋主付的設計費裡，不另外向設計師收費；c.ai 記每次用量給後台對帳。 */

@@ -17,7 +17,7 @@ function house(f,opt){opt=opt||{};var A=f.A||{},miss=[],n=0;
     return rows.length?'<div class="ji-g"><b>'+g[0]+'</b><dl>'+rows.map(function(x){return '<dt>'+x[1]+'</dt><dd>'+(x[0]==="地址"&&opt.hideAddr?'<span class="ji-lk">已填，屋主付款後顯示</span>':esc(val(A,x[0])))+'</dd>';}).join("")+'</dl></div>':'';}).filter(Boolean);
   var P=photos(f),up='<div class="ji-up"><b>上傳的平面圖／現況照片</b>'+(P.length?'<div class="ji-ph">'+P.map(function(u,i){return '<button type="button" data-ji-img="'+i+'" aria-label="放大第 '+(i+1)+' 張照片"><img src="'+esc(u)+'" alt="屋主上傳的照片 '+(i+1)+'"></button>';}).join("")+'</div>':'<p class="ji-m">屋主還沒上傳。</p>')+'</div>';
   /* 照片放在中間那欄（現況與施工限制底下），不另起一列留白 */
-  if(cells.length>=2)cells[1]='<div class="ji-col">'+cells[1]+up+'</div>';else cells.push(up);var h=cells.join("");
+  if(opt.noPhotos)up='';else if(cells.length>=2)cells[1]='<div class="ji-col">'+cells[1]+up+'</div>';else cells.push(up);var h=cells.join("");
   return '<section class="ji-box" aria-label="房屋資訊與上傳資料"><div class="ji-h"><h3>房屋資訊與上傳資料</h3><span>已填 '+n+' / '+(n+miss.length)+' 項'+(f.demo?'・示範資料':'')+'</span></div>'
    +(n?'<div class="ji-gs">'+h+'</div>':'<p class="ji-m">屋主還沒填房屋資料。</p>')
    +(miss.length?'<p class="ji-m">還沒填：'+miss.map(esc).join("、")+'</p>':'')
@@ -66,5 +66,5 @@ var c=document.createElement("style");c.textContent=
 +".ji-lb{position:fixed;inset:0;z-index:200;background:rgba(31,29,26,.8);display:flex;align-items:center;justify-content:center;padding:24px;cursor:zoom-out}.ji-lb img{max-width:100%;max-height:100%;border-radius:8px}.ji-lb button{position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;font-size:24px;cursor:pointer}"
 +"@media(max-width:520px){.ji-box{padding:16px}.ji-ai,.ji-me p{max-width:100%}}";
 document.head.appendChild(c);
-window.JCIntake={box:box,house:house,chat:chat,demo:demo};
+window.JCIntake={box:box,house:house,chat:chat,demo:demo,photos:photos};
 })();
