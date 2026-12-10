@@ -238,13 +238,13 @@ var caseById=function(id){return cases().filter(function(c){return c.id===id;})[
 function saveCase(c){var d=D();if(c.live){var r={};Object.keys(c).forEach(function(k){if(LIVE_KEYS.indexOf(k)<0)r[k]=c[k];});d.review=r;}
   else d.dcases=(d.dcases||[]).map(function(x){return x.id===c.id?c:x;});W(d);}
 var logIt=function(c,t){c.log=c.log||[];c.log.push({at:now(),t:t});};
-var stOf=function(c){return c.status==="approved"&&c.paid?(c.bookOk?"booked":c.draft?"quoted":c.rend?"design":"paid"):c.status;};
-var ST={pending:"待接案",reviewing:"審核中",approved:"已報價・等屋主付款",returned:"已退回屋主",paid:"已付款・待產生彩色圖",design:"設計稿製作中",quoted:"已交設計稿・待約丈量",booked:"已約丈量"};
+var stOf=function(c){return c.status==="approved"&&c.paid?(c.bookOk?"booked":c.rend?"quoted":"paid"):c.status;};
+var ST={pending:"待接案",reviewing:"審核中",approved:"已報價・等屋主付款",returned:"已退回屋主",paid:"已付款・待產生彩色圖",design:"設計稿製作中",quoted:"已發佈彩色渲染圖・待約丈量",booked:"已約丈量"};
 /* 屋主在前台選的丈量時間，等設計師確認（前後台沒有聊天對話，只能預約丈量時間） */
 var bookWhen=function(c){return (!c.bookOk&&c.bookReq&&c.bookReq.when)||"";};
-var needBook=function(c){return !!(c.paid&&c.draft&&bookWhen(c));};
-/* 付款後要設計師動手的案件：還沒交彩色渲染圖或設計稿 */
-var needWork=function(c){return !!(c.paid&&(!c.rend||!c.draft));};
+var needBook=function(c){return !!(c.paid&&c.rend&&bookWhen(c));};
+/* 付款後要設計師動手的案件：還沒發佈彩色渲染圖 */
+var needWork=function(c){return !!(c.paid&&!c.rend);};
 var chip=function(c){var s=stOf(c);return '<span style="white-space:nowrap"><span class="chip c-'+s+'">'+ST[s]+'</span>'+(needBook(c)?'<span class="dot" title="屋主選好丈量時間，等你確認" aria-label="屋主選好丈量時間，等你確認"></span>':'')+'</span>';};
 /* 「12/7 下午02:30」→ 可排序的數字（原型時間字串） */
 var tkey=function(t){var m=String(t||"").match(/(\d+)\/(\d+)\s*(上午|下午)?\s*(\d+):(\d+)/);if(!m)return 0;var h=+m[4]%12+(m[3]==="下午"?12:0);return ((+m[1]*31+ +m[2])*24+h)*60+ +m[5];};
@@ -338,7 +338,7 @@ function pPool(me){var P=pool();
 /* ---------- 我的案件 ---------- */
 var filt="all";
 function pMine(me,id){if(id){var c=caseById(id);if(!c||c.reviewer!==me.id)return '<div class="ban bad">這個案件不在你的名下。</div>';return detail(c,me);}
-  var M=mine(me.id),F={all:"全部",reviewing:"審核中",approved:"等屋主付款",paid:"已付款（含已約丈量）",work:"待交設計稿",booked:"已約丈量",returned:"已退回"};
+  var M=mine(me.id),F={all:"全部",reviewing:"審核中",approved:"等屋主付款",paid:"已付款（含已約丈量）",work:"待發佈彩色圖",booked:"已約丈量",returned:"已退回"};
   /* 「已付款」是累計：付過款的都算，往下走到「已約丈量」也還找得到 */
   var inF=function(c,k){return k==="all"||(k==="paid"?!!c.paid&&c.status==="approved":k==="work"?needWork(c):stOf(c)===k);};
   var L=M.filter(function(c){return inF(c,filt);});
@@ -357,8 +357,8 @@ function detail(c,me){
   var T=[],ban="";
   if(c.status==="approved"){var r=c.rv,o=c.order||{},bw=bookWhen(c);
     if(!c.paid)ban='<div class="ban info">已於 '+esc(r.at)+' 公開到屋主前台，等屋主付款設計稿費 '+money(total(r))+'。報價 '+r.valid+' 天內有效。</div>';
-    else{ban='<div class="ban ok"><b>屋主已於 '+esc(c.paid)+' 付款設計稿費 '+money(o.amt||total(r))+'</b>'+(o.no?'（訂單 '+esc(o.no)+'）':'')+'。'+(c.bookOk?'已約好現場丈量：<b>'+esc(c.bookOk.when)+'</b>（'+esc(c.bookOk.at)+' 確認）':!c.rend?'下一步：產生彩色渲染圖，確認後發佈給屋主。':!c.draft?'下一步：產生設計稿並報價，確認後發佈給屋主。':'設計稿與報價已交給屋主，等屋主選丈量時間。')+'</div>';
-      T.push(["design","設計稿",designPane(c,me)]);}
+    else{ban='<div class="ban ok"><b>屋主已於 '+esc(c.paid)+' 付款設計稿費 '+money(o.amt||total(r))+'</b>'+(o.no?'（訂單 '+esc(o.no)+'）':'')+'。'+(c.bookOk?'已約好現場丈量：<b>'+esc(c.bookOk.when)+'</b>（'+esc(c.bookOk.at)+' 確認）':!c.rend?'下一步：產生彩色渲染圖，確認後發佈給屋主。':'彩色渲染圖已發佈給屋主，等屋主選丈量時間。')+'</div>';
+      T.push(["design","彩色渲染圖與丈量",designPane(c,me)]);}
     var qbox='<div class="box" style="display:grid;gap:12px"><div><b>審核意見</b><p class="muted" style="margin-top:4px">'+esc(r.note)+'</p></div>'+(r.adjust?'<div><b>建議調整</b><p class="muted" style="margin-top:4px">'+esc(r.adjust)+'</p></div>':"")+quote(r)
      +(c.paid?'<p class="muted sm">屋主已付款，報價不能再修改。</p>':'<div class="row"><button class="btn danger" data-act="revoke">撤回並重新報價</button><span class="muted sm">撤回後屋主前台回到「等待報價中」；屋主付款後就不能撤回。</span></div>')+'</div>';
     T=T.concat([["quote","審核與報價",qbox],["need","屋主需求",need],["log","歷程",hist]]);}
@@ -399,22 +399,13 @@ function designPane(c,me){var my=c.reviewer===me.id,e=c.dEdit,rs=!!c.rend,dr=!!c
    +(rs?'<p class="muted sm" style="margin:0">你已確認，於 '+esc(c.rend.at)+' 發佈給屋主。</p>'+gal(c)
     :c.rendGen?'<p class="muted sm" style="margin:0">AI 已依屋主的需求與確認的「'+esc(c.style)+'」風格產生（'+esc(c.rendGen.at)+'）。<b>屋主還看不到</b>。請逐張檢查，需要的話單張重新產生，或上傳你修過的圖替換，確認沒問題才發佈。</p>'+gal(c,my)+(my?'<label class="okchk"><input type="checkbox" data-okfor="rendSend">我已逐張看過並完成調整：格局、比例、風格都正確，可以給屋主看</label><div class="row"><button class="btn brass" data-act="rendSend" disabled>確認無誤，發佈給屋主</button><button class="btn ghost" data-act="rendGen">重新產生</button></div>':'')
     :'<p class="muted sm" style="margin:0">用 AI 依屋主的需求產生彩色渲染圖。產生後只有你看得到，你確認沒問題才發佈給屋主。</p>'+(my?'<div class="row"><button class="btn brass" data-act="rendGen">AI 產生彩色渲染圖</button></div>':''))+'</div>';
-  var s2='<div class="box stp'+(dr?' ok':rs?'':' off')+'"><h3><i>'+(dr?'✓':'2')+'</i>設計稿與設計稿報價</h3>';
-  if(dr){var g=c.draft;s2+='<p class="muted sm" style="margin:0">你已確認，於 '+esc(g.at)+' 發佈給屋主。</p>'+[["設計概念",g.concept],["空間配置",g.plan],["材質與色彩",g.material]].map(function(x){return '<div><b>'+x[0]+'</b><p class="muted" style="margin-top:4px;white-space:pre-line">'+esc(x[1])+'</p></div>';}).join("")+'<b>設計稿報價（工程報價）</b>'+quote(c.wq);}
-  else if(!rs)s2+='<p class="muted sm" style="margin:0">彩色渲染圖確認並發佈後，才能產生設計稿。</p>';
-  else if(!e)s2+='<p class="muted sm" style="margin:0">用 AI 依屋主的需求、房屋資料與彩色渲染圖產生設計稿初稿，你再修改、填工程報價，確認後一起發佈給屋主。</p>'+(my?'<div class="row"><button class="btn brass" data-act="draftGen">AI 產生設計稿初稿</button></div>':'');
-  else s2+='<div class="ban warn">AI 初稿（'+esc(e.at)+'）。<b>屋主還看不到</b>，請修改並確認內容與報價正確後再發佈。</div>'
-   +'<label class="f">設計概念<textarea id="dC">'+esc(e.concept)+'</textarea></label><label class="f">空間配置<textarea id="dP" style="min-height:110px">'+esc(e.plan)+'</textarea></label><label class="f">材質與色彩<textarea id="dM">'+esc(e.material)+'</textarea></label>'
-   +itemsEditor(e.items).replace('>報價</b>','>設計稿報價（工程報價）</b>')+'<label class="f">報價說明（選填，屋主看得到）<textarea id="dN" style="min-height:56px" placeholder="例如：不含家具家電、冷氣">'+esc(e.note)+'</textarea></label><label class="f" style="max-width:200px">報價有效天數<input type="number" id="dV" min="1" value="'+esc(e.valid)+'"></label>'
-   +(my?'<label class="okchk"><input type="checkbox" data-okfor="draftSend">我已看過並修改 AI 初稿，設計內容與報價金額都正確</label><div class="row"><button class="btn brass" data-act="draftSend" disabled>確認無誤，發佈給屋主</button><button class="btn ghost" data-act="draftSave">先存草稿</button><button class="btn ghost" data-act="draftGen">重新產生初稿</button></div>':'');
-  s2+='</div>';
-  var bw=bookWhen(c),s3='<div class="box stp'+(c.bookOk?' ok':dr?'':' off')+'"><h3><i>'+(c.bookOk?'✓':'3')+'</i>現場丈量</h3>'
+  var bw=bookWhen(c),s3='<div class="box stp'+(c.bookOk?' ok':rs?'':' off')+'"><h3><i>'+(c.bookOk?'✓':'2')+'</i>現場丈量</h3>'
    +(c.bookOk?'<p class="muted sm" style="margin:0">已約好：<b>'+esc(c.bookOk.when)+'</b>（'+esc(c.bookOk.at)+' 確認）</p>'
-    :!dr?'<p class="muted sm" style="margin:0">設計稿發佈後，屋主才能選丈量時間。</p>'
+    :!rs?'<p class="muted sm" style="margin:0">彩色渲染圖發佈後，屋主才能選丈量時間。</p>'
     :bw?'<b>屋主想約現場丈量：'+esc(bw)+'</b><p class="muted sm" style="margin:0">'+esc(c.bookReq.at)+' 選的。確認後屋主前台會顯示「已約丈量」，屋主就不能再改時間或留話。</p>'+(my?'<div class="row"><button class="btn brass" data-act="bookOk">確認這個時間</button><button class="btn ghost" data-act="bookNo">不方便，請屋主改選</button></div>':'')
     :'<p class="muted sm" style="margin:0">等屋主在前台選丈量時間'+(c.bookNo?'（你已請屋主改選，原時間 '+esc(c.bookNo.when)+'）':'')+'。</p>')+'</div>';
-  return '<div style="display:grid;gap:14px">'+aiUse(c)+s1+s2+s3+'</div>'
-   +rdn('付款後流程：彩色渲染圖 → 設計稿與設計稿報價（工程報價）→ 現場丈量。AI 產生的結果先存在後台（rend_generated_at、draft 草稿），屋主前台看不到；設計師按「交給屋主」才寫入 rend_at／draft_at、wq（工程報價），前台才顯示。屋主在 draft_at 有值後才能選丈量時間。每次 AI 呼叫寫一筆 ai_usage（case_id, kind, tokens, at），token 成本含在設計稿費，不向設計師扣點。正式版交付時要通知屋主（LINE／簡訊）。');}
+  return '<div style="display:grid;gap:14px">'+aiUse(c)+s1+s3+'</div>'
+   +rdn('付款後流程：彩色渲染圖 → 現場丈量（設計稿與工程報價不在前台流程）。AI 產生的彩色渲染圖先存在後台（rend_generated_at），屋主前台看不到；設計師可逐張重新產生或上傳修改後的圖（rend_images[]），勾選確認後按「發佈給屋主」才寫入 rend_at，前台才顯示。屋主在 rend_at 有值後才能選丈量時間。每次 AI 呼叫寫一筆 ai_usage（case_id, kind, tokens, at），token 成本含在設計稿費，不向設計師扣點。正式版交付時要通知屋主（LINE／簡訊）。');}
 function readDraft(c){var e=c.dEdit||{};e.concept=$("#dC").value.trim();e.plan=$("#dP").value.trim();e.material=$("#dM").value.trim();e.note=$("#dN").value.trim();e.valid=Math.max(1,+$("#dV").value||30);e.items=readItems();c.dEdit=e;return e;}
 function tplFor(me,c){var T=me.tpl||[{n:"設計稿設計費（平面配置＋3D 效果圖）",q:"坪數",u:"坪",p:6000}];
   return {note:"",adjust:"",valid:me.valid||30,items:T.map(function(i){return {n:i.n,u:i.u,p:+i.p||0,q:i.q==="坪數"?(+c.ping||1):(+i.q||1)};})};}

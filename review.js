@@ -52,8 +52,8 @@ function logs(rv){return rv.log&&rv.log.length?'<div class="rv-log">'+rv.log.sli
 var SHOW_BOOK=false;
 /* 付款後：設計師在設計師後台先產生、確認彩色渲染圖與設計稿，再交給屋主（AI 用量含在屋主付的設計稿費）
    rv.rend：設計師交付彩色渲染圖；rv.draft：設計師交付設計稿；rv.wq：設計稿報價（工程報價），和設計稿一起交付 */
-var STEPS=["確認風格","設計師審核","收到報價","付款","彩色渲染圖","設計稿","設計稿報價","預約丈量"];
-var stepOf=function(rv){return rv.bookOk?8:rv.draft?7:rv.rend?5:4;};
+var STEPS=["確認風格","設計師審核","收到報價","付款","彩色渲染圖","預約丈量"];
+var stepOf=function(rv){return rv.bookOk?6:rv.rend?5:4;};
 function steps(cur,err){return '<ol class="rv-steps" aria-label="進度">'+STEPS.map(function(t,i){var c=i<cur?"done":i===cur?(err?"cur err":"cur"):"";return '<li class="'+c+'"'+(i===cur?' aria-current="step"':'')+'>'+t+'</li>';}).join("")+'</ol>';}
 window.__clientReview=function(){var box=document.getElementById("rReview");if(!box)return;loadDz();
   var sty=styleOf(),rv=get(),h="",gal=document.getElementById("rRenders");if(!sty){box.innerHTML="";return;}
@@ -80,7 +80,7 @@ window.__clientReview=function(){var box=document.getElementById("rReview");if(!
     var two=twoCol(rv,d);
     if(rv.paid){var dn=esc(d.name);
       /* 付款後：依流程把「現在要做的事」（和設計師約丈量）放最上面，報價與付款收進明細 */
-      var bk=rv.bookOk;h='<div class="rv-card">'+steps(stepOf(rv))+'<div class="rv-row rv-sp"><h3 class="rv-h">'+(bk?'已約好現場丈量：'+esc(bk.when):!rv.rend?'付款完成，'+dn+'設計師正在準備彩色渲染圖':!rv.draft?dn+'設計師正在依您的需求製作設計稿':rv.bookReq?'已送出丈量時間，等'+dn+'設計師確認':rv.bookNo?dn+'設計師請您改選丈量時間':'設計稿與報價出來了，請預約丈量')+'</h3><span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="rv-chip" style="background:#E6F3EA;color:#2F7A4F">'+(bk?'已約丈量':!rv.rend?'彩色渲染圖準備中':!rv.draft?'設計稿製作中':rv.bookReq?'等待確認丈量':'待約丈量')+'</span><a href="#member-pay" title="報價與付款明細'+(rv.order?'（訂單 '+esc(rv.order.no)+'）':'')+'" style="color:#C4521F;font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap">付款明細 ›</a></span></div>'
+      var bk=rv.bookOk;h='<div class="rv-card">'+steps(stepOf(rv))+'<div class="rv-row rv-sp"><h3 class="rv-h">'+(bk?'已約好現場丈量：'+esc(bk.when):!rv.rend?'付款完成，'+dn+'設計師正在準備彩色渲染圖':rv.bookReq?'已送出丈量時間，等'+dn+'設計師確認':rv.bookNo?dn+'設計師請您改選丈量時間':'彩色渲染圖出來了，請預約丈量')+'</h3><span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="rv-chip" style="background:#E6F3EA;color:#2F7A4F">'+(bk?'已約丈量':!rv.rend?'彩色渲染圖準備中':rv.bookReq?'等待確認丈量':'待約丈量')+'</span><a href="#member-pay" title="報價與付款明細'+(rv.order?'（訂單 '+esc(rv.order.no)+'）':'')+'" style="color:#C4521F;font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap">付款明細 ›</a></span></div>'
        +handoff(rv,d)+'</div>';}
     else h='<div class="rv-card">'+steps(rv.accepted?3:2)+'<div class="rv-row rv-sp"><h3 class="rv-h">設計師回報了：審核結果與報價</h3>'+chip("approved")+'</div>'+two+works(d)+'</div>';}
   box.innerHTML=h;};
@@ -100,10 +100,9 @@ window.__rvSummary=function(){loadDz();var D=(window.dbGet&&dbGet())||{},rv=get(
     S.ctas=[["看報價與付款","#result",1]];return S;}
   var bk=rv.bookOk;S.cur=stepOf(rv);
   if(!rv.rend){S.title="付款完成，"+d.name+"設計師正在準備彩色渲染圖";S.desc="設計師會先確認 AI 依您的需求產生的彩色渲染圖，再交給您，好了會通知您。";S.ctas=[["看進度","#result",0]];S.order=rv.order;return S;}
-  if(!rv.draft){S.title=d.name+"設計師正在製作設計稿";S.desc="彩色渲染圖已經交給您了。設計師接著依您的需求製作設計稿與報價，確認後會一起交給您。";S.ctas=[["看彩色渲染圖","#result",1]];S.order=rv.order;return S;}
-  S.title=bk?"已約好現場丈量："+bk.when:rv.bookReq?"已送出丈量時間，等"+d.name+"設計師確認":rv.bookNo?d.name+"設計師請您改選丈量時間":"設計稿與報價出來了，請預約丈量";
-  S.desc=bk?d.name+"設計師會在約好的時間到府丈量，約 1–2 小時。":rv.bookReq?"選的時間是 "+rv.bookReq.when+"，設計師確認後會通知您。確認前都可以改時間。":rv.bookNo?"原本選的 "+rv.bookNo.when+" 設計師不方便，請到報告頁再選一個時間。":"設計稿報價 "+money(total(rv.wq))+"。下一步：在報告頁選一個方便丈量的時間。";
-  S.ctas=[[bk?"看設計稿與報價":rv.bookReq?"看預約狀態":"看設計稿、預約丈量","#result",1]];S.order=rv.order;return S;};
+  S.title=bk?"已約好現場丈量："+bk.when:rv.bookReq?"已送出丈量時間，等"+d.name+"設計師確認":rv.bookNo?d.name+"設計師請您改選丈量時間":"彩色渲染圖出來了，請預約丈量";
+  S.desc=bk?d.name+"設計師會在約好的時間到府丈量，約 1–2 小時。":rv.bookReq?"選的時間是 "+rv.bookReq.when+"，設計師確認後會通知您。確認前都可以改時間。":rv.bookNo?"原本選的 "+rv.bookNo.when+" 設計師不方便，請到報告頁再選一個時間。":"下一步：在報告頁選一個方便丈量的時間。";
+  S.ctas=[[bk?"看彩色渲染圖":rv.bookReq?"看預約狀態":"看彩色渲染圖、預約丈量","#result",1]];S.order=rv.order;return S;};
 /* 屋主付款後，彩色渲染圖由設計師確認後交付；屋主不能自己重新生成 */
 window.__rvLock=function(){var rv=get();return !!(rv&&rv.paid);};
 window.__rvRendOk=function(){var rv=get();return !!(rv&&rv.paid&&rv.rend);};
@@ -122,7 +121,7 @@ function twoCol(rv,d){var r=rv.rv;
      +'<p class="rv-mute" style="font-size:12.5px;margin-top:8px">初步報價，實際金額以現場丈量後的正式報價單為準。</p>'
      +(rv.paid?'<div class="rv-ban" style="background:#E6F3EA;color:#1C4D31;margin-top:12px"><b>您已於 '+esc(rv.paid)+' 完成付款</b>'+(rv.order?'（訂單 '+esc(rv.order.no)+'，'+money(rv.order.amt)+(rv.order.method?'，'+esc(rv.order.method):'')+'）':'')+'。'+(rv.order&&rv.order.inv?'電子發票：'+esc(rv.order.inv.type==="手機條碼"?"手機條碼 "+rv.order.inv.code:rv.order.inv.type==="公司統編"?"統編 "+rv.order.inv.code:"寄到 "+rv.order.inv.email)+'。':'')+'</div>'
  :rv.accepted?'<div class="rv-ban" style="background:#E6F3EA;color:#1C4D31;margin-top:12px"><b>您已於 '+esc(rv.accepted)+' 接受報價</b>，杰初業務會聯絡您安排現場丈量。</div>'
- :'<div class="rv-row" style="margin-top:12px">'+(SHOW_BOOK?'<button class="rv-btn g" data-rv="accept">接受報價，預約丈量</button>':'')+'<button class="rv-btn" data-rv="pay">接受報價，付款取得設計稿</button></div>')+'</div></div>';
+ :'<div class="rv-row" style="margin-top:12px">'+(SHOW_BOOK?'<button class="rv-btn g" data-rv="accept">接受報價，預約丈量</button>':'')+'<button class="rv-btn" data-rv="pay">接受報價，前往付款</button></div>')+'</div></div>';
     return two;}
 /* 設計師作品：3D 效果圖 ↔ 完工實景（設計師後台「我的公開資料」上傳 d.works；沒有時用示範圖） */
 var DEMO_WORKS={d1:[["living","客廳・中古屋翻新"],["dining","餐廳・收納整合"]],d2:[["bed","主臥・自然療癒"],["green","客廳・植物與木質"]],d3:[["green","客廳・大理石主牆"],["living","客廳・老屋改造"]]};
@@ -159,17 +158,16 @@ function draftBox(rv){var g=rv.draft,q=rv.wq;
    +[["設計概念",g.concept],["空間配置",g.plan],["材質與色彩",g.material]].filter(function(x){return x[1];}).map(function(x){return '<div><b>'+x[0]+'</b><p style="margin:4px 0 0;font-size:15px;line-height:1.8;white-space:pre-line">'+esc(x[1])+'</p></div>';}).join("")
    +(q?'<div><div class="rv-row rv-sp"><b>設計稿報價（工程報價）</b><span class="rv-mute" style="font-size:13px">'+q.valid+' 天內有效</span></div>'+quote(q)+(q.note?'<p class="rv-mute" style="font-size:13px;margin-top:8px">'+esc(q.note)+'</p>':'')+'<p class="rv-mute" style="font-size:12.5px;margin-top:6px">依設計稿估算，實際金額以現場丈量後的正式報價單為準。</p></div>':'')+'</div>';}
 function handoff(rv,d){var nm=esc(d.name),known=needs(rv),bk=rv.bookOk,rq=rv.bookReq;
-  if(!rv.rend||!rv.draft){var know0='<details class="rv-more"><summary>設計師已經知道的事（'+known.length+' 項）</summary><div class="rv-sum" style="font-size:13.5px">'+known.join("")+'</div><p class="rv-mute" style="font-size:12.5px;margin-top:6px">有變動的話，到會員中心「<a href="#member-account-house" style="color:#C4521F">我的房子與需求</a>」更新，設計師看到的資料會一起更新。</p></details>';
+  if(!rv.rend){var know0='<details class="rv-more"><summary>設計師已經知道的事（'+known.length+' 項）</summary><div class="rv-sum" style="font-size:13.5px">'+known.join("")+'</div><p class="rv-mute" style="font-size:12.5px;margin-top:6px">有變動的話，到會員中心「<a href="#member-account-house" style="color:#C4521F">我的房子與需求</a>」更新，設計師看到的資料會一起更新。</p></details>';
     return '<div style="display:flex;flex-direction:column;gap:14px">'
-     +(!rv.rend?wait("設計師正在準備您的彩色渲染圖",nm+"設計師會先確認 AI 依您的需求產生的彩色渲染圖，沒問題才交給您。通常 1–3 個工作天，好了會通知您。")
-       :wait("設計師正在製作設計稿與報價",nm+"設計師依您的需求在設計師後台產生設計稿，確認後會連同設計稿報價一起交給您，接著就能預約丈量。"))
+     +wait("設計師正在準備您的彩色渲染圖",nm+"設計師會先確認並調整 AI 依您的需求產生的彩色渲染圖，沒問題才交給您。通常 1–3 個工作天，好了會通知您。")
      +know0+(rv.rend?'<div class="rv-ban" style="background:#F7F4EF;color:#1F1D1A;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><span><b>彩色圖有想調整的地方？</b><br><span class="rv-mute" style="font-size:13.5px">跟邱大師的數位學生說，它會依邱大師的理念整理好，交給設計師。</span></span><button class="rv-btn g" data-rv="adj">跟數位學生說 →</button></div>':'')+'</div>';}
   var book=bk?'<div class="rv-ban" style="background:#E6F3EA;color:#1C4D31"><b>已約好現場丈量：'+esc(bk.when)+'</b><br><span style="font-size:13.5px">'+nm+'設計師會在約好的時間到府丈量，約 1–2 小時。</span></div>'
    :rq&&!PICK_EDIT?'<div class="rv-ban" style="background:#FBF0E0;color:#1F1D1A;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><span><b>已送出丈量時間：'+esc(rq.when)+'</b><br><span class="rv-mute" style="font-size:13.5px">等'+nm+'設計師確認，確認後會通知您。確認前都可以改時間。</span></span><button class="rv-btn g" data-rv="bookedit">改時間</button></div>'
    :picker(rv,nm);
   return '<div style="display:flex;flex-direction:column;gap:14px">'
-   +'<p class="rv-mute" style="margin:0;line-height:1.8">'+nm+'設計師依您和邱大師數位學生聊出的需求，完成了量身打造的設計稿與報價。'+(bk?'接下來就等設計師到府丈量。':'下一步只要選好現場丈量的時間。')+'</p>'
-   +draftBox(rv)+book
+   +'<p class="rv-mute" style="margin:0;line-height:1.8">'+nm+'設計師依您和邱大師數位學生聊出的需求，完成了彩色渲染圖（在上方）。'+(bk?'接下來就等設計師到府丈量。':'下一步只要選好現場丈量的時間。')+'</p>'
+   +book
    +'<details class="rv-more"><summary>設計師已經知道的事（'+known.length+' 項）</summary><div class="rv-sum" style="font-size:13.5px">'+known.join("")+'</div><p class="rv-mute" style="font-size:12.5px;margin-top:6px">有變動的話，到會員中心「<a href="#member-account-house" style="color:#C4521F">我的房子與需求</a>」更新，設計師看到的資料會一起更新。</p></details>'
    /* 丈量時間經設計師確認後就不能再留話給設計師 */
    +(bk?'':'<div class="rv-ban" style="background:#F7F4EF;color:#1F1D1A;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><span><b>彩色圖有想調整的地方？</b><br><span class="rv-mute" style="font-size:13.5px">跟邱大師的數位學生說，它會依邱大師的理念整理好，交給設計師。</span></span><button class="rv-btn g" data-rv="adj">跟數位學生說 →</button></div>')+'</div>';}
@@ -208,9 +206,9 @@ document.addEventListener("click",function(e){
   if(a==="accept"){if(!rv||rv.status!=="approved")return;rv.accepted=now();logIt(rv,"屋主接受報價");put(rv);window.__clientReview();toast("已接受報價，杰初業務會聯絡您安排丈量。");return;}
   if(a==="adj"){try{sessionStorage.setItem("jc-adj","1");}catch(x){}location.hash="#consult";return;}
   if(a==="needgo"){location.hash="#member-account-house";return;}
-  if(a==="bookedit"){if(!rv||!rv.paid||!rv.draft||rv.bookOk)return;PICK_EDIT=true;window.__clientReview();var w0=document.getElementById("rvWhen");if(w0)w0.focus();return;}
+  if(a==="bookedit"){if(!rv||!rv.paid||!rv.rend||rv.bookOk)return;PICK_EDIT=true;window.__clientReview();var w0=document.getElementById("rvWhen");if(w0)w0.focus();return;}
   if(a==="bookeditx"){PICK_EDIT=false;window.__clientReview();return;}
-  if(a==="booksend"){if(!rv||!rv.paid||!rv.draft||rv.bookOk)return;var w=document.getElementById("rvWhen"),v=w&&w.value,dt=v&&new Date(v);
+  if(a==="booksend"){if(!rv||!rv.paid||!rv.rend||rv.bookOk)return;var w=document.getElementById("rvWhen"),v=w&&w.value,dt=v&&new Date(v);
     if(!v||isNaN(dt)){toast("先選日期和時間。");if(w)w.focus();return;}if(dt<new Date()){toast("請選今天以後的時間。");w.focus();return;}
     var txt=fmtW(dt),chg=!!rv.bookReq;rv.bookReq={at:now(),when:txt};delete rv.bookNo;logIt(rv,(chg?"屋主改選丈量時間：":"屋主選了丈量時間：")+txt);put(rv);PICK_EDIT=false;window.__clientReview();toast("已送出 "+txt+"，設計師確認後會通知您。");return;}
   if(a==="pay"){if(!rv||rv.status!=="approved")return;payOpen(rv);return;}
@@ -273,7 +271,7 @@ document.addEventListener("click",function(e){var t=e.target.closest("[data-pay]
     bx.querySelector(".rv-pb").innerHTML='<div class="rv-ctr" style="padding:30px 0"><div class="rv-ring" style="margin:0 auto 14px" aria-hidden="true"></div><h3 class="rv-h">付款處理中…</h3><p class="rv-mute">請不要關閉視窗</p></div>';
     setTimeout(function(){var no="JC"+new Date().toISOString().slice(2,10).replace(/-/g,"")+String(Math.floor(Math.random()*9000)+1000);
       rv.paid=now();rv.order={no:no,amt:amt,method:pn,at:rv.paid,inv:{type:iv.type,code:iv.code||"",title:iv.title||"",email:iv.email||""}};logIt(rv,"屋主付款成功（示範）："+no+"・"+pn+"・"+money(amt));put(rv);
-      bx.querySelector(".rv-pb").innerHTML='<div class="rv-ok" aria-hidden="true">✓</div><div class="rv-ctr"><h3 class="rv-h">付款成功</h3><p class="rv-mute" style="margin-top:6px">設計師會先確認 AI 產生的彩色渲染圖，再交給您；接著製作設計稿與報價，完成後就能預約丈量。每一步都會通知您。</p></div>'
+      bx.querySelector(".rv-pb").innerHTML='<div class="rv-ok" aria-hidden="true">✓</div><div class="rv-ctr"><h3 class="rv-h">付款成功</h3><p class="rv-mute" style="margin-top:6px">設計師會先確認並調整 AI 產生的彩色渲染圖，再交給您；收到後就能預約丈量。每一步都會通知您。</p></div>'
        +'<div class="rv-sum"><div><span>訂單編號</span><b>'+no+'</b></div><div><span>付款方式</span><b>'+pn+'</b></div><div><span>付款時間</span><b>'+esc(rv.paid)+'</b></div><div><span>電子發票</span><b style="text-align:right">'+esc(iv.show)+'</b></div><div class="t"><span>已付金額</span><span>'+money(amt)+'</span></div></div>'
        +'<button class="rv-btn rv-big" data-pay="done">回到報告看進度</button>';bx.querySelector('[data-pay="done"]').focus();},1400);return;}
   if(a==="done"){payClose();if(window.__report)window.__report();else window.__clientReview();var g=document.getElementById("rReview");if(g)g.scrollIntoView({behavior:"smooth",block:"start"});}});
