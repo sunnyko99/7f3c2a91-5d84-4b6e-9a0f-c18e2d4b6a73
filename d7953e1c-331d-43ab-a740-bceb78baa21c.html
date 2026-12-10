@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
 <style>
-/* 設計師後台：給外部合作設計師用的獨立後台。版型同業務後台：左側選單、上方功能標題、下方內容；手機改為上方橫向選單。 */
+/* 設計師後台：給外部合作設計師用的獨立後台。版型同運營後台：左側選單、上方功能標題、下方內容；手機改為上方橫向選單。 */
 :root{--bg:#fff;--ink:#1c2420;--mute:#5d6762;--line:#dde3de;--tint:#f1f4f1;--deep:#2f3d37;--brass:#9a7535;--good:#2e7d4f;--goodbg:#e6f3ea;--warn:#a8661b;--warnbg:#fbf0e0;--bad:#b23a2b;--badbg:#f9e7e3;--blue:#2d5f86;--bluebg:#e3ecf5;--rd:#2f6bf6}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
@@ -281,7 +281,7 @@ function render(){document.body.classList.toggle("rd",mode==="rd");
 /* ---------- 登入／申請加入 ---------- */
 function gate(me){var h='<div class="gate"><div class="card">';
   if(me&&me.status==="pending")return h+'<div class="brand" style="color:var(--deep)"><i style="background:var(--deep);color:#fff">杰</i><span><b>設計師後台</b></span></div><h1>申請已送出</h1><span class="chip c-wait">等待杰初審核</span><p class="muted">'+esc(me.name)+'（'+esc(me.firm)+'），杰初會在 3 個工作天內確認你的資料與作品，核准後就能登入接案。</p>'
-    +rdn('申請送出後在<b>業務後台「設計師管理」</b>出現待審核；核准才把 status 改為 active。下面的核准按鈕只是原型示範，正式版不在設計師後台。')
+    +rdn('申請送出後在<b>運營後台「設計師管理」</b>出現待審核；核准才把 status 改為 active。下面的核准按鈕只是原型示範，正式版不在設計師後台。')
     +'<div class="row"><button class="btn brass" data-act="demoApprove">（示範）杰初核准</button><button class="btn ghost" data-act="logout">回登入頁</button></div></div></div>';
   if(location.hash==="#join")return h+'<h1>申請成為杰初合作設計師</h1><p class="muted">送出後由杰初審核，核准後即可在設計師後台接案與報價。</p>'
     +'<div class="grid2"><label class="f">姓名<input type="text" id="jName"></label><label class="f">事務所／工作室<input type="text" id="jFirm"></label><label class="f">手機<input type="tel" id="jPhone"></label><label class="f">Email<input type="email" id="jEmail"></label><label class="f">設計年資<input type="number" id="jYrs" min="0" value="5"></label><label class="f">作品集連結<input type="text" id="jLink" placeholder="https://"></label></div>'
@@ -295,7 +295,7 @@ function gate(me){var h='<div class="gate"><div class="card">';
    +'<div class="row"><button class="btn" data-act="toast" data-t="示範：正式版用 LINE 登入">以 LINE 登入</button><button class="btn ghost" data-act="toast" data-t="示範：正式版用 Google 登入">以 Google 登入</button></div>'
    +'<p class="muted sm">原型示範：直接選一位合作設計師登入</p><div style="display:grid;gap:8px">'+act.map(function(x){return '<button class="acc" data-login="'+x.id+'"><div class="av">'+esc(x.name.slice(0,1))+'</div><div><b>'+esc(x.name)+'</b><div class="muted sm">'+esc(x.firm)+'・'+x.yrs+' 年</div></div></button>';}).join("")+'</div>'
    +'<div class="row between" style="border-top:1px solid var(--line);padding-top:14px"><span class="muted">還不是合作設計師？</span><a href="#join" class="btn brass" style="text-decoration:none">申請加入平台</a></div>'
-   +rdn('設計師帳號與屋主會員、杰初員工帳號分開（不同身分）。停用（suspended）的設計師無法登入，已接的案件由業務後台轉派。')+'</div></div>';}
+   +rdn('設計師帳號與屋主會員、杰初員工帳號分開（不同身分）。停用（suspended）的設計師無法登入，已接的案件由運營後台轉派。')+'</div></div>';}
 
 /* ---------- 兩步驟驗證：首次設定／登入驗證 ---------- */
 function mfaShell(inner){return '<div class="gate"><div class="card">'+inner+'</div></div>';}
@@ -314,8 +314,8 @@ function mfaVerify(me){var useB=location.hash==="#backup";
      :'<label class="f">打開 Google Authenticator，輸入「杰初設計師後台」的 6 位數驗證碼<input type="text" id="mCode" class="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"></label>'+(MFA_ANY?MFA_ANY_TIP:"")+demoCode(me.mfa.secret))
    +'<label class="row sm"><input type="checkbox" id="mTrust">在這台裝置 30 天內不用再輸入</label>'
    +'<div class="row"><button class="btn brass" data-act="mfaVerify">驗證</button><button class="btn ghost" data-act="logout">換帳號</button></div>'
-   +'<p class="sm">'+(useB?'<a href="#">改用驗證碼</a>':'手機不在身邊？<a href="#backup">改用備用碼</a>')+'　·　<span class="muted">都不能用時，請聯絡杰初業務重設</span></p>'
-   +rdn('登入順序：LINE／Google 登入 → 兩步驟驗證 → 進後台。「信任此裝置」正式版用 httpOnly cookie＋裝置指紋，30 天到期；設計師在帳號設定可以登出所有裝置。管理員在業務後台「設計師管理」可重設此人的兩步驟驗證。'));}
+   +'<p class="sm">'+(useB?'<a href="#">改用驗證碼</a>':'手機不在身邊？<a href="#backup">改用備用碼</a>')+'　·　<span class="muted">都不能用時，請聯絡杰初運營重設</span></p>'
+   +rdn('登入順序：LINE／Google 登入 → 兩步驟驗證 → 進後台。「信任此裝置」正式版用 httpOnly cookie＋裝置指紋，30 天到期；設計師在帳號設定可以登出所有裝置。管理員在運營後台「設計師管理」可重設此人的兩步驟驗證。'));}
 
 /* ---------- 總覽 ---------- */
 function pDash(me){var M=mine(me.id),P=pool(),rv=M.filter(function(c){return c.status==="reviewing";}),wr=M.filter(needBook),pd=M.filter(needWork);
@@ -464,15 +464,15 @@ function pAccount(me){return '<div class="box" style="display:grid;gap:14px;max-
    +'<div class="box" style="display:grid;gap:12px;max-width:640px"><div class="row between"><h2>兩步驟驗證（Google Authenticator）</h2><span class="chip c-active">已啟用</span></div><p class="muted sm">'+esc(me.mfa.at)+' 啟用・登入時需要輸入 App 上的 6 位數驗證碼。</p>'
    +(showCodes?'<div class="ban warn">請把這 10 組備用碼抄下或存在安全的地方，手機遺失時可以用來登入，每組只能用一次。這是唯一一次完整顯示。</div><div class="codes">'+me.mfa.backup.map(function(b){return '<span class="'+(b.used?"used":"")+'">'+esc(b.c)+'</span>';}).join("")+'</div>':'<p class="sm">備用碼剩 <b>'+me.mfa.backup.filter(function(b){return !b.used;}).length+'</b> / 10 組</p>')
    +'<div class="row"><button class="btn ghost sm" data-act="mfaCodes">重新產生備用碼</button><button class="btn ghost sm" data-act="mfaReset">更換手機／重新綁定</button><button class="btn ghost sm" data-act="mfaForget">登出所有信任的裝置</button></div></div>'
-   +rdn('設計師的手機與 Email 不公開給屋主，只給杰初業務聯絡用。帳號由杰初在業務後台「設計師管理」停用／啟用。兩步驟驗證為必開，不能關閉，只能重新綁定；備用碼後端只存雜湊。');}
+   +rdn('設計師的手機與 Email 不公開給屋主，只給杰初運營聯絡用。帳號由杰初在運營後台「設計師管理」停用／啟用。兩步驟驗證為必開，不能關閉，只能重新綁定；備用碼後端只存雜湊。');}
 
 /* ---------- RD 規格 ---------- */
 function pRD(){return '<div class="box spec" style="display:grid;gap:14px">'
- +'<h2>定位</h2><p>給<b>外部合作設計師</b>的獨立後台（與業務後台分開）。平台之後會陸續加入不同設計師：申請加入 → 杰初審核 → 啟用後才能登入接案。</p>'
- +'<h2>身分與權限</h2><table><thead><tr><th>身分</th><th>看得到</th><th>能做</th></tr></thead><tbody><tr><td>合作設計師（active）</td><td>待接案池（全部）＋自己是審核人的案件；屋主手機只在屋主付款後</td><td>接案、審核報價、退回、撤回（付款前）、確認或請屋主改選丈量時間（沒有聊天對話）、改自己的公開資料與報價範本</td></tr><tr><td colspan="3"><b>登入：</b>LINE／Google 登入 → <b>Google Authenticator 兩步驟驗證（必開）</b> → 進後台。第一次登入先強制設定；可用 10 組一次性備用碼；可信任裝置 30 天；管理員可在業務後台重設。</td></tr><tr><td>申請中（pending）</td><td>只看到「等待審核」</td><td>—</td></tr><tr><td>停用（suspended）</td><td>無法登入</td><td>—</td></tr><tr><td>杰初業務／管理員</td><td>（在業務後台）全部設計師與案件</td><td>核准／停用設計師、轉派案件</td></tr></tbody></table>'
+ +'<h2>定位</h2><p>給<b>外部合作設計師</b>的獨立後台（與運營後台分開）。平台之後會陸續加入不同設計師：申請加入 → 杰初審核 → 啟用後才能登入接案。</p>'
+ +'<h2>身分與權限</h2><table><thead><tr><th>身分</th><th>看得到</th><th>能做</th></tr></thead><tbody><tr><td>合作設計師（active）</td><td>待接案池（全部）＋自己是審核人的案件；屋主手機只在屋主付款後</td><td>接案、審核報價、退回、撤回（付款前）、確認或請屋主改選丈量時間（沒有聊天對話）、改自己的公開資料與報價範本</td></tr><tr><td colspan="3"><b>登入：</b>LINE／Google 登入 → <b>Google Authenticator 兩步驟驗證（必開）</b> → 進後台。第一次登入先強制設定；可用 10 組一次性備用碼；可信任裝置 30 天；管理員可在運營後台重設。</td></tr><tr><td>申請中（pending）</td><td>只看到「等待審核」</td><td>—</td></tr><tr><td>停用（suspended）</td><td>無法登入</td><td>—</td></tr><tr><td>杰初運營／管理員</td><td>（在運營後台）全部設計師與案件</td><td>核准／停用設計師、轉派案件</td></tr></tbody></table>'
  +'<h2>資料</h2><table><tbody><tr><td><code>designers</code></td><td>id, name, firm, years, intro, styles[], areas[], phone, email, line_uid, status, joined_at, quote_template[], quote_valid_days, mfa_secret（加密）, mfa_enabled_at, mfa_backup_hashes[], works[]（title, desc, space, style, img3d_url, real_url）</td></tr><tr><td><code>cases.review</code></td><td>status（pending / reviewing / approved / returned）, style, owner_note, reviewer_id, review_note, adjust_note, return_note, quote_items[]（設計稿報價，屋主付款金額＝合計）, valid_days, submitted_at, published_at, paid_at, order_no, book_requested_at, book_time（屋主選的丈量時間）, book_confirmed_at, book_declined_at（請屋主改選）, log[]</td></tr></tbody></table>'
- +'<h2>建議 API</h2><table><tbody><tr><td><code>POST /designers/apply</code></td><td>申請加入</td></tr><tr><td><code>GET /studio/pool</code></td><td>待接案（不含屋主個資）</td></tr><tr><td><code>POST /studio/cases/:id/claim</code></td><td>接案（條件更新：status=pending 才成功）</td></tr><tr><td><code>PUT /studio/cases/:id/draft</code> · <code>/approve</code> · <code>/return</code> · <code>/revoke</code></td><td>只有 reviewer 本人；revoke 限 paid_at 為空</td></tr><tr><td><code>POST /studio/cases/:id/book-confirm</code> · <code>/book-decline</code></td><td>確認丈量時間、請屋主改選（只有 reviewer 本人）。前後台沒有聊天對話，不提供訊息 API</td></tr><tr><td><code>GET/PUT /studio/me</code> · <code>/studio/me/template</code></td><td>公開資料、報價範本</td></tr><tr><td><code>POST /studio/mfa/setup</code> · <code>/mfa/enable {code}</code> · <code>/mfa/verify {code | backup_code, trust}</code> · <code>/mfa/backup-codes</code></td><td>兩步驟驗證（TOTP，RFC 6238）</td></tr><tr><td><code>PATCH /admin/designers/:id {status}</code> · <code>POST /admin/designers/:id/mfa-reset</code></td><td>業務後台核准／停用、重設兩步驟驗證</td></tr></tbody></table>'
- +'<h2>待討論</h2><ul><li>派案方式：目前是「待接案池、先接先審」；也可以改成杰初依風格／地區派案，或一案讓多位設計師各自報價給屋主比較</li><li>設計師加入條件與審核標準、是否收費或成交抽成</li><li>審核時限：接案後幾天沒報價自動釋出回池</li><li>業務後台要新增「設計師管理」頁（核准、停用、轉派）</li></ul></div>';}
+ +'<h2>建議 API</h2><table><tbody><tr><td><code>POST /designers/apply</code></td><td>申請加入</td></tr><tr><td><code>GET /studio/pool</code></td><td>待接案（不含屋主個資）</td></tr><tr><td><code>POST /studio/cases/:id/claim</code></td><td>接案（條件更新：status=pending 才成功）</td></tr><tr><td><code>PUT /studio/cases/:id/draft</code> · <code>/approve</code> · <code>/return</code> · <code>/revoke</code></td><td>只有 reviewer 本人；revoke 限 paid_at 為空</td></tr><tr><td><code>POST /studio/cases/:id/book-confirm</code> · <code>/book-decline</code></td><td>確認丈量時間、請屋主改選（只有 reviewer 本人）。前後台沒有聊天對話，不提供訊息 API</td></tr><tr><td><code>GET/PUT /studio/me</code> · <code>/studio/me/template</code></td><td>公開資料、報價範本</td></tr><tr><td><code>POST /studio/mfa/setup</code> · <code>/mfa/enable {code}</code> · <code>/mfa/verify {code | backup_code, trust}</code> · <code>/mfa/backup-codes</code></td><td>兩步驟驗證（TOTP，RFC 6238）</td></tr><tr><td><code>PATCH /admin/designers/:id {status}</code> · <code>POST /admin/designers/:id/mfa-reset</code></td><td>運營後台核准／停用、重設兩步驟驗證</td></tr></tbody></table>'
+ +'<h2>待討論</h2><ul><li>派案方式：目前是「待接案池、先接先審」；也可以改成杰初依風格／地區派案，或一案讓多位設計師各自報價給屋主比較</li><li>設計師加入條件與審核標準、是否收費或成交抽成</li><li>審核時限：接案後幾天沒報價自動釋出回池</li><li>運營後台要新增「設計師管理」頁（核准、停用、轉派）</li></ul></div>';}
 
 /* ================= 事件 ================= */
 document.addEventListener("click",function(e){var t=e.target.closest("button,[data-go]");if(!t)return;var me=dz(who()),c,a=t.dataset.act,d;
