@@ -728,7 +728,7 @@ M.filter(m=>m.status==='已成交').forEach(ensureProject);
 /* ===== 依「角色權限」決定看得到哪些頁面：選單只出現有權限的項目，沒權限的頁面導到第一個可用頁 ===== */
 const V_PERM={dash:0,ana:0,cases:0,ocase:0,dzs:0,members:0,member:0,book:0,bkv:0,feed:0,mlog:0,contracting:0,ai:5,pay:5,pov:5,styles:6};
 function VOK(v){if(['acct','roles','audit'].includes(v))return A.role==='管理員';const i=V_PERM[v];return i===undefined?true:!!can(i);}
-const V_HOME=['dash','cases','dzs','members','feed','ai','pay','styles','contracting','acct'];
+const V_HOME=['dash','cases','dzs','members','feed','ai','styles','contracting','acct'];
 function VFIRST(){return V_HOME.find(VOK)||null;}
 function NAV_FILTER(){const sd=$('side');if(!sd)return;
   sd.querySelectorAll('[data-a^="go:"],[data-a^="rail:"]').forEach(b=>{const v=b.dataset.a.split(':')[1];if(!VOK(v))b.remove();});
@@ -737,7 +737,7 @@ function NAV_GRP(v){return v==='dash'||v==='ana'?'data':['members','member','fee
 function NAV_toggle(g,home){if(A.navOpen===g){A.navOpen=null;render();return;}A.navOpen=g;if(NAV_GRP(A.view)!==g){if(g==='contract'){A.ctView='board';A.ctJob=null;}A.view=home;A.navView=home;A.edit=null;A.delAsk=false;render();scrollTo(0,0);return;}render();}
 const ICO={"cases": "M9 3h6v3H9zM7 4.5H5V21h14V4.5h-2M8 11h8M8 15h8M8 19h5", "dzs": "M3 21l1-4L16 5l3 3L7 20zM14 7l3 3M15 21h6", "dash": "M4 20V10M10 20V4M16 20v-7M22 20H2", "ai": "M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z", "members": "M16 20v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 20v-1.5a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8", "pay": "M2 6h20v12H2zM2 10h20M6 15h4", "styles": "M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 6M15.5 8.5h.01", "acct": "M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5zM9 12l2 2 4-4", "contracting": "M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"};
 const ico=(k,z=18)=>`<svg class="ico" viewBox="0 0 24 24" width="${z}" height="${z}" aria-hidden="true"><path d="${ICO[k]}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-const navBtn=([k,t,c])=>`<button class="nv ${A.view===k||(k==='pay'&&A.view==='pov')||(k==='cases'&&A.view==='ocase')?'on':''}" data-a="go:${k}"><span class="nvl">${ico(k)}${t}</span>${c?`<b>${c}</b>`:''}</button>`;
+const navBtn=([k,t,c])=>`<button class="nv ${A.view===k||(k==='cases'&&(A.view==='ocase'||A.view==='pov'))?'on':''}" data-a="go:${k}"><span class="nvl">${ico(k)}${t}</span>${c?`<b>${c}</b>`:''}</button>`;
 let SIDE_COL=false;try{SIDE_COL=localStorage.getItem('jc_admin_side')==='col';}catch(e){}
 const sideTog=col=>`<button class="sidetog" data-a="sideToggle" aria-label="${col?'展開選單':'收合選單'}" title="${col?'展開選單':'收合選單'}" aria-expanded="${col?'false':'true'}" aria-controls="side"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="${col?'M7 4l6 6-6 6':'M13 4l-6 6 6 6'}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
 const WIDE=matchMedia('(min-width:821px)');WIDE.addEventListener&&WIDE.addEventListener('change',()=>side());
@@ -745,16 +745,15 @@ function side(){const col=SIDE_COL&&WIDE.matches,app=document.querySelector('.ap
   const pend=M.filter(m=>m.booking&&m.booking.st==='待聯絡').length,newc=M.filter(m=>m.status==='新名單').length;
   if(col){const payN=PAY_ORDERS().filter(o=>o.st==='付款失敗'||o.st==='待付款').length;
     const RL=[['dash','數據總覽',['dash','ana'],ICO['dash'],''],
-      ['cases','案件管理',['cases','ocase'],ICO['cases'],OPS_flagN()],
+      ['cases','案件管理',['cases','ocase','pov'],ICO['cases'],OPS_flagN()],
       ['dzs','設計師管理',['dzs'],ICO['dzs'],OPS_appN()],
       ['ai','AI 用量與成本',['ai'],ICO['ai'],''],
       ['members','會員',['members','member','feed','mlog'],ICO['members'],''],
-      ['pay','訂單記錄',['pay','pov'],ICO['pay'],payN],
       ['styles','風格圖庫',['styles'],ICO['styles'],''],
       ['acct','帳號與權限',['acct','roles','audit'],ICO['acct'],''],
       ['contracting','工程承包（第二階段）',['contracting'],ICO['contracting'],CT_DB.jobs.length]];
     $('side').innerHTML=`<div class="siderail">${sideTog(true)}<nav class="rail" aria-label="主選單">${RL.map(([k,t,vs,d,c])=>`<button class="rl ${vs.includes(A.view)?'on':''}" data-a="rail:${k}" aria-label="${t}" data-tip="${t}"${vs.includes(A.view)?' aria-current="page"':''}>${ico(k,20)}${c?`<i>${c>99?'99+':c}</i>`:''}</button>`).join('')}</nav></div>`;return;}
-  const N=[['pay','訂單記錄',PAY_ORDERS().filter(o=>o.st==='付款失敗'||o.st==='待付款').length],['styles','風格圖庫','']];
+  const N=[['styles','風格圖庫','']];
   if(A.navView!==A.view){A.navView=A.view;A.navOpen=NAV_GRP(A.view);}
   const inData=NAV_GRP(A.view)==='data',dataOpen=A.navOpen==='data';
   const inMem=NAV_GRP(A.view)==='mem',memOpen=A.navOpen==='mem';
@@ -785,7 +784,10 @@ function OPS_seed(){const d=dbGet();let ch=false;
      rv:{note:"老屋先處理管線與防水，侘寂的礦物塗料很適合修飾老牆面。",adjust:"建議廚房改開放式，採光會好很多。",valid:30,at:"12/5 下午03:40",items:[{n:"設計稿設計費（平面配置＋3D 效果圖）",q:42,u:"坪",p:6500}]},
      log:[{at:"12/5 上午09:12",t:"屋主確認「侘寂」風格並送審"},{at:"12/5 上午11:00",t:"王澄 接案，開始審核"},{at:"12/5 下午03:40",t:"王澄 審核通過，公開報價"},{at:"12/6 下午07:20",t:"屋主付款成功：JC2612061920・NT$ 273,000"},{at:"12/7 上午10:30",t:"屋主選了丈量時間：2026/12/12 10:00"}]}];}
   if(!d.opsDemo){d.opsDemo=1;ch=true;if(!(d.designers||[]).some(x=>x.status==='pending'))d.designers=(d.designers||[]).concat([{id:'d4',name:'許若晴',firm:'晴光設計',yrs:6,phone:'0910-555-666',email:'ruo@example.com',intro:'小宅收納與親子空間。',styles:['日式北歐','自然療癒'],areas:['新北市','桃園市'],status:'pending',appliedAt:'12/9 下午03:15',link:'https://example.com/portfolio'}]);}
-  if(ch)dbSet({designers:d.designers,dcases:d.dcases,opsDemo:d.opsDemo});}
+  if(!d.opsDemo2){d.opsDemo2=1;ch=true;if(!(d.dcases||[]).some(c=>c.id==='C-1013'))d.dcases=(d.dcases||[]).concat([{id:'C-1013',owner:'林太太',phone:'0912-678-901',area:'新北市新店區',ping:28,house:'10–30 年中古屋',budget:'200–300 萬',style:'日式北歐',note:'',status:'approved',reviewer:'d2',submittedAt:'12/6 上午10:20',payFail:{no:'JC2612091405',at:'12/9 下午02:05',msg:'信用卡額度不足'},
+    rv:{note:'中古屋先確認管線，日式北歐用淺木與米白就很好看。',adjust:'',valid:30,at:'12/8 上午11:30',items:[{n:'設計稿設計費（平面配置＋3D 效果圖）',q:28,u:'坪',p:6000}]},
+    log:[{at:'12/6 上午10:20',t:'屋主確認「日式北歐」風格並送審'},{at:'12/6 下午03:00',t:'林知夏 接案，開始審核'},{at:'12/8 上午11:30',t:'林知夏 審核通過，公開報價'},{at:'12/9 下午02:05',t:'屋主付款失敗：信用卡額度不足'}]}]);}
+  if(ch)dbSet({designers:d.designers,dcases:d.dcases,opsDemo:d.opsDemo,opsDemo2:d.opsDemo2});}
 OPS_seed();
 const OPS_ST={pending:'待接案',reviewing:'設計師審核中',approved:'已報價・等屋主付款',returned:'已退回屋主',paid:'已付款・待彩色渲染圖',design:'設計稿製作中',quoted:'已交設計稿・待約丈量',booked:'已約丈量'};
 const OPS_SC={pending:'s0',reviewing:'s1',approved:'s0',returned:'s4',paid:'s1',design:'s1',quoted:'s0',booked:'s3'};
@@ -804,17 +806,18 @@ function OPS_cases(){const d=dbGet(),L=(d.dcases||[]).map(c=>Object.assign({},c)
     const waitBook=!!(c.bookReq&&!c.bookOk),lim=OPS_LIMIT[st];
     const why=waitBook&&age>2?'屋主選了丈量時間，設計師超過 2 天沒確認':lim&&age>lim?({pending:'送審超過 1 天沒有設計師接案',reviewing:'審核超過 3 天還沒報價（屋主端承諾 1–3 個工作天）',approved:'報價後超過 7 天屋主還沒付款',paid:'付款後超過 3 天還沒交彩色渲染圖',design:'超過 5 天還沒交設計稿',quoted:'交設計稿後超過 7 天屋主還沒約丈量'})[st]:'';
     const amt=c.order?c.order.amt:(c.rv&&c.rv.items||[]).reduce((s,i)=>s+(+i.q||0)*(+i.p||0),0);
-    return Object.assign(c,{st,age,why,amt,tok:(c.ai||[]).reduce((s,x)=>s+(+x.tok||0),0)});});}
+    const pay=c.paid?'已付款':c.payFail?'付款失敗':c.rv?'待付款':'未報價';
+    return Object.assign(c,{pay,st,age,why,amt,tok:(c.ai||[]).reduce((s,x)=>s+(+x.tok||0),0)});});}
 const OPS_dz=()=>dbGet().designers||[];
 const OPS_dzName=id=>{const x=OPS_dz().find(y=>y.id===id);return x?x.name:'—';};
-function OPS_save(c){const d=dbGet(),keep=['st','age','why','amt','tok'];const o={};Object.keys(c).forEach(k=>{if(!keep.includes(k))o[k]=c[k];});
+function OPS_save(c){const d=dbGet(),keep=['pay','st','age','why','amt','tok'];const o={};Object.keys(c).forEach(k=>{if(!keep.includes(k))o[k]=c[k];});
   if(c.live){const r={};Object.keys(o).forEach(k=>{if(!OPS_LIVE_KEYS.includes(k))r[k]=o[k];});dbSet({review:r});}
   else dbSet({dcases:(d.dcases||[]).map(x=>x.id===c.id?o:x)});}
 const OPS_now=()=>new Date().toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
 const OPS_flagN=()=>OPS_cases().filter(c=>c.why).length;
 const OPS_appN=()=>OPS_dz().filter(x=>x.status==='pending').length;
 const OPS_money=n=>'NT$ '+Math.round(n||0).toLocaleString();
-const OPS_row=c=>`<tr class="rw${c.why?' ops-late':''}" data-a="ocase:${c.id}" tabindex="0"><td class="nm" data-l="案件"><b>${esc(c.live?'前台真實送審':c.id)}</b><span>${esc(c.owner)} · ${esc(c.area)}${c.ping?` · ${c.ping} 坪`:''}</span></td><td data-l="風格">${esc(c.style||'—')}</td><td data-l="設計師" style="white-space:nowrap">${c.reviewer?esc(OPS_dzName(c.reviewer)):'<span class="note">還沒人接</span>'}</td><td data-l="目前進度"><span class="st ${OPS_SC[c.st]||'s4'}">${OPS_ST[c.st]||c.st}</span>${c.why?`<div class="ops-why">⚠ ${esc(c.why)}</div>`:''}</td><td data-l="停留" style="white-space:nowrap">${OPS_dtxt(c.age)}</td><td data-l="設計稿費" style="text-align:right;white-space:nowrap">${c.amt?OPS_money(c.amt):'—'}${c.paid?'<div class="note">已付款</div>':''}</td></tr>`;
+const OPS_row=c=>`<tr class="rw${c.why?' ops-late':''}" data-a="ocase:${c.id}" tabindex="0"><td class="nm" data-l="案件"><b>${esc(c.live?'前台真實送審':c.id)}</b><span>${esc(c.owner)} · ${esc(c.area)}${c.ping?` · ${c.ping} 坪`:''}</span></td><td data-l="風格">${esc(c.style||'—')}</td><td data-l="設計師" style="white-space:nowrap">${c.reviewer?esc(OPS_dzName(c.reviewer)):'<span class="note">還沒人接</span>'}</td><td data-l="目前進度"><span class="st ${OPS_SC[c.st]||'s4'}">${OPS_ST[c.st]||c.st}</span>${c.why?`<div class="ops-why">⚠ ${esc(c.why)}</div>`:''}</td><td data-l="停留" style="white-space:nowrap">${OPS_dtxt(c.age)}</td><td data-l="設計稿費" style="text-align:right;white-space:nowrap">${c.amt?OPS_money(c.amt):'—'}<div class="note" style="${c.pay==='付款失敗'?'color:var(--bad)':''}">${c.pay}</div></td></tr>`;
 const OPS_table=L=>L.length?`<div class="scroll"><table class="stack"><thead><tr><th>案件</th><th>風格</th><th>設計師</th><th>目前進度</th><th>停留</th><th style="text-align:right">設計稿費</th></tr></thead><tbody>${L.map(OPS_row).join('')}</tbody></table></div>`:'<div class="empty">沒有符合的案件。</div>';
 
 /* 營運總覽：平台每個案件走到哪、哪裡卡住、設計師負載、營收 */
@@ -823,7 +826,7 @@ function OPS_dash(){const C=OPS_cases(),act=C.filter(c=>!['booked','returned'].i
   const wk=M.filter(m=>m.joined>TODAY-7*DAY).length,fmax=Math.max(1,...OPS_FLOW.map(([k])=>C.filter(c=>c.st===k).length));
   const TD=[['case','卡關案件',late.map(c=>[`<b>${esc(c.live?'前台真實送審':c.id)}</b> ${esc(c.owner)}`,c.why,`ocase:${c.id}`,'看案件'])],
     ['dz','設計師申請',apps.map(x=>[`<b>${esc(x.name)}</b> ${esc(x.firm)}`,`申請加入平台${x.appliedAt?`（${esc(x.appliedAt)}）`:''}`,'go:dzs','審核'])],
-    ...(can(5)?[['pay','付款失敗',PAY_ORDERS().filter(o=>o.st==='付款失敗').map(o=>[`<b>${o.no}</b> ${esc(o.m.name)}`,esc(PAY_GW(o).msg),`po:${o.no}`,'看訂單'])]]:[])];
+    ['pay','付款失敗',C.filter(c=>c.pay==='付款失敗').map(c=>[`<b>${esc(c.live?'前台真實送審':c.id)}</b> ${esc(c.owner)}`,`付款失敗：${esc((c.payFail||{}).msg||'')}，等屋主重新付款`,`ocase:${c.id}`,'看案件'])]];
   const tk=(TD.find(t=>t[0]===A.todoT&&t[2].length)||TD.find(t=>t[2].length)||TD[0])[0],todo=TD.find(t=>t[0]===tk)[2],TN=5,more=todo.length-TN;
   const load=on.map(x=>{const mine=C.filter(c=>c.reviewer===x.id);return {x,rv:mine.filter(c=>c.st==='reviewing').length,wip:mine.filter(c=>['paid','design'].includes(c.st)).length,done:mine.filter(c=>['quoted','booked'].includes(c.st)).length,late:mine.filter(c=>c.why).length};});
   return `${PT('營運總覽',{desc:'平台案件走到哪一步、哪裡卡住、合作設計師負載與營收',right:`<button class="btn brass" data-a="go:cases">開啟案件管理</button>`})}
@@ -834,10 +837,11 @@ function OPS_dash(){const C=OPS_cases(),act=C.filter(c=>!['booked','returned'].i
   <div class="box"><h2>設計師負載</h2><p class="sub">審核中＝還沒報價；製作中＝已付款、還沒交設計稿</p>${load.length?`<div class="scroll"><table class="stack"><thead><tr><th>設計師</th><th class="num">審核中</th><th class="num">製作中</th><th class="num">已交付</th><th class="num">卡關</th></tr></thead><tbody>${load.map(o=>`<tr><td class="nm" data-l="設計師"><b>${esc(o.x.name)}</b><span>${esc(o.x.firm)}</span></td><td class="num" data-l="審核中">${o.rv}</td><td class="num" data-l="製作中">${o.wip}</td><td class="num" data-l="已交付">${o.done}</td><td class="num" data-l="卡關" style="${o.late?'color:var(--bad);font-weight:600':''}">${o.late}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">還沒有合作設計師。</div>'}</div></div>`;}
 
 /* 案件管理：所有屋主案件 */
-function OPS_list(){const C=OPS_cases(),f=A.osf||'',dz=A.odz||'';
-  const L=C.filter(c=>(f==='late'?c.why:!f||c.st===f)&&(!dz||c.reviewer===dz)).sort((a,b)=>(!!b.why-!!a.why)||(b.age-a.age));
+function OPS_list(){const C=OPS_cases(),f=A.osf||'',dz=A.odz||'',pf=A.opf||'';
+  const L=C.filter(c=>(f==='late'?c.why:!f||c.st===f)&&(!dz||c.reviewer===dz)&&(!pf||c.pay===pf)).sort((a,b)=>(!!b.why-!!a.why)||(b.age-a.age));
   return `${PT('案件管理',{desc:`屋主送審後的每一個案件 · ${L.length} 件符合 · 共 ${C.length} 件 · 點一列看明細、改派設計師`})}
-  <div class="tools fbar" role="search" aria-label="篩選案件"><select data-ops="osf" aria-label="進度"><option value="">進度：全部</option><option value="late" ${f==='late'?'selected':''}>⚠ 只看卡關</option>${OPS_FLOW.concat([['returned','已退回屋主']]).map(([k,t])=>`<option value="${k}" ${f===k?'selected':''}>${t}</option>`).join('')}</select><select data-ops="odz" aria-label="設計師"><option value="">設計師：全部</option>${OPS_dz().filter(x=>x.status!=='pending').map(x=>`<option value="${x.id}" ${dz===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>${f||dz?'<button class="btn ghost sm" data-a="opsClr">清除篩選</button>':''}</div>
+  <div class="tools fbar" role="search" aria-label="篩選案件"><select data-ops="osf" aria-label="進度"><option value="">進度：全部</option><option value="late" ${f==='late'?'selected':''}>⚠ 只看卡關</option>${OPS_FLOW.concat([['returned','已退回屋主']]).map(([k,t])=>`<option value="${k}" ${f===k?'selected':''}>${t}</option>`).join('')}</select><select data-ops="odz" aria-label="設計師"><option value="">設計師：全部</option>${OPS_dz().filter(x=>x.status!=='pending').map(x=>`<option value="${x.id}" ${dz===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select><select data-ops="opf" aria-label="付款"><option value="">付款：全部</option>${['未報價','待付款','已付款','付款失敗'].map(k=>`<option ${pf===k?'selected':''}>${k}</option>`).join('')}</select>${f||dz||pf?'<button class="btn ghost sm" data-a="opsClr">清除篩選</button>':''}</div>
+  <div class="kpis"><div class="kpi"><span>設計稿費營收</span><b>${OPS_money(C.filter(c=>c.paid).reduce((s,c)=>s+(c.order?c.order.amt:c.amt),0))}</b><small>已付款 ${C.filter(c=>c.paid).length} 件</small></div><button class="kpi kpib" data-a="opsPay:待付款"><span>等屋主付款</span><b>${C.filter(c=>c.pay==='待付款').length} 件</b><small>${OPS_money(C.filter(c=>c.pay==='待付款').reduce((s,c)=>s+c.amt,0))}</small></button><button class="kpi kpib ${C.some(c=>c.pay==='付款失敗')?'act':''}" data-a="opsPay:付款失敗"><span>付款失敗</span><b>${C.filter(c=>c.pay==='付款失敗').length} 件</b><small>屋主要重新付款</small></button><button class="kpi kpib ${C.some(c=>c.why)?'act':''}" data-a="opsLate"><span>卡關</span><b>${C.filter(c=>c.why).length} 件</b><small>超過該步驟的處理天數</small></button></div>
   <div class="box">${OPS_table(L)}</div>`;}
 
 function OPS_case(){const c=OPS_cases().find(x=>x.id===A.oc);if(!c)return `${PT('案件明細',{back:['← 案件管理','go:cases']})}<div class="box empty">找不到這個案件。</div>`;
@@ -850,7 +854,7 @@ function OPS_case(){const c=OPS_cases().find(x=>x.id===A.oc);if(!c)return `${PT(
   <div class="grid2"><div>
    <div class="box"><h2>設計師</h2><dl><dt>負責設計師</dt><dd>${c.reviewer?esc(OPS_dzName(c.reviewer)):'還沒有人接'}</dd></dl>
    ${canRe?`<div class="bkf"><label class="fld">${c.reviewer?'改派給':'指派給'}<select id="opsRe">${act.filter(x=>x.id!==c.reviewer).map(x=>`<option value="${x.id}">${esc(x.name)}（${esc((x.styles||[]).join('、'))}）</option>`).join('')}</select></label></div><div class="tools" style="margin-top:12px;justify-content:flex-end"><button class="btn" data-a="opsRe:${c.id}">${c.reviewer?'確定改派':'確定指派'}</button></div><p class="note" style="margin-top:8px">只有「待接案」和「審核中」可以改派；設計師報價後就不能換人。</p>`:''}</div>
-   <div class="box"><h2>報價與付款</h2>${items.length?`<dl>${items.map(i=>`<dt>${esc(i.n)}</dt><dd>${i.q} ${esc(i.u||'')} × ${OPS_money(i.p)}</dd>`).join('')}<dt>設計稿費合計</dt><dd><b>${OPS_money(c.amt)}</b>${c.rv?'':'（設計師還在填，未公開）'}</dd>${c.order?`<dt>訂單</dt><dd>${esc(c.order.no)} · ${esc(c.order.at)} 付款</dd>`:''}</dl>`:'<p class="note">設計師還沒報價。</p>'}
+   <div class="box"><h2>報價與付款</h2>${items.length?`<dl>${items.map(i=>`<dt>${esc(i.n)}</dt><dd>${i.q} ${esc(i.u||'')} × ${OPS_money(i.p)}</dd>`).join('')}<dt>設計稿費合計</dt><dd><b>${OPS_money(c.amt)}</b>${c.rv?'':'（設計師還在填，未公開）'}</dd><dt>付款</dt><dd><span class="st ${c.pay==='已付款'?'s2':c.pay==='付款失敗'?'s1':'s0'}">${c.pay}</span></dd>${c.order?`<dt>訂單</dt><dd>${esc(c.order.no)} · ${esc(c.order.at)} 付款 · 藍新</dd>`:''}</dl>${can(5)&&(PAY_ORDERS().find(o=>o.cs===c.id))?`<div class="tools" style="margin-top:10px"><button class="btn ghost sm" data-a="po:${PAY_ORDERS().find(o=>o.cs===c.id).no}">看付款明細（藍新回傳、發票、備註）</button></div>`:''}`:'<p class="note">設計師還沒報價。</p>'}
    ${c.tok?`<p class="note" style="margin-top:10px">AI 用量：${(c.ai||[]).length} 次、約 ${c.tok.toLocaleString()} token（含在設計稿費）</p>`:''}</div>
    <div class="box"><h2>內部備註</h2><p class="sub">只有運營後台看得到，屋主和設計師都看不到</p><ul class="tl ops-tl">${(c.ops||[]).slice().reverse().map(n=>`<li><time>${esc(n.at)}</time><span><b>${esc(n.who)}</b>：${esc(n.t)}</span></li>`).join('')||'<li class="note">還沒有備註。</li>'}</ul>
    ${can(3)?`<label class="fld" style="margin-top:12px">新增備註<textarea id="opsNote" rows="2" placeholder="例如：已電話提醒陳設計師，明天中午前報價"></textarea></label><div class="tools" style="margin-top:10px;justify-content:flex-end"><button class="btn" data-a="opsNote:${c.id}">存檔</button></div>`:''}</div>
@@ -870,12 +874,13 @@ function OPS_dzs(){const D=OPS_dz(),C=OPS_cases(),t=A.dzt||(OPS_appN()?'pending'
 
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const [a,v]=t.dataset.a.split(/:(.*)/s);
   if(a==='ocase'){A.oc=v;A.view='ocase';render();scrollTo(0,0);return;}
-  if(a==='opsLate'){A.osf='late';A.odz='';A.view='cases';render();scrollTo(0,0);return;}
+  if(a==='opsLate'){A.osf='late';A.odz='';A.opf='';A.view='cases';render();scrollTo(0,0);return;}
   if(a==='opsSt'){A.osf=v;A.odz='';A.view='cases';render();scrollTo(0,0);return;}
-  if(a==='opsClr'){A.osf='';A.odz='';render();return;}
+  if(a==='opsPay'){A.opf=v;A.osf='';A.odz='';A.view='cases';render();scrollTo(0,0);return;}
+  if(a==='opsClr'){A.osf='';A.odz='';A.opf='';render();return;}
   if(a==='dzt'){A.dzt=v;render();return;}
   if(a==='todoT'){A.todoT=v;render();return;}
-  if(a==='todoPay'){A.pf='付款失敗';A.view='pay';render();scrollTo(0,0);return;}
+  if(a==='todoPay'){A.opf='付款失敗';A.osf='';A.odz='';A.view='cases';render();scrollTo(0,0);return;}
   if(a==='opsRe'&&can(3)){const c=OPS_cases().find(x=>x.id===v),sel=$('opsRe');if(!c||!sel||!sel.value)return;const from=c.reviewer?OPS_dzName(c.reviewer):'';c.reviewer=sel.value;c.status='reviewing';
     (c.log=c.log||[]).push({at:OPS_now(),t:`杰初運營${from?`把案件從 ${from} 改派給`:'指派給'} ${OPS_dzName(sel.value)}`});OPS_save(c);log(`案件 ${c.id} ${from?'改派':'指派'}給 ${OPS_dzName(sel.value)}`);render();toast(`已${from?'改派':'指派'}給 ${OPS_dzName(sel.value)}`);return;}
   if(a==='opsNote'&&can(3)){const c=OPS_cases().find(x=>x.id===v),el=$('opsNote'),tx=el&&el.value.trim();if(!c||!tx){toast('請先輸入備註');return;}(c.ops=c.ops||[]).push({at:OPS_now(),who:ME().name,t:tx});OPS_save(c);el.value='';log(`案件 ${c.id} 新增內部備註`);render();toast('備註已存檔');return;}
@@ -1102,17 +1107,13 @@ function styles(){const c={};M.forEach(m=>m.styles.forEach(k=>c[k]=(c[k]||0)+1))
 /* ---------- accounts ---------- */
 /* ---------- 訂單記錄（示意，方案與金流商待討論） ---------- */
 let PAY_CACHE=null;
-function PAY_ORDERS(){if(PAY_CACHE)return PAY_CACHE;
+function PAY_ORDERS(){
   /* 只有設計稿費：每個案件設計師報價後產生一張訂單（藍新金流）。案件來的訂單＋過去的示範訂單 */
   const O=[],dig=p=>String(p||'').replace(/\D/g,'').padEnd(10,'0').slice(0,10);
-  OPS_cases().forEach(c=>{if(!c.rv&&!c.paid)return;const m={id:c.id,name:c.owner,phone:dig(c.phone),cs:c.id};
+  PAY_CACHE=null;OPS_cases().forEach(c=>{if(!c.rv&&!c.paid)return;const m={id:c.id,name:c.owner,phone:dig(c.phone),cs:c.id};
     if(c.order)O.push({no:c.order.no,m,plan:`設計稿費 · ${c.ping||'—'} 坪`,amt:c.order.amt,via:'信用卡',st:'已付款',t:OPS_t(c.order.at)||Date.now(),inv:'AB-'+String(c.order.no).slice(-8),cs:c.id});
+    else if(c.st==='approved'&&c.payFail)O.push({no:c.payFail.no||('JC'+String(c.id).replace(/\D/g,'')+'F'),m,plan:`設計稿費 · ${c.ping||'—'} 坪`,amt:c.amt,via:'信用卡',st:'付款失敗',t:OPS_t(c.payFail.at)||Date.now(),inv:'',cs:c.id,fmsg:c.payFail.msg});
     else if(c.st==='approved')O.push({no:'JC'+String(c.id).replace(/\D/g,'').padStart(4,'0')+'Q',m,plan:`設計稿費 · ${c.ping||'—'} 坪`,amt:c.amt,via:'—',st:'待付款',t:OPS_t(c.rv&&c.rv.at)||Date.now(),inv:'',cs:c.id});});
-  const PG={'20 坪以下':18,'20–30 坪':26,'30–40 坪':35,'40 坪以上':45},MT=['信用卡','信用卡','ATM 轉帳'];
-  const ST=['已付款','已付款','付款失敗','已付款','已付款','已退款','已付款','付款失敗','已付款'];let k=0;
-  M.forEach((m,i)=>{const h=(i*7919+13)%97;if(h%4)return;
-    const pg=PG[m.size]||28,rate=[5500,6000,6500][h%3],st=ST[(k++)%ST.length],t=TODAY-((h*37)%(20*24))*36e5;
-    O.push({no:'JC'+String(20261100+O.length+1).slice(-6)+String(h).padStart(2,'0'),m,plan:`設計稿費 · ${pg} 坪`,amt:pg*rate,via:MT[h%MT.length],st,t,inv:st==='已付款'||st==='已退款'?'AB-'+String(10000000+(h+11)*104729%9e6).slice(0,8):''});});
   return PAY_CACHE=O.sort((a,b)=>b.t-a.t);}
 /* ---------- 訂單明細：失敗原因（金流商回傳，示意）＋備註 ---------- */
 /* 頁面標題列（系統規劃：左 menu、上方功能標題、下方內容） */
@@ -1120,6 +1121,7 @@ function PT(title,o={}){const bk=o.back?(o.back[1].startsWith('ct:')?`data-ct="$
   return `<div class="ptitle"><div><nav class="crumb" aria-label="目前位置">${o.back?`<button class="crumb-b" ${bk}>${o.back[0]}</button><span class="crumb-s" aria-hidden="true">/</span>`:''}<h1>${title}</h1>${o.tag||''}</nav>${o.desc?`<p class="pdesc">${o.desc}</p>`:''}</div>${o.right?`<div class="ptitle-r tools">${o.right}</div>`:''}</div>`;}
 const PAY_SC={'已付款':'s2','待付款':'s0','付款失敗':'s1','已退款':'s4'};
 function PAY_GW(o){const h=parseInt(o.no.slice(-2),10)||0,tx='TX'+o.no.slice(2)+String(h*37%1000).padStart(3,'0');
+  if(o.st==='付款失敗'&&o.fmsg){const K={'信用卡額度不足':['51','請屋主確認額度後重新付款，或改用其他卡片'],'發卡銀行拒絕交易':['05','請屋主改用其他卡片，或洽發卡銀行確認']}[o.fmsg]||['—','請屋主重新付款'];return {tx,code:K[0],msg:o.fmsg,fix:K[1],at:o.t+3*6e4};}
   if(o.st==='付款失敗'){const R=o.via==='信用卡'?[['05','發卡銀行拒絕交易','請會員改用其他卡片，或洽發卡銀行確認'],['51','信用卡額度不足','請會員確認額度後重新付款，或改用其他付款方式'],['3D01','3D 驗證失敗或逾時','請會員重新付款，並在時限內完成簡訊驗證碼']]:[['ATM-EXP','超過繳費期限未轉帳','重新產生虛擬帳號給會員，或改用信用卡']];
     const k=PAY_CACHE?PAY_CACHE.filter(x=>x.st==='付款失敗').indexOf(o):0;const [code,msg,fix]=R[k%R.length];return {tx,code,msg,fix,at:o.t+3*6e4};}
   if(o.st==='待付款')return {tx,code:'—',msg:'設計師已報價，屋主還沒付款',fix:'',at:o.t};
@@ -1128,11 +1130,11 @@ function PAY_GW(o){const h=parseInt(o.no.slice(-2),10)||0,tx='TX'+o.no.slice(2)+
 function PAY_NOTES(){return dbGet().payNotes||{};}
 function pov(){const o=PAY_ORDERS().find(x=>x.no===A.po);if(!o)return '<div class="box empty">找不到這筆訂單。</div>';const m=o.m,g=PAY_GW(o),N=PAY_NOTES()[o.no]||[];
   const H=[[o.t,'建立訂單',`${o.plan} · NT$ ${o.amt.toLocaleString()} · ${o.via}`,'訂單'],[g.at,o.st==='待付款'?'等待付款':'金流商回傳',o.st==='付款失敗'?`付款失敗，${g.msg}（代碼 ${g.code}）`:g.msg,'金流'],...N.map(n=>[n.t,n.who,n.txt,'備註'])].sort((x,y)=>y[0]-x[0]);
-  return `${PT('訂單明細',{back:['← 訂單記錄','go:pay']})}
+  return `${PT('付款明細',{back:o.cs?['← 案件明細','ocase:'+o.cs]:['← 案件管理','go:cases']})}
   <div class="box ohead"><div><div class="ono">${o.no}<span class="st ${PAY_SC[o.st]}">${o.st}</span></div><p class="note">${esc(m.name)}（${m.id}） · ${o.plan} · NT$ ${o.amt.toLocaleString()} · ${fmtT(o.t)} 建立</p></div>${o.cs?`<button class="mlink" data-a="ocase:${o.cs}">看案件 →</button>`:`<button class="mlink" data-a="open:${m.id}">查看會員資料 →</button>`}</div>
   <div class="bkgrid"><div class="bkmain">
   ${o.st==='付款失敗'?`<div class="box payfail"><h2>付款失敗原因</h2><p class="pfmsg">${esc(g.msg)}</p><dl><dt>回應代碼</dt><dd>${g.code}</dd><dt>回傳時間</dt><dd>${fmtT(g.at)}</dd><dt>建議處理</dt><dd>${esc(g.fix)}</dd></dl><p class="note" style="margin-top:10px">付款失敗的訂單已失效，案件停在「等屋主付款」；屋主重新付款會產生新訂單。</p></div>`:''}
-  <div class="box bkup"><h2>備註</h2>${can(5)?`<label class="fld">新增備註<textarea id="pon" rows="3" placeholder="例如：已 LINE 通知會員改用其他卡片，會員說今晚重新付款"></textarea></label><div class="tools" style="margin-top:12px;justify-content:flex-end"><button class="btn" data-a="posave:${o.no}" style="min-width:120px">存檔</button></div>`:'<p class="note">目前身分只能查看。</p>'}</div>
+  <div class="box bkup"><h2>備註</h2>${can(5)?`<label class="fld">新增備註<textarea id="pon" rows="3" placeholder="例如：已 LINE 通知屋主改用其他卡片，屋主說今晚重新付款"></textarea></label><div class="tools" style="margin-top:12px;justify-content:flex-end"><button class="btn" data-a="posave:${o.no}" style="min-width:120px">存檔</button></div>`:'<p class="note">目前身分只能查看。</p>'}</div>
   <div class="box"><h2>處理歷程</h2><ul class="tl">${H.map(([t,w,x,k])=>`<li><time>${fmtT(t)}</time><span><span class="tg">${k}</span>${k==='備註'?`<b>${esc(w)}</b>：${esc(x)}`:`<b>${esc(w)}</b>${x?`：${esc(x)}`:''}`}</span></li>`).join('')}</ul></div></div>
   <div class="box bkinfo" role="complementary" aria-label="訂單資訊"><h3>屋主</h3><dl><dt>姓名</dt><dd>${esc(m.name)}</dd><dt>手機</dt><dd>${maskP(m.phone)}</dd><dt>${o.cs?'案件':'會員編號'}</dt><dd>${m.id}</dd></dl><h3>訂單</h3><dl><dt>訂單編號</dt><dd>${o.no}</dd><dt>項目</dt><dd>${o.plan}</dd><dt>金額</dt><dd>NT$ ${o.amt.toLocaleString()}</dd><dt>付款方式</dt><dd>${o.via}</dd><dt>狀態</dt><dd><span class="st ${PAY_SC[o.st]}">${o.st}</span></dd><dt>電子發票</dt><dd>${o.inv||'—'}</dd><dt>建立時間</dt><dd>${fmtT(o.t)}</dd></dl><h3>金流商回傳</h3><dl><dt>交易序號</dt><dd>${g.tx}</dd><dt>回應代碼</dt><dd>${g.code}</dd><dt>訊息</dt><dd>${esc(g.msg)}</dd></dl></div></div>`;}
 function pay(){if(!can(5))return '<div class="box empty">目前身分不能查看訂單記錄。</div>';
@@ -1148,9 +1150,9 @@ function pay(){if(!can(5))return '<div class="box empty">目前身分不能查�
   <div class="grid2 rdn rdbox"><div class="box"><h2>待討論事項</h2><p class="sub">定案後再接上真正的金流商</p><ul style="margin:8px 0 0;padding-left:20px;line-height:1.9"><li>設計稿費計價：每坪單價由設計師填，或平台訂上下限</li><li>藍新帳號由杰初或新達申請</li><li>電子發票開立方式</li><li>平台抽成與撥款給設計師的時間</li><li>退款規則（設計師尚未交付時）</li></ul></div>
   <div class="box"><h2>開通規則</h2><p class="sub">避免付款結果被偽造或漏接</p><ul style="margin:8px 0 0;padding-left:20px;line-height:1.9"><li>藍新 Notify 回傳、後台核對簽章、金額與訂單號後才算已付款</li><li>已付款才通知設計師開始做彩色渲染圖與設計稿</li><li>付款失敗或逾時：訂單失效，案件停在「等屋主付款」</li><li>退款：作廢或折讓發票，案件標記取消</li></ul></div></div>`;}
 
-const AC_P=[['看會員與案件','會員名單、會員明細、會員紀錄、案件管理、設計師管理（姓名、房屋、預算、風格）'],['看完整手機','完整手機號碼（沒有這項會顯示 0912-***-678）'],['匯出名單','依篩選結果匯出會員 CSV'],['改會員與案件','編輯會員資料、改派案件、寫案件備註、核准／停用設計師'],['管理風格圖庫','風格上下架、上傳與審核預設線稿'],['看訂單與 AI 成本','訂單記錄（設計稿費）、AI 用量與成本'],['看風格圖庫','風格與預設線稿（只能看）']];
+const AC_P=[['看會員與案件','會員名單、會員明細、會員紀錄、案件管理、設計師管理（姓名、房屋、預算、風格）'],['看完整手機','完整手機號碼（沒有這項會顯示 0912-***-678）'],['匯出名單','依篩選結果匯出會員 CSV'],['改會員與案件','編輯會員資料、改派案件、寫案件備註、核准／停用設計師'],['管理風格圖庫','風格上下架、上傳與審核預設線稿'],['看付款與 AI 成本','案件的付款明細（藍新回傳、發票）、AI 用量與成本'],['看風格圖庫','風格與預設線稿（只能看）']];
 const AC_K=['看','看','匯出','改','管理','看','看'];
-const AC_G=[['會員與案件',[0,3,1,2]],['風格圖庫',[6,4]],['訂單與 AI 成本',[5]]];
+const AC_G=[['會員與案件',[0,3,1,2]],['風格圖庫',[6,4]],['付款與 AI 成本',[5]]];
 const AC_DEP={1:0,2:0,3:0,4:6};/* 開「改／匯出／完整手機」會一併開「看會員與案件」；開「管理風格圖庫」會一併開「看風格圖庫」 */
 function AC_set(p,j,on){p[j]=on?1:0;if(on&&AC_DEP[j]!==undefined)p[AC_DEP[j]]=1;if(!on)Object.keys(AC_DEP).forEach(k=>{if(AC_DEP[k]===j)p[+k]=0;});return p;}
 const AC_admins=()=>STAFF.filter(x=>x[1]==='管理員'&&x[3]!==0).length;
@@ -1320,7 +1322,7 @@ const RD_SPEC={
   f:[['轉換漏斗','訪客 → 註冊 → 完成房屋資料 → 生成第一張 → 生成平面圖 → 預約'],['30 天趨勢','每日註冊與生成數（canvas 繪製）'],['風格 / 預算分布','依 member.styles、member.budget 統計']],
   rules:['訪客數目前為示意（會員數 × 3.6），正式版接 GA / 自有追蹤','趨勢圖寬度隨容器重繪'],
   api:['GET /admin/stats/funnel?days=30','GET /admin/stats/daily?from=&to=']},
- ai:{t:'AI 用量與成本',r:'#ai',perm:'看訂單與 AI 成本（管理員、運營）',d:['cases.ai（設計師產生彩色渲染圖／設計稿的紀錄）','chat_logs（數位學生對話）'],
+ ai:{t:'AI 用量與成本',r:'#ai',perm:'看付款與 AI 成本（管理員、運營）',d:['cases.ai（設計師產生彩色渲染圖／設計稿的紀錄）','chat_logs（數位學生對話）'],
   f:[['案件 AI 成本','rend、draft 次數與 token × 單價'],['佔設計稿費','已付款案件的 AI 成本 ÷ 設計稿費'],['數位學生對話','免費會員對話題數 × 每題 token'],['各案件用量','案件、設計師、次數、token、成本、佔比']],
   rules:['無權限顯示「目前身分不能查看 AI 成本」','沒有點數：免費會員只看預設範例圖，AI 圖只由設計師在付款後產生','單價為假設值，PoC 實測後更新'],
   api:['GET /admin/ai/usage','GET /admin/ai/cases']},
@@ -1337,7 +1339,7 @@ const RD_SPEC={
   rules:['事件由前台行為產生（frontEv），依時間新到舊','點事件可進入該會員的紀錄頁'],
   api:['GET /admin/events?q=&type=&range=']},
  mlog:{t:'單一會員紀錄',r:'#member/:id/log',d:['events'],f:[['類型篩選','同會員紀錄']],rules:['只列這位會員的前台事件'],api:['GET /admin/members/:id/events?type=']},
- pay:{t:'訂單記錄',r:'#pay',perm:'看訂單與 AI 成本（管理員、運營）',d:['orders（設計稿費）','payments（藍新回傳）','invoices'],
+ pay:{t:'訂單記錄',r:'#pay',perm:'看付款與 AI 成本（管理員、運營）',d:['orders（設計稿費）','payments（藍新回傳）','invoices'],
   f:[['摘要','設計稿費營收、平均每件、待處理（待付款＋付款失敗）、已退款'],['訂單欄位','訂單編號、屋主（案件）、項目、金額、付款方式、狀態、發票、時間'],['狀態','已付款 / 待付款 / 付款失敗 / 已退款']],
   rules:['設計師報價公開後建立待付款訂單','藍新 Notify 驗簽、金額、訂單號後才改為已付款，並通知設計師開始製作','目前只有設計稿費，沒有月費、年費、點數包'],
   api:['GET /admin/orders?st=','POST /payments/newebpay/notify']},
@@ -1349,9 +1351,9 @@ const RD_SPEC={
   f:[['風格卡','名稱、英文名、說明、選過人數與比例、上下架開關'],['預設線稿','每個風格 × 空間一張黑白線稿：缺圖 / 待審 / 已上架']],
   rules:['下架後前台不再顯示該風格','上傳線稿先進「待審」，審核後才上架給免費會員看','上傳圖片前端壓縮至寬 640px'],
   api:['GET /admin/styles','PATCH /admin/styles/:key {enabled}','POST /admin/sketches（multipart）','PATCH /admin/sketches/:id {st}']},
- roles:{t:'角色權限',r:'#roles',perm:'查看：所有角色；勾選權限：管理員',d:['roles（運營、設計師的 6 項權限，管理員固定全開）'],f:[['權限表','看會員與案件、看完整手機、匯出名單、改會員與案件、管理風格圖庫、看訂單與 AI 成本'],['各角色看得到的資料','依勾選即時列出可看與不可看的資料']],rules:['勾選後立即生效並存檔，寫入操作紀錄','沒有「看會員與案件」時，會員相關頁面顯示「目前身分不能查看會員資料」','沒有「看完整手機」時手機中間遮罩'],api:['GET /admin/roles','PUT /admin/roles/:role {perms}']},
+ roles:{t:'角色權限',r:'#roles',perm:'查看：所有角色；勾選權限：管理員',d:['roles（運營、設計師的 6 項權限，管理員固定全開）'],f:[['權限表','看會員與案件、看完整手機、匯出名單、改會員與案件、管理風格圖庫、看付款與 AI 成本'],['各角色看得到的資料','依勾選即時列出可看與不可看的資料']],rules:['勾選後立即生效並存檔，寫入操作紀錄','沒有「看會員與案件」時，會員相關頁面顯示「目前身分不能查看會員資料」','沒有「看完整手機」時手機中間遮罩'],api:['GET /admin/roles','PUT /admin/roles/:role {perms}']},
  acct:{t:'後台人員',r:'#acct',perm:'查看：所有角色；新增人員、改角色、停用：管理員',d:['staff（姓名、帳號、角色、啟用）'],
-  f:[['後台人員','姓名、角色、帳號'],['權限矩陣','看會員與案件 / 看完整手機 / 匯出名單 / 改會員與案件 / 管理風格圖庫 / 看訂單與 AI 成本']],
+  f:[['後台人員','姓名、角色、帳號'],['權限矩陣','看會員與案件 / 看完整手機 / 匯出名單 / 改會員與案件 / 管理風格圖庫 / 看付款與 AI 成本']],
   rules:['角色：管理員、運營、設計師（外部合作）','後台需登入；登入帳號決定角色與權限（示範版不檢查密碼）'],
   api:['GET /admin/staff','GET /admin/roles']},
  audit:{t:'操作紀錄',r:'#audit',d:['audit_logs','edlog','bhist'],
@@ -1383,11 +1385,11 @@ RDKit.init({key:'admin',label:'後台檢視',
   desc:'互動原型＋各頁規格（路由、資料、欄位、規則、權限、建議 API）＋資料模型、狀態流程與改版對照。使用者看「使用者」版的實際畫面；RD 看這份文件。',
   meta:['版型：左側選單＋上方功能標題列＋下方內容','角色：管理員 · 運營 · 設計師（外部合作）','原型資料：瀏覽器 localStorage（'+esc(window.STORE||'')+'）','第一階段 · 規劃中'],
   spec:RD_SPEC,changes:RD_CHANGES,permDefault:'所有後台角色',
-  groups:[['營運總覽',['dash','ana']],['案件與設計師',['cases','ocase','dzs']],['AI',['ai']],['會員',['members','member','feed','mlog']],['訂單',['pay','pov']],['風格圖庫',['styles']],['帳號與權限',['acct','roles','audit']],['工程承包',['contracting']]],
-  openable:['dash','ana','cases','dzs','members','feed','ai','pay','styles','acct','roles','audit','contracting'],
+  groups:[['營運總覽',['dash','ana']],['案件與設計師',['cases','ocase','pov','dzs']],['AI',['ai']],['會員',['members','member','feed','mlog']],['風格圖庫',['styles']],['帳號與權限',['acct','roles','audit']],['工程承包',['contracting']]],
+  openable:['dash','ana','cases','dzs','members','feed','ai','styles','acct','roles','audit','contracting'],
   frameHash:v=>'#'+v,current:()=>A.view,
-  sections:(K,from)=>{const PL=['看會員與案件','看完整手機','匯出名單','改會員與案件','管理風格圖庫','看訂單與 AI 成本'],file=location.pathname.split('/').pop();
-    const G=[['營運總覽',['dash','ana']],['案件與設計師',['cases','ocase','dzs']],['AI',['ai']],['會員',['members','member','feed','mlog']],['訂單',['pay','pov']],['風格圖庫',['styles']],['帳號與權限',['acct','roles','audit']],['工程承包',['contracting']]];
+  sections:(K,from)=>{const PL=['看會員與案件','看完整手機','匯出名單','改會員與案件','管理風格圖庫','看付款與 AI 成本'],file=location.pathname.split('/').pop();
+    const G=[['營運總覽',['dash','ana']],['案件與設計師',['cases','ocase','pov','dzs']],['AI',['ai']],['會員',['members','member','feed','mlog']],['風格圖庫',['styles']],['帳號與權限',['acct','roles','audit']],['工程承包',['contracting']]];
     const all=G.flatMap(([g,vs])=>vs.map(v=>[g,v]));
     return [
     {id:'s1',t:'交付物與如何使用',html:`<table><thead><tr><th>項目</th><th>說明</th></tr></thead><tbody>
@@ -1398,7 +1400,7 @@ RDKit.init({key:'admin',label:'後台檢視',
       <tr><td><code>kb.js</code></td><td>三端共用的資料存取（dbGet / dbSet）與邱大師題庫</td></tr></tbody></table>`},
     {id:'routes',t:'頁面清單與路由',html:`<table><thead><tr><th>選單</th><th>頁面</th><th>view</th><th>路由</th><th>權限</th></tr></thead><tbody>${all.map(([g,v])=>`<tr><td>${g}</td><td><a href="#rd-${v}" style="color:inherit">${RD_SPEC[v].t}</a></td><td><code>${v}</code></td><td>${esc(RD_SPEC[v].r)}</td><td>${RD_SPEC[v].perm||'所有角色'}</td></tr>`).join('')}</tbody></table>
       <div class="note2">明細頁（會員、預約、訂單）目前以狀態切換，正式版建議改成帶 ID 的路由。</div>`},
-    {id:'pages',t:'各頁規格',html:K.pages({spec:RD_SPEC,changes:RD_CHANGES,groups:G,openable:['dash','ana','cases','dzs','members','feed','ai','pay','styles','acct','roles','audit','contracting'],permDefault:'所有後台角色'},from)},
+    {id:'pages',t:'各頁規格',html:K.pages({spec:RD_SPEC,changes:RD_CHANGES,groups:G,openable:['dash','ana','cases','dzs','members','feed','ai','styles','acct','roles','audit','contracting'],permDefault:'所有後台角色'},from)},
     {id:'model',t:'資料模型',html:`<table><thead><tr><th>資料</th><th>主要欄位</th><th>說明</th></tr></thead><tbody>
       <tr><td><code>member</code></td><td>id、name、phone、via（LINE / Google / 手機）、mkt、joined、house、size、budget、movein、city、styles[]、tone、answers[]、status、owner、last</td><td>屋主前台註冊與問答產生；後台可修正房屋與預算欄位</td></tr>
       <tr><td><code>generation</code></td><td>k（風格）、tone、seed、liked、saved、plan、flip、t</td><td>每次 AI 生成一筆；免費看預設線稿、付點數才生彩色圖</td></tr>
@@ -1432,7 +1434,7 @@ document.addEventListener('change',e=>{const t=e.target;if(A.role!=='管理員')
   if(t.dataset.acrole!==undefined){const s=STAFF[+t.dataset.acrole];if(!s)return;const from=s[1];if(from==='管理員'&&t.value!=='管理員'&&s[3]!==0&&AC_admins()<=1){t.value=from;toast('至少要保留一位啟用中的管理員');return;}s[1]=t.value;s[4]=null;AC_save();log(`把 ${s[0]} 的角色從「${from}」改為「${t.value}」，權限套用角色預設`);render();toast(`${s[0]} 改為「${t.value}」，權限已套用預設`);}
   if(t.dataset.pp){const [i,j]=t.dataset.pp.split('|').map(Number),s=STAFF[i];if(!s||s[1]==='管理員')return;const p=AC_set(PP(s).slice(),j,t.checked);s[4]=p;AC_save();log(`${t.checked?'開啟':'關閉'} ${s[0]} 的「${AC_P[j][0]}」權限`);render();toast(`${s[0]}：${t.checked?'可以':'不能'}${AC_P[j][0]}`);}
   if(t.dataset.perm){const [r,i]=t.dataset.perm.split('|');if(r==='管理員')return;AC_set(PERM[r],+i,t.checked);AC_save();log(`${t.checked?'開啟':'關閉'}「${r}」的「${AC_P[+i][0]}」權限`);render();toast(`「${r}」${t.checked?'可以':'不能'}${AC_P[+i][0]}`);}});
-function fromHash(){const h=location.hash.slice(1);if(['dash','ana','cases','dzs','members','feed','ai','pay','styles','acct','roles','audit'].includes(h)){A.view=h;return true;}if(h==='contracting'){A.view='contracting';A.ctView='board';return true;}return false;}
+function fromHash(){const h=location.hash.slice(1);if(h==='pay'){A.view='cases';return true;}if(['dash','ana','cases','dzs','members','feed','ai','styles','acct','roles','audit'].includes(h)){A.view=h;return true;}if(h==='contracting'){A.view='contracting';A.ctView='board';return true;}return false;}
 
 /* ===== 手機：抽屜選單 ===== */
 {const app=document.querySelector('.app'),btn=document.querySelector('#mbar [data-mnav]');
