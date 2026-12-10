@@ -506,7 +506,7 @@ function CRM_save(m,note){const d=dbGet(),C=d.crm||{},k=CRM_KEY(m),o=C[k]||{};
   if(m.live&&d.case&&m.booking&&(d.case.st||'待聯絡')!==m.booking.st){const c=d.case;c.st=m.booking.st;(c.hist=c.hist||[]).push({st:c.st,t:Date.now()});patch.case=c;}
   dbSet(patch);}
 const VIS=Math.round(M.length*3.6);
-let quota=3; /* 註冊贈送點數：免費會員只看預設線稿，用點數才會試生 AI 彩色圖 */const off=new Set();const LOG=[{t:TODAY-2*36e5,who:'Amy 林',act:'匯出會員名單（篩選：預算 151–200 萬，18 筆）'},{t:TODAY-DAY-5*36e5,who:'Kevin 陳',act:'查看會員 '+M[3].id+' 詳細資料'}];
+let quota=3; /* 註冊贈送點數：免費會員只看預設範例圖，用點數才會試生 AI 彩色圖 */const off=new Set();const LOG=[{t:TODAY-2*36e5,who:'Amy 林',act:'匯出會員名單（篩選：預算 151–200 萬，18 筆）'},{t:TODAY-DAY-5*36e5,who:'Kevin 陳',act:'查看會員 '+M[3].id+' 詳細資料'}];
 const STAFF=[['Sunny','管理員','sunny@jiechu.tw',1],['Amy 林','運營','amy@jiechu.tw',1],['Kevin 陳','運營','kevin@jiechu.tw',1]];
 /* 設計師有自己的設計師後台，不登入運營後台 */
 const PERM={'管理員':[1,1,1,1,1,1,1],'運營':[1,1,1,1,0,1,1]};
@@ -732,8 +732,8 @@ const V_HOME=['dash','cases','dzs','members','feed','ai','styles','contracting',
 function VFIRST(){return V_HOME.find(VOK)||null;}
 function NAV_FILTER(){const sd=$('side');if(!sd)return;
   sd.querySelectorAll('[data-a^="go:"],[data-a^="rail:"]').forEach(b=>{const v=b.dataset.a.split(':')[1];if(!VOK(v))b.remove();});
-  [['dataToggle','dash','dataSub'],['memToggle','members','memSub'],['acctToggle','acct','acctSub'],['contractToggle','contracting','contractSub']].forEach(([a,v,sub])=>{if(VOK(v))return;const t=sd.querySelector(`[data-a="${a}"]`);if(t)(t.closest('.navgroup')||t).remove();const su=$(sub);if(su)su.remove();});}
-function NAV_GRP(v){return v==='dash'||v==='ana'?'data':['members','member','feed','mlog'].includes(v)?'mem':['acct','roles','audit'].includes(v)?'acct':v==='contracting'?'contract':null;}
+  [['dataToggle','dash','dataSub'],['memToggle','members','memSub'],['contentToggle','styles','contentSub'],['acctToggle','acct','acctSub'],['contractToggle','contracting','contractSub']].forEach(([a,v,sub])=>{if(VOK(v))return;const t=sd.querySelector(`[data-a="${a}"]`);if(t)(t.closest('.navgroup')||t).remove();const su=$(sub);if(su)su.remove();});}
+function NAV_GRP(v){return v==='dash'||v==='ana'?'data':['members','member','feed','mlog'].includes(v)?'mem':['acct','roles','audit'].includes(v)?'acct':v==='styles'?'content':v==='contracting'?'contract':null;}
 function NAV_toggle(g,home){if(A.navOpen===g){A.navOpen=null;render();return;}A.navOpen=g;if(NAV_GRP(A.view)!==g){if(g==='contract'){A.ctView='board';A.ctJob=null;}A.view=home;A.navView=home;A.edit=null;A.delAsk=false;render();scrollTo(0,0);return;}render();}
 const ICO={"cases": "M9 3h6v3H9zM7 4.5H5V21h14V4.5h-2M8 11h8M8 15h8M8 19h5", "dzs": "M3 21l1-4L16 5l3 3L7 20zM14 7l3 3M15 21h6", "dash": "M4 20V10M10 20V4M16 20v-7M22 20H2", "ai": "M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z", "members": "M16 20v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 20v-1.5a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8", "pay": "M2 6h20v12H2zM2 10h20M6 15h4", "styles": "M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 6M15.5 8.5h.01", "acct": "M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5zM9 12l2 2 4-4", "contracting": "M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"};
 const ico=(k,z=18)=>`<svg class="ico" viewBox="0 0 24 24" width="${z}" height="${z}" aria-hidden="true"><path d="${ICO[k]}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -747,9 +747,9 @@ function side(){const col=SIDE_COL&&WIDE.matches,app=document.querySelector('.ap
     const RL=[['dash','數據總覽',['dash','ana'],ICO['dash'],''],
       ['cases','案件管理',['cases','ocase','pov'],ICO['cases'],OPS_flagN()],
       ['dzs','設計師管理',['dzs'],ICO['dzs'],OPS_appN()],
-      ['ai','AI 用量與成本',['ai'],ICO['ai'],''],
       ['members','會員',['members','member','feed','mlog'],ICO['members'],''],
-      ['styles','風格圖庫',['styles'],ICO['styles'],''],
+      ['ai','AI 用量與成本',['ai'],ICO['ai'],''],
+      ['styles','前台內容：風格與範例圖',['styles'],ICO['styles'],''],
       ['acct','帳號與權限',['acct','roles','audit'],ICO['acct'],''],
       ['contracting','工程承包（第二階段）',['contracting'],ICO['contracting'],CT_DB.jobs.length]];
     $('side').innerHTML=`<div class="siderail">${sideTog(true)}<nav class="rail" aria-label="主選單">${RL.map(([k,t,vs,d,c])=>`<button class="rl ${vs.includes(A.view)?'on':''}" data-a="rail:${k}" aria-label="${t}" data-tip="${t}"${vs.includes(A.view)?' aria-current="page"':''}>${ico(k,20)}${c?`<i>${c>99?'99+':c}</i>`:''}</button>`).join('')}</nav></div>`;return;}
@@ -761,9 +761,10 @@ function side(){const col=SIDE_COL&&WIDE.matches,app=document.querySelector('.ap
   const inContract=A.view==='contracting',contractOpen=A.navOpen==='contract';
   $('side').innerHTML=`<div class="brandrow"><div class="brand">杰初 AI 設計師<small>運營後台 · 第一階段</small></div>${sideTog(false)}</div>
 <div class="navgroup"><button class="nv navtoggle ${inData?'on':''}" data-a="dataToggle" aria-expanded="${dataOpen?'true':'false'}" aria-controls="dataSub"><span class="nvl">${ico('dash')}營運總覽</span><span class="chev">▶</span></button></div><div class="subnav" id="dataSub" ${dataOpen?'':'hidden'}><button class="${A.view==='dash'?'on':''}" data-a="go:dash">營運總覽</button><button class="${A.view==='ana'?'on':''}" data-a="go:ana">營運分析</button></div>
-  ${[['cases','案件管理',OPS_flagN()],['dzs','設計師管理',OPS_appN()],['ai','AI 用量與成本','']].map(navBtn).join('')}
+  ${[['cases','案件管理',OPS_flagN()],['dzs','設計師管理',OPS_appN()]].map(navBtn).join('')}
   <div class="navgroup"><button class="nv navtoggle ${inMem?'on':''}" data-a="memToggle" aria-expanded="${memOpen?'true':'false'}" aria-controls="memSub"><span class="nvl">${ico('members')}會員</span><span class="chev">▶</span></button></div><div class="subnav" id="memSub" ${memOpen?'':'hidden'}>${[['members','會員名單',''],['feed','會員紀錄','']].map(([k,t,c])=>`<button class="${A.view===k||(k==='members'&&A.view==='member')||(k==='feed'&&A.view==='mlog')||(k==='book'&&A.view==='bkv')?'on':''}" data-a="go:${k}">${t}${c?` <b class="sb">${c}</b>`:''}</button>`).join('')}</div>
-  ${N.map(navBtn).join('')}
+  ${[['ai','AI 用量與成本','']].map(navBtn).join('')}
+  <div class="navgroup"><button class="nv navtoggle ${A.view==='styles'?'on':''}" data-a="contentToggle" aria-expanded="${A.navOpen==='content'?'true':'false'}" aria-controls="contentSub"><span class="nvl">${ico('styles')}前台內容</span><span class="chev">▶</span></button></div><div class="subnav" id="contentSub" ${A.navOpen==='content'?'':'hidden'}><button class="${A.view==='styles'?'on':''}" data-a="go:styles">風格與範例圖</button></div>
   <div class="navgroup"><button class="nv navtoggle ${inAcct?'on':''}" data-a="acctToggle" aria-expanded="${acctOpen?'true':'false'}" aria-controls="acctSub"><span class="nvl">${ico('acct')}帳號與權限</span><span class="chev">▶</span></button></div><div class="subnav" id="acctSub" ${acctOpen?'':'hidden'}><button class="${A.view==='acct'?'on':''}" data-a="go:acct">後台人員</button><button class="${A.view==='roles'?'on':''}" data-a="go:roles">角色權限</button><button class="${A.view==='audit'?'on':''}" data-a="go:audit">操作紀錄</button></div>
   <div class="navgroup"><button class="nv navtoggle ${inContract?'on':''}" data-a="contractToggle" aria-expanded="${contractOpen?'true':'false'}" aria-controls="contractSub"><span class="nvl">${ico('contracting')}<span>工程承包<small style="display:block;font-size:11px;opacity:.75;font-weight:400">第二階段・待後續訪談</small></span></span>${CT_DB.jobs.length?`<b>${CT_DB.jobs.length}</b>`:''}<span class="chev">▶</span></button></div><div class="subnav" id="contractSub" ${contractOpen?'':'hidden'}>${CT_nav()}</div>
 
@@ -1072,7 +1073,7 @@ function ai(){if(!can(5))return '<div class="box empty">目前身分不能查看
   ${used.length?`<div class="scroll"><table class="stack"><thead><tr><th>案件</th><th>設計師</th><th class="num">彩色渲染圖</th><th class="num">設計稿</th><th class="num">token</th><th class="num">成本</th><th class="num">佔設計稿費</th></tr></thead><tbody>${used.map(c=>{const r=(c.ai||[]).filter(x=>x.k==='rend').length,d=(c.ai||[]).filter(x=>x.k==='draft').length,co=c.tok/1000*P;return `<tr class="rw" data-a="ocase:${c.id}" tabindex="0"><td class="nm" data-l="案件"><b>${esc(c.live?'前台真實送審':c.id)}</b><span>${esc(c.owner)}</span></td><td data-l="設計師">${esc(OPS_dzName(c.reviewer))}</td><td class="num" data-l="彩色渲染圖">${r}</td><td class="num" data-l="設計稿">${d}</td><td class="num" data-l="token">${c.tok.toLocaleString()}</td><td class="num" data-l="成本">${money(co)}</td><td class="num" data-l="佔設計稿費">${c.amt?(co/c.amt*100).toFixed(2)+'%':'—'}</td></tr>`;}).join('')}</tbody></table></div>`:'<div class="empty">還沒有案件用到 AI。屋主付款後，設計師在設計師後台按「AI 產生」彩色渲染圖或設計稿，這裡就會出現。</div>'}</div>
   <div class="box rdn rdbox"><h2>成本假設</h2><ul style="margin:8px 0 0;padding-left:20px;line-height:1.9"><li>每 1,000 token 約 NT$ ${P}（示意）</li><li>彩色渲染圖一次約 4,800 token、設計稿一次約 3,200 token（設計師後台記錄 c.ai）</li><li>數位學生對話每題約 ${QT.toLocaleString()} token</li><li>免費會員只看預設範例圖，不產生 AI 圖，沒有點數</li></ul></div>`;}
 
-/* ---------- 預設線稿：免費會員看的「風格 × 空間」黑白線稿 ----------
+/* ---------- 預設範例圖：免費會員看的「風格 × 空間」黑白線稿 ----------
    存在共用資料 sketch["風格|空間"]＝{st:'review'|'live', src, by:'upload'|'ai', t, who}；上架（live）後前台報告頁就會用這張。
    示範版：「用 AI 生成」是把作品圖加線條濾鏡當草稿；正式版改接生圖服務，每張只生成一次、所有免費會員共用。 */
 const SK_SP=[['客廳','living'],['電視主牆','green'],['餐廚','dining'],['主臥','bed']];
@@ -1082,12 +1083,12 @@ function SK_save(k,o){const d=SK();if(o)d[k]=o;else delete d[k];dbSet({sketch:d}
 const SK_who=()=>A.role==='管理員'?'Sunny':A.role==='運營'?'Amy 林':'王設計師';
 function sketchBox(){const D=SK(),all=SK_ST().flatMap(st=>SK_SP.map(([sp])=>D[st+'|'+sp])),live=all.filter(o=>o&&o.st==='live').length,rev=all.filter(o=>o&&o.st==='review').length,miss=all.length-live-rev,ed=can(4);
   const cell=(st,sp,img)=>{const k=st+'|'+sp,o=D[k],ka=encodeURIComponent(k);
-    const pic=o?`<div class="im"><img src="${esc(o.src)}" alt="${esc(st)}・${esc(sp)} 預設線稿" ${o.by==='ai'?'style="filter:url(#skLine)"':''}></div>`:`<div class="im miss">缺圖<br>前台先用佔位圖</div>`;
+    const pic=o?`<div class="im"><img src="${esc(o.src)}" alt="${esc(st)}・${esc(sp)} 預設範例圖" ${o.by==='ai'?'style="filter:url(#skLine)"':''}></div>`:`<div class="im miss">缺圖<br>前台先用佔位圖</div>`;
     const stc=o?(o.st==='live'?'<span class="skst live">已上架</span>':'<span class="skst review">待審</span>'):'<span class="skst miss">缺圖</span>';
     const meta=o?`<span class="note">${o.by==='ai'?'AI 草稿':'上傳'} · ${esc(o.who||'')}</span>`:'';
     const tl=ed?(o&&o.st==='review'?`<button class="btn sm" data-a="skOk:${ka}">審核上架</button><button class="btn ghost sm" data-a="skNo:${ka}">退回</button>`:`<button class="btn ghost sm" data-a="skUp:${ka}">${o?'換圖':'上傳'}</button><button class="btn ghost sm" data-a="skAi:${ka}|${img}">${o?'重新生成':'用 AI 生成'}</button>`+(o?`<button class="btn ghost sm" data-a="skOff:${ka}">下架</button>`:'')):'';
     return `<td><div class="skc">${pic}${stc}${meta}<div class="tools">${tl}</div></div></td>`;};
-  return `<div class="box"><div class="vh"><div><h2 style="margin:0">預設線稿（免費會員看的圖）</h2><p class="sub">每種風格 × 空間一張黑白線稿。免費會員在報告頁看到的就是這裡「已上架」的圖，不會呼叫 AI；AI 生成的草稿要審核後才上架。</p></div></div>
+  return `<div class="box"><div class="vh"><div><h2 style="margin:0">預設範例圖（免費會員看的圖）</h2><p class="sub">每種風格 × 空間一張黑白線稿。免費會員在報告頁看到的就是這裡「已上架」的圖，不會呼叫 AI；AI 生成的草稿要審核後才上架。</p></div></div>
   <div class="skk"><span>已上架<b>${live}</b></span><span>待審<b>${rev}</b></span><span>缺圖<b>${miss}</b></span><span>共 ${all.length} 格</span></div>
   ${ed?'':'<p class="note">目前身分只能查看；管理員與設計師可以上傳、生成與審核。</p>'}
   <div class="scroll"><table class="skt"><thead><tr><th>風格</th>${SK_SP.map(([sp])=>`<th>${sp}</th>`).join('')}</tr></thead><tbody>${SK_ST().map(st=>`<tr><td class="sn">${esc(st)}</td>${SK_SP.map(([sp,img])=>cell(st,sp,img)).join('')}</tr>`).join('')}</tbody></table></div>
@@ -1098,7 +1099,7 @@ function SK_shrink(file){return new Promise(res=>{const r=new FileReader();r.onl
 
 /* ---------- styles ---------- */
 function styles(){const c={};M.forEach(m=>m.styles.forEach(k=>c[k]=(c[k]||0)+1));
-  return `${PT('風格圖庫',{desc:`前台「從一個風格開始」與 AI 引導題使用的風格；下架後前台不再顯示`})}
+  return `${PT('風格與範例圖',{desc:`前台「從一個風格開始」與 AI 引導題使用的風格；下架後前台不再顯示`})}
   <div class="styles">${Object.keys(STY).map(k=>`<div class="sc ${off.has(k)?'off':''}">${board(k)}<b>${STY[k].n} <span class="note">${META[k].en}</span></b><p class="note">${META[k].t}</p><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="note">${c[k]||0} 位會員選過 · ${Math.round((c[k]||0)/M.length*100)}%</span><label class="sw2"><input type="checkbox" data-s="${k}" ${off.has(k)?'':'checked'} ${can(4)?'':'disabled'}>${off.has(k)?'已下架':'上架中'}</label></div></div>`).join('')}</div>
   <p class="note">上方風格圖為程式繪製的示意；正式版每個風格改用邱德光監修的實景照片與色票。</p>
   ${sketchBox()}
@@ -1150,7 +1151,7 @@ function pay(){if(!can(5))return '<div class="box empty">目前身分不能查�
   <div class="grid2 rdn rdbox"><div class="box"><h2>待討論事項</h2><p class="sub">定案後再接上真正的金流商</p><ul style="margin:8px 0 0;padding-left:20px;line-height:1.9"><li>設計稿費計價：每坪單價由設計師填，或平台訂上下限</li><li>藍新帳號由杰初或新達申請</li><li>電子發票開立方式</li><li>平台抽成與撥款給設計師的時間</li><li>退款規則（設計師尚未交付時）</li></ul></div>
   <div class="box"><h2>開通規則</h2><p class="sub">避免付款結果被偽造或漏接</p><ul style="margin:8px 0 0;padding-left:20px;line-height:1.9"><li>藍新 Notify 回傳、後台核對簽章、金額與訂單號後才算已付款</li><li>已付款才通知設計師開始做彩色渲染圖與設計稿</li><li>付款失敗或逾時：訂單失效，案件停在「等屋主付款」</li><li>退款：作廢或折讓發票，案件標記取消</li></ul></div></div>`;}
 
-const AC_P=[['看會員與案件','會員名單、會員明細、會員紀錄、案件管理、設計師管理（姓名、房屋、預算、風格）'],['看完整手機','完整手機號碼（沒有這項會顯示 0912-***-678）'],['匯出名單','依篩選結果匯出會員 CSV'],['改會員與案件','編輯會員資料、改派案件、寫案件備註、核准／停用設計師'],['管理風格圖庫','風格上下架、上傳與審核預設線稿'],['看付款與 AI 成本','案件的付款明細（藍新回傳、發票）、AI 用量與成本'],['看風格圖庫','風格與預設線稿（只能看）']];
+const AC_P=[['看會員與案件','會員名單、會員明細、會員紀錄、案件管理、設計師管理（姓名、房屋、預算、風格）'],['看完整手機','完整手機號碼（沒有這項會顯示 0912-***-678）'],['匯出名單','依篩選結果匯出會員 CSV'],['改會員與案件','編輯會員資料、改派案件、寫案件備註、核准／停用設計師'],['管理風格圖庫','風格上下架、上傳與審核預設範例圖'],['看付款與 AI 成本','案件的付款明細（藍新回傳、發票）、AI 用量與成本'],['看風格圖庫','風格與預設範例圖（只能看）']];
 const AC_K=['看','看','匯出','改','管理','看','看'];
 const AC_G=[['會員與案件',[0,3,1,2]],['風格圖庫',[6,4]],['付款與 AI 成本',[5]]];
 const AC_DEP={1:0,2:0,3:0,4:6};/* 開「改／匯出／完整手機」會一併開「看會員與案件」；開「管理風格圖庫」會一併開「看風格圖庫」 */
@@ -1233,6 +1234,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
   if(a==='sideToggle'){SIDE_COL=!SIDE_COL;try{localStorage.setItem('jc_admin_side',SIDE_COL?'col':'open');}catch(e){}side();const b=document.querySelector('.sidetog');if(b)b.focus();return;}
   if(a==='dataToggle'){NAV_toggle('data','dash');return;}
   if(a==='memToggle'){NAV_toggle('mem','members');return;}
+  if(a==='contentToggle'){NAV_toggle('content','styles');return;}
   if(a==='acctToggle'){NAV_toggle('acct','acct');return;}
   if(a==='bksave'){const m=M.find(y=>y.id===v),b=m.booking,W=ED_WHO();let T=NOWT(),n=0;const H=(m.bhist=m.bhist||[]),add=o=>{H.push(Object.assign({t:T++,who:W},o));n++;};
     let st=$('bk_st').value;const own=$('bk_own').value,note=$('bkn').value.trim(),tm={call:$('bk_call').value,meet:$('bk_meet').value};b.times=b.times||{};const meetSet=!!tm.meet&&tm.meet!==(b.times.meet||'');
@@ -1280,9 +1282,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
   if(a==='note'){const x=$('nt').value.trim();if(!x)return;const m=M.find(y=>y.id===A.cur);m.notes.push({t:TODAY+Math.floor((Date.now()/1000)%3600)*1000,who:A.role==='設計師'?'王設計師':'Amy 林',txt:x});if(m.status==='新名單')m.status='已聯絡';CRM_save(m,m.notes[m.notes.length-1]);render();toast('已儲存跟進紀錄');}
   if(a&&a.indexOf('sk')===0&&can(4)){const [k0,img]=v.split('|'),k=decodeURIComponent(k0),[st,sp]=k.split('|'),o=SK()[k];
     if(a==='skUp'){A.skKey=k;$('skFile').click();return;}
-    if(a==='skAi'){SK_save(k,{st:'review',src:'img/'+img+'_3d.jpg',by:'ai',t:Date.now(),who:SK_who()});log(`用 AI 生成「${st}・${sp}」預設線稿（待審）`);render();toast(`已生成「${st}・${sp}」線稿草稿，審核後才會上架`);return;}
-    if(a==='skOk'&&o){o.st='live';o.who=SK_who();SK_save(k,o);log(`審核上架「${st}・${sp}」預設線稿`);render();toast(`「${st}・${sp}」已上架，免費會員的報告頁會用這張`);return;}
-    if(a==='skNo'||a==='skOff'){SK_save(k,null);log(`${a==='skNo'?'退回':'下架'}「${st}・${sp}」預設線稿`);render();toast(`「${st}・${sp}」已${a==='skNo'?'退回':'下架'}，前台改回佔位圖`);return;}}
+    if(a==='skAi'){SK_save(k,{st:'review',src:'img/'+img+'_3d.jpg',by:'ai',t:Date.now(),who:SK_who()});log(`用 AI 生成「${st}・${sp}」預設範例圖（待審）`);render();toast(`已生成「${st}・${sp}」線稿草稿，審核後才會上架`);return;}
+    if(a==='skOk'&&o){o.st='live';o.who=SK_who();SK_save(k,o);log(`審核上架「${st}・${sp}」預設範例圖`);render();toast(`「${st}・${sp}」已上架，免費會員的報告頁會用這張`);return;}
+    if(a==='skNo'||a==='skOff'){SK_save(k,null);log(`${a==='skNo'?'退回':'下架'}「${st}・${sp}」預設範例圖`);render();toast(`「${st}・${sp}」已${a==='skNo'?'退回':'下架'}，前台改回佔位圖`);return;}}
   if(false&&a==='quota'){const q=+$('qt').value;if(q>=0&&q<=50){quota=q;log(`把註冊贈送點數改為 ${q} 點`);render();toast(`註冊贈送點數已改為 ${q} 點`);}}
 });
 document.addEventListener('click',e=>{const b=e.target.closest('#main button,#main [data-a],#main [data-ct]');DF_SUBMIT=b?b.closest('.box'):null;},true);
@@ -1306,7 +1308,7 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.b){const m=M.find(y=>y.id===t.dataset.b);const from=m.booking.st;(m.bhist=m.bhist||[]).push({t:NOWT(),who:ED_WHO(),from,to:t.value});m.booking.st=t.value;if(t.value==='成交'){m.status='已成交';ensureProject(m);log(`會員 ${m.id} 已成交並轉入工程承包`);}CRM_save(m);render();toast(`${m.name} 的預約改為「${t.value}」`);}
   if(t.dataset.s){t.checked?off.delete(t.dataset.s):off.add(t.dataset.s);render();}
   if(t.id==='skFile'&&t.files&&t.files[0]&&A.skKey){const k=A.skKey,[st,sp]=k.split('|');SK_shrink(t.files[0]).then(u=>{if(!u){toast('這個檔案讀不出來，請換一張圖片');return;}
-    try{SK_save(k,{st:'review',src:u,by:'upload',t:Date.now(),who:SK_who()});}catch(err){toast('瀏覽器空間不夠，請換小一點的圖');return;}log(`上傳「${st}・${sp}」預設線稿（待審）`);render();toast(`已上傳「${st}・${sp}」線稿，審核後才會上架`);});t.value='';}
+    try{SK_save(k,{st:'review',src:u,by:'upload',t:Date.now(),who:SK_who()});}catch(err){toast('瀏覽器空間不夠，請換小一點的圖');return;}log(`上傳「${st}・${sp}」預設範例圖（待審）`);render();toast(`已上傳「${st}・${sp}」線稿，審核後才會上架`);});t.value='';}
 });
 
 /* ===================== 使用者 / RD 切換（rdkit.js） =====================
@@ -1347,8 +1349,8 @@ const RD_SPEC={
   f:[['付款失敗原因','金流商回傳代碼與訊息'],['金流商回傳','交易序號、時間、原始回應'],['備註','內部備註存檔，留處理歷程']],
   rules:['右欄順序：會員 → 訂單 → 金流商回傳','備註寫入後不可刪，只能新增'],
   api:['GET /admin/orders/:no','POST /admin/orders/:no/notes']},
- styles:{t:'風格圖庫',r:'#styles',perm:'管理風格圖庫',d:['styles','sketches（預設線稿）'],
-  f:[['風格卡','名稱、英文名、說明、選過人數與比例、上下架開關'],['預設線稿','每個風格 × 空間一張黑白線稿：缺圖 / 待審 / 已上架']],
+ styles:{t:'風格圖庫',r:'#styles',perm:'管理風格圖庫',d:['styles','sketches（預設範例圖）'],
+  f:[['風格卡','名稱、英文名、說明、選過人數與比例、上下架開關'],['預設範例圖','每個風格 × 空間一張黑白線稿：缺圖 / 待審 / 已上架']],
   rules:['下架後前台不再顯示該風格','上傳線稿先進「待審」，審核後才上架給免費會員看','上傳圖片前端壓縮至寬 640px'],
   api:['GET /admin/styles','PATCH /admin/styles/:key {enabled}','POST /admin/sketches（multipart）','PATCH /admin/sketches/:id {st}']},
  roles:{t:'角色權限',r:'#roles',perm:'查看：所有角色；勾選權限：管理員',d:['roles（運營、設計師的 6 項權限，管理員固定全開）'],f:[['權限表','看會員與案件、看完整手機、匯出名單、改會員與案件、管理風格圖庫、看付款與 AI 成本'],['各角色看得到的資料','依勾選即時列出可看與不可看的資料']],rules:['勾選後立即生效並存檔，寫入操作紀錄','沒有「看會員與案件」時，會員相關頁面顯示「目前身分不能查看會員資料」','沒有「看完整手機」時手機中間遮罩'],api:['GET /admin/roles','PUT /admin/roles/:role {perms}']},
@@ -1403,7 +1405,7 @@ RDKit.init({key:'admin',label:'後台檢視',
     {id:'pages',t:'各頁規格',html:K.pages({spec:RD_SPEC,changes:RD_CHANGES,groups:G,openable:['dash','ana','cases','dzs','members','feed','ai','styles','acct','roles','audit','contracting'],permDefault:'所有後台角色'},from)},
     {id:'model',t:'資料模型',html:`<table><thead><tr><th>資料</th><th>主要欄位</th><th>說明</th></tr></thead><tbody>
       <tr><td><code>member</code></td><td>id、name、phone、via（LINE / Google / 手機）、mkt、joined、house、size、budget、movein、city、styles[]、tone、answers[]、status、owner、last</td><td>屋主前台註冊與問答產生；後台可修正房屋與預算欄位</td></tr>
-      <tr><td><code>generation</code></td><td>k（風格）、tone、seed、liked、saved、plan、flip、t</td><td>每次 AI 生成一筆；免費看預設線稿、付點數才生彩色圖</td></tr>
+      <tr><td><code>generation</code></td><td>k（風格）、tone、seed、liked、saved、plan、flip、t</td><td>每次 AI 生成一筆；免費會員看預設範例圖；彩色渲染圖由設計師在付款後產生</td></tr>
       <tr><td><code>booking</code></td><td>slot、note、t、st、times、bhist[]</td><td>前台預約諮詢；狀態同步回會員中心</td></tr>
       <tr><td><code>crm</code></td><td>status、owner、bst、add[]（跟進備註）、ed（修正值）、edlog[]、del / delAt / delBy</td><td>後台跟進資料，以會員 ID 為 key</td></tr>
       <tr><td><code>order</code></td><td>no、member、plan、amt、via、st、t、inv</td><td>方案與價格待討論（示意：點數包、月費、年費）</td></tr>
