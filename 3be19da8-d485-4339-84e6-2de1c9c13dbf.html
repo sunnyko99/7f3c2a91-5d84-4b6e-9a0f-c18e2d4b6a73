@@ -60,7 +60,7 @@ h2{font-size:20px;margin:0 0 4px;font-weight:700}
     <ul>
       <li><span class="sw" style="background:var(--user);border-color:var(--userL)"></span>使用者</li>
       <li><span class="sw" style="background:var(--site);border-color:var(--siteL)"></span>杰初網站</li>
-      <li><span class="sw" style="background:var(--pay);border-color:var(--payL)"></span>金流商（藍新）</li>
+      <li><span class="sw" style="background:var(--pay);border-color:var(--payL)"></span>金流商</li>
       <li><span class="sw" style="background:var(--ok);border-color:var(--okL)"></span>設計師</li>
     </ul></div>
 </div>
@@ -143,8 +143,8 @@ figcaption b{color:var(--ink)}
 </style>
 <figure>
   <h2>2. 整體架構：誰跟誰連線</h2>
-  <p class="sub">屋主用屋主前台、外部設計師用設計師後台、杰初用運營後台，三個都連到同一個後台與資料庫；後台再串接登入、AI、藍新金流與電子發票。</p>
-  <svg class="arch" viewBox="0 0 920 372" width="100%" role="img" aria-label="杰初系統架構：屋主透過屋主前台、外部設計師透過設計師後台、杰初運營透過運營後台，都連到後台與資料庫；後台串接登入、AI、藍新金流、電子發票。">
+  <p class="sub">屋主用屋主前台、外部設計師用設計師後台、杰初用運營後台，三個都連到同一個後台與資料庫；後台再串接登入、AI、金流與電子發票。</p>
+  <svg class="arch" viewBox="0 0 920 372" width="100%" role="img" aria-label="杰初系統架構：屋主透過屋主前台、外部設計師透過設計師後台、杰初運營透過運營後台，都連到後台與資料庫；後台串接登入、AI、金流、電子發票。">
     <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink3)"/></marker></defs>
     <text class="gl" x="20" y="20">使用者</text>
     <text class="gl" x="210" y="20">前端</text>
@@ -186,7 +186,7 @@ figcaption b{color:var(--ink)}
     <text class="st" x="795" y="159" text-anchor="middle">對話、報告、彩色渲染圖</text>
 
     <rect class="r-p" x="690" y="194" width="210" height="58" rx="9"/>
-    <text class="tt" x="795" y="219" text-anchor="middle">藍新金流</text>
+    <text class="tt" x="795" y="219" text-anchor="middle">金流</text>
     <text class="st" x="795" y="239" text-anchor="middle">付款頁 ＋ Notify 回傳</text>
 
     <rect class="r-x" x="690" y="274" width="210" height="58" rx="9"/>
@@ -205,7 +205,7 @@ figcaption b{color:var(--ink)}
   <figcaption>
     <b>重點：</b>屋主送審的案件存進後台，出現在設計師後台的「待接案」；設計師報價、發佈渲染圖、確認丈量後，進度再同步回屋主前台，所以前端和後台之間都是雙向的。
     「誰能看彩色渲染圖」一律由後台的付款狀態與設計師是否已發佈決定，前台只負責畫面。
-    藍新和後台是雙向連線：後台送出訂單，藍新再用 Notify 回報結果，這是標記已付款的唯一依據（見第 4 張圖）。
+    金流和後台是雙向連線：後台送出訂單，金流再用 Notify 回報結果，這是標記已付款的唯一依據（見第 4 張圖）。
     運營後台看得到每一步，負責卡關案件、付款失敗與設計師申請。工程承包屬於<span class="tag t-p2">第二階段</span>，這張圖還沒畫進去。
   </figcaption>
 </figure>
@@ -272,7 +272,7 @@ figcaption b{color:var(--ink)}
 </style>
 <figure>
   <h2>4. 金流走法：付一次設計費會經過哪些地方</h2>
-  <p class="sub">錢從屋主付出去，到案件標記已付款、設計師開始做渲染圖，中間經過藍新與後台驗證。付費方式採一次付費：每個案件由設計師報設計費，屋主付一次。</p>
+  <p class="sub">錢從屋主付出去，到案件標記已付款、設計師開始做渲染圖，中間經過金流與後台驗證。付費方式採一次付費：每個案件由設計師報設計費，屋主付一次。</p>
   <div class="lane"><div>主流程</div><div>例外路線</div></div>
   <div class="flow pflow">
     <div class="row">
@@ -306,7 +306,7 @@ figcaption b{color:var(--ink)}
     </div>
   </div>
   <div class="warn">
-    <b>一定要照做：</b>案件只能在第 ⑤⑥ 步，由藍新的 Notify 通知、後台驗證過後才標記已付款。
+    <b>一定要照做：</b>案件只能在第 ⑤⑥ 步，由金流的 Notify 通知、後台驗證過後才標記已付款。
     不要用「付完款跳回網站」當成付款成功，這個跳轉可以被偽造，也可能因為斷線根本沒回來。
   </div>
   <figcaption>
