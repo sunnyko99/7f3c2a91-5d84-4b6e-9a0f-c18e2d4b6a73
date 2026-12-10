@@ -425,15 +425,16 @@ function pTpl(me){var T=me.tpl||[{n:"設計稿設計費（平面配置＋3D 效�
    +rdn('每位設計師各自一份（designers.quote_template）。只影響之後接的案件，不回頭改已公開的報價。');}
 
 /* ---------- 我的公開資料 ---------- */
-function pProfile(me){var ck=function(name,L,sel){return '<div class="checks">'+L.map(function(s){return '<label><input type="checkbox" name="'+name+'" value="'+s+'"'+((sel||[]).indexOf(s)>=0?" checked":"")+'>'+s+'</label>';}).join("")+'</div>';};
-  return '<div class="grid2" style="align-items:start"><div class="box" style="display:grid;gap:14px"><div class="grid2"><label class="f">姓名<input type="text" id="pName" value="'+esc(me.name)+'"></label><label class="f">事務所／工作室<input type="text" id="pFirm" value="'+esc(me.firm)+'"></label></div>'
+var PTAB="info";
+function pProfile(me){var nW=(me.works||[]).length,tab='<div class="dtabs" role="tablist">'+[["info","基本資料"],["works","作品集 "+nW]].map(function(x){return '<button role="tab" data-ptab="'+x[0]+'" aria-selected="'+(PTAB===x[0])+'">'+x[1]+'</button>';}).join("")+'</div>';var ck=function(name,L,sel){return '<div class="checks">'+L.map(function(s){return '<label><input type="checkbox" name="'+name+'" value="'+s+'"'+((sel||[]).indexOf(s)>=0?" checked":"")+'>'+s+'</label>';}).join("")+'</div>';};
+  return tab+'<div data-ppane="info"'+(PTAB==="info"?"":" hidden")+'><div class="grid2" style="align-items:start"><div class="box" style="display:grid;gap:14px"><div class="grid2"><label class="f">姓名<input type="text" id="pName" value="'+esc(me.name)+'"></label><label class="f">事務所／工作室<input type="text" id="pFirm" value="'+esc(me.firm)+'"></label></div>'
    +'<label class="f" style="max-width:160px">設計年資<input type="number" id="pYrs" min="0" value="'+esc(me.yrs)+'"></label>'
    +'<label class="f">一句話介紹<textarea id="pIntro" style="min-height:64px" maxlength="60">'+esc(me.intro||"")+'</textarea></label>'
    +'<div class="f"><span>擅長風格</span>'+ck("pSty",STYLES,me.styles)+'</div><div class="f"><span>服務地區</span>'+ck("pArea",AREAS,me.areas)+'</div>'
    +'<div class="row"><button class="btn" data-act="saveProfile">儲存</button></div></div>'
    +'<div style="display:grid;gap:10px"><b class="muted sm">屋主前台看到的樣子</b><div class="pv"><span class="muted sm">負責設計師</span><div class="who"><div class="av">'+esc(me.name.slice(0,1))+'</div><div><b style="font:700 18px \'Noto Serif TC\',serif">'+esc(me.name)+'</b><div class="muted sm">'+esc(me.firm)+'・'+esc(me.yrs)+' 年經驗・杰初合作設計師</div></div></div>'
    +(me.intro?'<p style="font-size:14.5px">'+esc(me.intro)+'</p>':"")+'<div>'+(me.styles||[]).map(function(s){return '<span class="tag">'+esc(s)+'</span>';}).join("")+'</div></div>'
-   +rdn('姓名、事務所、年資在審核通過後顯示於前台報價區；修改後已公開的報價也會顯示最新資料。正式版加大頭照。')+'</div></div>'+worksSection(me);}
+   +rdn('姓名、事務所、年資在審核通過後顯示於前台報價區；修改後已公開的報價也會顯示最新資料。正式版加大頭照。')+'</div></div></div><div data-ppane="works"'+(PTAB==="works"?"":" hidden")+'>'+worksSection(me)+'</div>';}
 /* ---------- 作品集：每組 = 3D 效果圖＋完工實景＋說明；存進 designers.works，前台報價區自動顯示（最多前 4 組） ---------- */
 var wkDraft=null,wkEdit=null;
 function worksSection(me){var W=me.works||[];
@@ -480,6 +481,7 @@ document.addEventListener("click",function(e){var t=e.target.closest("button,[da
     document.querySelectorAll("[data-dtab]").forEach(function(b){b.setAttribute("aria-selected",String(b===t));});
     document.querySelectorAll("[data-dpane]").forEach(function(p){p.hidden=p.dataset.dpane!==t.dataset.dtab;});
     return;}
+  if(t.dataset.ptab){PTAB=t.dataset.ptab;document.querySelectorAll("[data-ptab]").forEach(function(b){b.setAttribute("aria-selected",String(b===t));});document.querySelectorAll("[data-ppane]").forEach(function(p){p.hidden=p.dataset.ppane!==PTAB;});return;}
   if(a==="sideToggle"){SIDE_COL=!SIDE_COL;try{localStorage.setItem("jc_designer_side",SIDE_COL?"col":"open");}catch(x){}render();var b=document.querySelector(".sidetog");if(b)b.focus();return;}
   if(t.dataset.mode){mode=t.dataset.mode;render();return;}
   if(t.dataset.go){location.hash=t.dataset.go;return;}
