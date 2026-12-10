@@ -1349,10 +1349,13 @@ const RD_SPEC={
   f:[['付款失敗原因','金流商回傳代碼與訊息'],['金流商回傳','交易序號、時間、原始回應'],['備註','內部備註存檔，留處理歷程']],
   rules:['右欄順序：會員 → 訂單 → 金流商回傳','備註寫入後不可刪，只能新增'],
   api:['GET /admin/orders/:no','POST /admin/orders/:no/notes']},
- styles:{t:'風格圖庫',r:'#styles',perm:'管理風格圖庫',d:['styles','sketches（預設範例圖）'],
-  f:[['風格卡','名稱、英文名、說明、選過人數與比例、上下架開關'],['預設範例圖','每個風格 × 空間一張黑白線稿：缺圖 / 待審 / 已上架']],
-  rules:['下架後前台不再顯示該風格','上傳線稿先進「待審」，審核後才上架給免費會員看','上傳圖片前端壓縮至寬 640px'],
-  api:['GET /admin/styles','PATCH /admin/styles/:key {enabled}','POST /admin/sketches（multipart）','PATCH /admin/sketches/:id {st}']},
+ styles:{t:'前台內容 › 風格與範例圖',r:'#styles',perm:'看：看風格圖庫；上下架、上傳、審核：管理風格圖庫',d:['styles（風格）','sketches（預設範例圖，風格 × 空間）'],
+  f:[['用途','前台素材庫，不是廣告：控制屋主在前台看得到哪些風格，以及每個風格的示範圖'],
+     ['風格卡（上半部）','前台首頁「從一個風格開始」與 AI 引導問答可選的風格；名稱、英文名、說明、選過人數與比例、上下架開關'],
+     ['預設範例圖（下半部）','每個風格 × 空間一張黑白範例圖；屋主確認風格後，報告頁顯示對應風格的範例圖（日式給日式）'],
+     ['範例圖狀態','缺圖 / 待審 / 已上架；可上傳或用 AI 先生成一張']],
+  rules:['風格下架後，前台首頁與 AI 引導問答不再顯示該風格','範例圖給還沒付款的屋主看；付款後才由設計師在設計師後台用 AI 產生彩色渲染圖，前台改顯示彩色圖（二選一，不同時顯示）','上傳或 AI 生成的範例圖先進「待審」，審核後才上架到前台','前台只用「已上架」的範例圖；缺圖時用作品圖加線條濾鏡當佔位，不顯示空白','上傳圖片前端壓縮至寬 640px','廣告、首頁橫幅、精選作品不在這頁；之後如需要，另開「前台內容」底下的新功能'],
+  api:['GET /admin/styles','PATCH /admin/styles/:key {enabled}','POST /admin/sketches（multipart）','PATCH /admin/sketches/:id {st}','GET /styles（前台，只回上架中）','GET /sketches?style=&space=（前台，只回已上架）']},
  roles:{t:'角色權限',r:'#roles',perm:'查看：所有角色；勾選權限：管理員',d:['roles（運營、設計師的 6 項權限，管理員固定全開）'],f:[['權限表','看會員與案件、看完整手機、匯出名單、改會員與案件、管理風格圖庫、看付款與 AI 成本'],['各角色看得到的資料','依勾選即時列出可看與不可看的資料']],rules:['勾選後立即生效並存檔，寫入操作紀錄','沒有「看會員與案件」時，會員相關頁面顯示「目前身分不能查看會員資料」','沒有「看完整手機」時手機中間遮罩'],api:['GET /admin/roles','PUT /admin/roles/:role {perms}']},
  acct:{t:'後台人員',r:'#acct',perm:'查看：所有角色；新增人員、改角色、停用：管理員',d:['staff（姓名、帳號、角色、啟用）'],
   f:[['後台人員','姓名、角色、帳號'],['權限矩陣','看會員與案件 / 看完整手機 / 匯出名單 / 改會員與案件 / 管理風格圖庫 / 看付款與 AI 成本']],
@@ -1387,11 +1390,11 @@ RDKit.init({key:'admin',label:'後台檢視',
   desc:'互動原型＋各頁規格（路由、資料、欄位、規則、權限、建議 API）＋資料模型、狀態流程與改版對照。使用者看「使用者」版的實際畫面；RD 看這份文件。',
   meta:['版型：左側選單＋上方功能標題列＋下方內容','角色：管理員 · 運營 · 設計師（外部合作）','原型資料：瀏覽器 localStorage（'+esc(window.STORE||'')+'）','第一階段 · 規劃中'],
   spec:RD_SPEC,changes:RD_CHANGES,permDefault:'所有後台角色',
-  groups:[['營運總覽',['dash','ana']],['案件與設計師',['cases','ocase','pov','dzs']],['AI',['ai']],['會員',['members','member','feed','mlog']],['風格圖庫',['styles']],['帳號與權限',['acct','roles','audit']],['工程承包',['contracting']]],
+  groups:[['營運總覽',['dash','ana']],['案件與設計師',['cases','ocase','pov','dzs']],['AI',['ai']],['會員',['members','member','feed','mlog']],['前台內容',['styles']],['帳號與權限',['acct','roles','audit']],['工程承包',['contracting']]],
   openable:['dash','ana','cases','dzs','members','feed','ai','styles','acct','roles','audit','contracting'],
   frameHash:v=>'#'+v,current:()=>A.view,
   sections:(K,from)=>{const PL=['看會員與案件','看完整手機','匯出名單','改會員與案件','管理風格圖庫','看付款與 AI 成本'],file=location.pathname.split('/').pop();
-    const G=[['營運總覽',['dash','ana']],['案件與設計師',['cases','ocase','pov','dzs']],['AI',['ai']],['會員',['members','member','feed','mlog']],['風格圖庫',['styles']],['帳號與權限',['acct','roles','audit']],['工程承包',['contracting']]];
+    const G=[['營運總覽',['dash','ana']],['案件與設計師',['cases','ocase','pov','dzs']],['AI',['ai']],['會員',['members','member','feed','mlog']],['前台內容',['styles']],['帳號與權限',['acct','roles','audit']],['工程承包',['contracting']]];
     const all=G.flatMap(([g,vs])=>vs.map(v=>[g,v]));
     return [
     {id:'s1',t:'交付物與如何使用',html:`<table><thead><tr><th>項目</th><th>說明</th></tr></thead><tbody>
