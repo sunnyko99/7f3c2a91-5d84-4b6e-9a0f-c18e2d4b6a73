@@ -116,6 +116,9 @@ textarea{min-height:80px;resize:vertical}
 .secret{font:600 15px ui-monospace,Menlo,monospace;letter-spacing:.08em;background:var(--tint);border-radius:8px;padding:8px 10px;word-break:break-all}
 .codes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;font:600 15px ui-monospace,Menlo,monospace}.codes span{background:var(--tint);border-radius:7px;padding:6px 10px;text-align:center}.codes span.used{text-decoration:line-through;opacity:.45}
 .steps3{display:grid;gap:14px;counter-reset:st}.steps3>div{display:grid;gap:8px;padding-left:34px;position:relative}.steps3>div::before{counter-increment:st;content:counter(st);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--deep);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
+.gal .gacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.gal .upl{position:relative;overflow:hidden;cursor:pointer}.gal .upl input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.btn:disabled,.btn[disabled]{opacity:.45;cursor:not-allowed}
+.okchk{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border:1px solid var(--brass);border-radius:10px;background:color-mix(in srgb,var(--brass) 7%,transparent);font-size:14px;cursor:pointer}.okchk input{margin-top:3px}
 .works{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
 .wk{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px}.wk .info{display:grid;gap:6px;flex:1;align-content:start}
 .wk .pair{display:grid;grid-template-columns:1fr 1fr;gap:4px}.wk .pair figure{margin:0;position:relative}.wk .pair img{width:100%;aspect-ratio:4/3;object-fit:contain;background:var(--tint);border-radius:7px;display:block}
@@ -354,7 +357,7 @@ function detail(c,me){
   var T=[],ban="";
   if(c.status==="approved"){var r=c.rv,o=c.order||{},bw=bookWhen(c);
     if(!c.paid)ban='<div class="ban info">已於 '+esc(r.at)+' 公開到屋主前台，等屋主付款設計稿費 '+money(total(r))+'。報價 '+r.valid+' 天內有效。</div>';
-    else{ban='<div class="ban ok"><b>屋主已於 '+esc(c.paid)+' 付款設計稿費 '+money(o.amt||total(r))+'</b>'+(o.no?'（訂單 '+esc(o.no)+'）':'')+'。'+(c.bookOk?'已約好現場丈量：<b>'+esc(c.bookOk.when)+'</b>（'+esc(c.bookOk.at)+' 確認）':!c.rend?'下一步：產生彩色渲染圖，確認後交給屋主。':!c.draft?'下一步：產生設計稿並報價，確認後交給屋主。':'設計稿與報價已交給屋主，等屋主選丈量時間。')+'</div>';
+    else{ban='<div class="ban ok"><b>屋主已於 '+esc(c.paid)+' 付款設計稿費 '+money(o.amt||total(r))+'</b>'+(o.no?'（訂單 '+esc(o.no)+'）':'')+'。'+(c.bookOk?'已約好現場丈量：<b>'+esc(c.bookOk.when)+'</b>（'+esc(c.bookOk.at)+' 確認）':!c.rend?'下一步：產生彩色渲染圖，確認後發佈給屋主。':!c.draft?'下一步：產生設計稿並報價，確認後發佈給屋主。':'設計稿與報價已交給屋主，等屋主選丈量時間。')+'</div>';
       T.push(["design","設計稿",designPane(c,me)]);}
     var qbox='<div class="box" style="display:grid;gap:12px"><div><b>審核意見</b><p class="muted" style="margin-top:4px">'+esc(r.note)+'</p></div>'+(r.adjust?'<div><b>建議調整</b><p class="muted" style="margin-top:4px">'+esc(r.adjust)+'</p></div>':"")+quote(r)
      +(c.paid?'<p class="muted sm">屋主已付款，報價不能再修改。</p>':'<div class="row"><button class="btn danger" data-act="revoke">撤回並重新報價</button><span class="muted sm">撤回後屋主前台回到「等待報價中」；屋主付款後就不能撤回。</span></div>')+'</div>';
@@ -380,7 +383,12 @@ var SPC=[["客廳","living"],["餐廳","dining"],["主臥","bed"]];
 var TOK={rend:4800,draft:3200};
 function aiUse(c){var L=c.ai||[];if(!L.length)return '';var n=L.reduce(function(s,x){return s+(+x.tok||0);},0);
   return '<p class="muted sm" style="margin:0">AI 用量：'+L.length+' 次・約 '+n.toLocaleString()+' tokens（示範估算）・已含在屋主付的設計稿費，不另外向你收費。</p>';}
-function gal(c){return '<div class="gal">'+SPC.map(function(x,i){return '<figure><img src="img/'+x[1]+'_3d.jpg" alt="'+x[0]+' 彩色渲染圖" style="filter:'+(c.rendGen&&c.rendGen.v%2?'saturate(1.15) brightness(1.03)':'none')+'"><figcaption>'+x[0]+'・'+esc(c.style)+'</figcaption></figure>';}).join("")+'</div>';}
+/* 彩色渲染圖：AI 產生後設計師可逐張調整（單張重新產生、上傳修過的圖替換），確認後才發佈；屋主前台顯示調整後的版本（rendImg[i]） */
+var RFX=["none","saturate(1.15) brightness(1.03)","contrast(1.06) saturate(.92)","brightness(1.06) sepia(.08)"];
+function rfx(c,i){var v=((c.rendV||[])[i]||0)+((c.rendGen&&c.rendGen.v)||0);return RFX[v%RFX.length];}
+function gal(c,ed){return '<div class="gal">'+SPC.map(function(x,i){var mine=(c.rendImg||[])[i];
+  return '<figure><img src="'+(mine?esc(mine):'img/'+x[1]+'_3d.jpg')+'" alt="'+x[0]+' 彩色渲染圖" style="filter:'+(mine?'none':rfx(c,i))+'"><figcaption>'+x[0]+'・'+esc(c.style)+(mine?' <span class="chip c-active">設計師修改</span>':'')+'</figcaption>'
+   +(ed?'<div class="gacts"><button class="btn ghost sm" data-act="rendOne" data-i="'+i+'">重新產生這張</button><label class="btn ghost sm upl">上傳修改後的圖<input type="file" accept="image/*" data-rendup="'+i+'"></label>'+(mine?'<button class="btn ghost sm" data-act="rendUndo" data-i="'+i+'">還原 AI 版</button>':'')+'</div>':'')+'</figure>';}).join("")+'</div>';}
 function draftOf(c){var A=(c.live?((D().front||{}).A||{}):{}),one=function(k){return [].concat(A[k]||[]).join("、");};
   return {concept:"以「"+c.style+"」為主軸，"+(one("主要困擾")?"先解決「"+one("主要困擾")+"」，":"")+(one("生活重心")?"把空間留給「"+one("生活重心")+"」。":"讓日常動線順、收納好用。"),
     plan:"玄關：落塵區＋到頂鞋櫃，收納外出用品。\n客餐廳：開放式串聯，沙發背牆整合收納。\n主臥：床頭不壓樑，衣櫃沿短牆配置。\n廚房："+(c.house&&!/未填/.test(c.house)?c.house+"，":"")+"既有管線評估後決定是否移位。",
@@ -388,21 +396,21 @@ function draftOf(c){var A=(c.live?((D().front||{}).A||{}):{}),one=function(k){re
     items:[{n:"木作工程（收納櫃、天花）",q:1,u:"式",p:0},{n:"油漆工程",q:+c.ping||20,u:"坪",p:0},{n:"水電工程",q:1,u:"式",p:0}],note:"",valid:30};}
 function designPane(c,me){var my=c.reviewer===me.id,e=c.dEdit,rs=!!c.rend,dr=!!c.draft;
   var s1='<div class="box stp'+(rs?' ok':'')+'"><h3><i>'+(rs?'✓':'1')+'</i>彩色渲染圖</h3>'
-   +(rs?'<p class="muted sm" style="margin:0">已於 '+esc(c.rend.at)+' 交給屋主。</p>'+gal(c)
-    :c.rendGen?'<p class="muted sm" style="margin:0">AI 已依屋主的需求與確認的「'+esc(c.style)+'」風格產生（'+esc(c.rendGen.at)+'）。<b>屋主還看不到</b>，你確認沒問題再交付。</p>'+gal(c)+(my?'<div class="row"><button class="btn brass" data-act="rendSend">確認，交給屋主</button><button class="btn ghost" data-act="rendGen">重新產生</button></div>':'')
-    :'<p class="muted sm" style="margin:0">用 AI 依屋主的需求產生彩色渲染圖，先給你看過，確認後才交給屋主。</p>'+(my?'<div class="row"><button class="btn brass" data-act="rendGen">AI 產生彩色渲染圖</button></div>':''))+'</div>';
+   +(rs?'<p class="muted sm" style="margin:0">你已確認，於 '+esc(c.rend.at)+' 發佈給屋主。</p>'+gal(c)
+    :c.rendGen?'<p class="muted sm" style="margin:0">AI 已依屋主的需求與確認的「'+esc(c.style)+'」風格產生（'+esc(c.rendGen.at)+'）。<b>屋主還看不到</b>。請逐張檢查，需要的話單張重新產生，或上傳你修過的圖替換，確認沒問題才發佈。</p>'+gal(c,my)+(my?'<label class="okchk"><input type="checkbox" data-okfor="rendSend">我已逐張看過並完成調整：格局、比例、風格都正確，可以給屋主看</label><div class="row"><button class="btn brass" data-act="rendSend" disabled>確認無誤，發佈給屋主</button><button class="btn ghost" data-act="rendGen">重新產生</button></div>':'')
+    :'<p class="muted sm" style="margin:0">用 AI 依屋主的需求產生彩色渲染圖。產生後只有你看得到，你確認沒問題才發佈給屋主。</p>'+(my?'<div class="row"><button class="btn brass" data-act="rendGen">AI 產生彩色渲染圖</button></div>':''))+'</div>';
   var s2='<div class="box stp'+(dr?' ok':rs?'':' off')+'"><h3><i>'+(dr?'✓':'2')+'</i>設計稿與設計稿報價</h3>';
-  if(dr){var g=c.draft;s2+='<p class="muted sm" style="margin:0">已於 '+esc(g.at)+' 交給屋主。</p>'+[["設計概念",g.concept],["空間配置",g.plan],["材質與色彩",g.material]].map(function(x){return '<div><b>'+x[0]+'</b><p class="muted" style="margin-top:4px;white-space:pre-line">'+esc(x[1])+'</p></div>';}).join("")+'<b>設計稿報價（工程報價）</b>'+quote(c.wq);}
-  else if(!rs)s2+='<p class="muted sm" style="margin:0">彩色渲染圖交給屋主後，才能產生設計稿。</p>';
-  else if(!e)s2+='<p class="muted sm" style="margin:0">用 AI 依屋主的需求、房屋資料與彩色渲染圖產生設計稿初稿，你再修改、填工程報價，確認後一起交給屋主。</p>'+(my?'<div class="row"><button class="btn brass" data-act="draftGen">AI 產生設計稿初稿</button></div>':'');
-  else s2+='<div class="ban warn">AI 初稿（'+esc(e.at)+'）。<b>屋主還看不到</b>，請修改後再交付。</div>'
+  if(dr){var g=c.draft;s2+='<p class="muted sm" style="margin:0">你已確認，於 '+esc(g.at)+' 發佈給屋主。</p>'+[["設計概念",g.concept],["空間配置",g.plan],["材質與色彩",g.material]].map(function(x){return '<div><b>'+x[0]+'</b><p class="muted" style="margin-top:4px;white-space:pre-line">'+esc(x[1])+'</p></div>';}).join("")+'<b>設計稿報價（工程報價）</b>'+quote(c.wq);}
+  else if(!rs)s2+='<p class="muted sm" style="margin:0">彩色渲染圖確認並發佈後，才能產生設計稿。</p>';
+  else if(!e)s2+='<p class="muted sm" style="margin:0">用 AI 依屋主的需求、房屋資料與彩色渲染圖產生設計稿初稿，你再修改、填工程報價，確認後一起發佈給屋主。</p>'+(my?'<div class="row"><button class="btn brass" data-act="draftGen">AI 產生設計稿初稿</button></div>':'');
+  else s2+='<div class="ban warn">AI 初稿（'+esc(e.at)+'）。<b>屋主還看不到</b>，請修改並確認內容與報價正確後再發佈。</div>'
    +'<label class="f">設計概念<textarea id="dC">'+esc(e.concept)+'</textarea></label><label class="f">空間配置<textarea id="dP" style="min-height:110px">'+esc(e.plan)+'</textarea></label><label class="f">材質與色彩<textarea id="dM">'+esc(e.material)+'</textarea></label>'
    +itemsEditor(e.items).replace('>報價</b>','>設計稿報價（工程報價）</b>')+'<label class="f">報價說明（選填，屋主看得到）<textarea id="dN" style="min-height:56px" placeholder="例如：不含家具家電、冷氣">'+esc(e.note)+'</textarea></label><label class="f" style="max-width:200px">報價有效天數<input type="number" id="dV" min="1" value="'+esc(e.valid)+'"></label>'
-   +(my?'<div class="row"><button class="btn brass" data-act="draftSend">確認，設計稿與報價交給屋主</button><button class="btn ghost" data-act="draftSave">先存草稿</button><button class="btn ghost" data-act="draftGen">重新產生初稿</button></div>':'');
+   +(my?'<label class="okchk"><input type="checkbox" data-okfor="draftSend">我已看過並修改 AI 初稿，設計內容與報價金額都正確</label><div class="row"><button class="btn brass" data-act="draftSend" disabled>確認無誤，發佈給屋主</button><button class="btn ghost" data-act="draftSave">先存草稿</button><button class="btn ghost" data-act="draftGen">重新產生初稿</button></div>':'');
   s2+='</div>';
   var bw=bookWhen(c),s3='<div class="box stp'+(c.bookOk?' ok':dr?'':' off')+'"><h3><i>'+(c.bookOk?'✓':'3')+'</i>現場丈量</h3>'
    +(c.bookOk?'<p class="muted sm" style="margin:0">已約好：<b>'+esc(c.bookOk.when)+'</b>（'+esc(c.bookOk.at)+' 確認）</p>'
-    :!dr?'<p class="muted sm" style="margin:0">設計稿交給屋主後，屋主才能選丈量時間。</p>'
+    :!dr?'<p class="muted sm" style="margin:0">設計稿發佈後，屋主才能選丈量時間。</p>'
     :bw?'<b>屋主想約現場丈量：'+esc(bw)+'</b><p class="muted sm" style="margin:0">'+esc(c.bookReq.at)+' 選的。確認後屋主前台會顯示「已約丈量」，屋主就不能再改時間或留話。</p>'+(my?'<div class="row"><button class="btn brass" data-act="bookOk">確認這個時間</button><button class="btn ghost" data-act="bookNo">不方便，請屋主改選</button></div>':'')
     :'<p class="muted sm" style="margin:0">等屋主在前台選丈量時間'+(c.bookNo?'（你已請屋主改選，原時間 '+esc(c.bookNo.when)+'）':'')+'。</p>')+'</div>';
   return '<div style="display:grid;gap:14px">'+aiUse(c)+s1+s2+s3+'</div>'
@@ -535,16 +543,18 @@ document.addEventListener("click",function(e){var t=e.target.closest("button,[da
     r.at=now();c.rv=r;delete c.edit;c.status="approved";logIt(c,me.name+" 審核通過，公開報價 "+money(total(r)));saveCase(c);render();toast("已公開到屋主前台");return;}
   if(a==="return"){c.edit=readEdit();var why=prompt("退回原因（屋主會看到）",c.edit.adjust||"");if(why==null){saveCase(c);return;}why=why.trim();if(!why){toast("請填寫退回原因");return;}
     c.returnNote=why;c.status="returned";logIt(c,me.name+" 退回屋主："+why);saveCase(c);render();toast("已退回屋主");return;}
-  if(a==="rendGen"){if(!c.paid||c.rend)return;c.rendGen={at:now(),v:((c.rendGen&&c.rendGen.v)||0)+1};c.ai=(c.ai||[]).concat([{k:"rend",tok:TOK.rend,at:now()}]);logIt(c,me.name+" 用 AI 產生彩色渲染圖（尚未交給屋主）");saveCase(c);DTAB[c.id]="design";render();toast("已產生，確認後再交給屋主");return;}
-  if(a==="rendSend"){if(!c.paid||!c.rendGen||c.rend)return;c.rend={at:now()};logIt(c,me.name+" 確認彩色渲染圖，交給屋主");saveCase(c);
-    if(c.live){var dd=D(),rp=dd.report;if(rp&&rp.renders&&rp.renders.length){rp.fresh=true;rp.gen=rp.renders.length;dd.report=rp;W(dd);}}render();toast("彩色渲染圖已交給屋主");return;}
-  if(a==="draftGen"){if(!c.paid||!c.rend||c.draft)return;if(c.dEdit&&!confirm("重新產生會蓋掉目前的初稿，確定？"))return;var g0=draftOf(c);g0.at=now();c.dEdit=g0;c.ai=(c.ai||[]).concat([{k:"draft",tok:TOK.draft,at:now()}]);logIt(c,me.name+" 用 AI 產生設計稿初稿（尚未交給屋主）");saveCase(c);DTAB[c.id]="design";render();toast("初稿已產生，請修改後再交付");return;}
+  if(a==="rendGen"){if(!c.paid||c.rend)return;c.rendGen={at:now(),v:((c.rendGen&&c.rendGen.v)||0)+1};c.ai=(c.ai||[]).concat([{k:"rend",tok:TOK.rend,at:now()}]);logIt(c,me.name+" 用 AI 產生彩色渲染圖（尚未發佈給屋主）");saveCase(c);DTAB[c.id]="design";render();toast("已產生，確認後再交給屋主");return;}
+  if(a==="rendOne"){if(!c.paid||!c.rendGen||c.rend)return;var ix=+t.dataset.i;c.rendV=c.rendV||[0,0,0];c.rendV[ix]=(c.rendV[ix]||0)+1;if(c.rendImg)c.rendImg[ix]=null;c.ai=(c.ai||[]).concat([{k:"rend",tok:Math.round(TOK.rend/3),at:now()}]);logIt(c,me.name+" 重新產生「"+SPC[ix][0]+"」彩色渲染圖");saveCase(c);DTAB[c.id]="design";render();toast("已重新產生「"+SPC[ix][0]+"」，請再確認");return;}
+  if(a==="rendUndo"){if(c.rend)return;var iu=+t.dataset.i;if(c.rendImg)c.rendImg[iu]=null;logIt(c,me.name+" 把「"+SPC[iu][0]+"」還原成 AI 版");saveCase(c);DTAB[c.id]="design";render();return;}
+  if(a==="rendSend"){if(!c.paid||!c.rendGen||c.rend)return;var ok1=document.querySelector('[data-okfor="rendSend"]');if(!ok1||!ok1.checked){toast("請先逐張檢查並勾選確認");return;}if(!confirm("發佈後屋主會在前台看到這些彩色渲染圖，不能收回。確定發佈？"))return;c.rend={at:now()};logIt(c,me.name+" 確認彩色渲染圖無誤，發佈給屋主");saveCase(c);
+    if(c.live){var dd=D(),rp=dd.report;if(rp&&rp.renders&&rp.renders.length){rp.fresh=true;rp.gen=rp.renders.length;dd.report=rp;W(dd);}}render();toast("彩色渲染圖已發佈給屋主");return;}
+  if(a==="draftGen"){if(!c.paid||!c.rend||c.draft)return;if(c.dEdit&&!confirm("重新產生會蓋掉目前的初稿，確定？"))return;var g0=draftOf(c);g0.at=now();c.dEdit=g0;c.ai=(c.ai||[]).concat([{k:"draft",tok:TOK.draft,at:now()}]);logIt(c,me.name+" 用 AI 產生設計稿初稿（尚未發佈給屋主）");saveCase(c);DTAB[c.id]="design";render();toast("初稿已產生，請修改後再交付");return;}
   if(a==="draftSave"){if(!c.dEdit)return;readDraft(c);saveCase(c);toast("草稿已存");return;}
-  if(a==="draftSend"){if(!c.dEdit||c.draft)return;var e1=readDraft(c),q=e1.items.filter(function(i){return i.n&&i.q*i.p>0;});
+  if(a==="draftSend"){if(!c.dEdit||c.draft)return;var ok2=document.querySelector('[data-okfor="draftSend"]');if(!ok2||!ok2.checked){toast("請先確認內容與報價，並勾選確認");return;}var e1=readDraft(c),q=e1.items.filter(function(i){return i.n&&i.q*i.p>0;});
     if(!e1.concept||!e1.plan){saveCase(c);toast("請填寫設計概念和空間配置");return;}if(!q.length){saveCase(c);toast("設計稿報價至少要有一個有金額的項目");return;}
-    if(!confirm("交給屋主後，設計稿與報價會顯示在屋主前台，之後不能再修改。確定？")){saveCase(c);return;}
+    if(!confirm("發佈後，設計稿與報價會顯示在屋主前台，之後不能再修改。確定發佈？")){saveCase(c);return;}
     var at=now();c.draft={at:at,concept:e1.concept,plan:e1.plan,material:e1.material};c.wq={at:at,items:q,note:e1.note,valid:e1.valid};delete c.dEdit;
-    logIt(c,me.name+" 交付設計稿與設計稿報價 "+money(total(c.wq)));saveCase(c);render();toast("設計稿與報價已交給屋主，等屋主選丈量時間");return;}
+    logIt(c,me.name+" 確認設計稿與設計稿報價無誤，發佈給屋主 "+money(total(c.wq)));saveCase(c);render();toast("設計稿與報價已發佈給屋主，等屋主選丈量時間");return;}
   if(a==="bookOk"){var bw=bookWhen(c);if(!bw||!c.paid)return;c.bookOk={at:now(),when:bw};delete c.bookNo;logIt(c,me.name+" 確認現場丈量："+bw);saveCase(c);render();toast("已確認丈量時間，屋主前台會顯示");return;}
   if(a==="bookNo"){var bn=bookWhen(c);if(!bn||!c.paid)return;if(!confirm("請屋主改選丈量時間？屋主前台會顯示「"+bn+" 設計師不方便，請再選一個時間」。"))return;c.bookNo={at:now(),when:bn};delete c.bookReq;logIt(c,me.name+" 請屋主改選丈量時間（原 "+bn+"）");saveCase(c);render();toast("已請屋主改選時間");return;}
   if(a==="revoke"){if(c.paid){toast("屋主已付款，不能撤回報價");return;}if(!confirm("撤回後屋主前台回到「等待報價中」，確定？"))return;c.edit=c.rv;delete c.rv;c.status="reviewing";logIt(c,me.name+" 撤回報價，重新審核");saveCase(c);render();}
@@ -556,6 +566,10 @@ document.addEventListener("change",function(e){var k=e.target.dataset&&e.target.
   if(ev==="dragover")z.classList.add("over");else z.classList.remove("over");if(ev==="drop"&&e.dataTransfer.files[0])wkFile(z.dataset.drop,e.dataTransfer.files[0]);});});
 document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="mCode"){var b=document.querySelector("[data-act=mfaEnable],[data-act=mfaVerify]");if(b)b.click();}});
 addEventListener("hashchange",render);
+document.addEventListener("change",function(e){var t=e.target;if(t.dataset&&t.dataset.rendup!==undefined&&t.files&&t.files[0]){var ix=+t.dataset.rendup,f=t.files[0],h=location.hash.slice(1),cid=h.indexOf("mine/")===0?h.slice(5):"",c=caseById(cid),me=dz(who());if(!c||!me||c.rend)return;
+    var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var W=Math.min(1280,im.width),H=Math.round(im.height*W/im.width),cv=document.createElement("canvas");cv.width=W;cv.height=H;cv.getContext("2d").drawImage(im,0,0,W,H);
+      var url=cv.toDataURL("image/jpeg",.82);c.rendImg=c.rendImg||[null,null,null];c.rendImg[ix]=url;logIt(c,me.name+" 上傳修改後的「"+SPC[ix][0]+"」彩色渲染圖");try{saveCase(c);}catch(x){toast("圖片太大，存不下，請換小一點的圖");return;}DTAB[c.id]="design";render();toast("已換成你修改後的「"+SPC[ix][0]+"」，屋主還看不到");};im.src=rd.result;};rd.readAsDataURL(f);return;}
+  if(t.dataset&&t.dataset.okfor){var b=document.querySelector('[data-act="'+t.dataset.okfor+'"]');if(b)b.disabled=!t.checked;}});
 addEventListener("storage",function(e){if(e.key===STORE||e.key===WHO){if(wkDraft)return;var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;render();}});
 render();
 })();

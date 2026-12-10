@@ -98,6 +98,8 @@ window.__isPaid=isPaid;
 function sketchOf(x){var o=((window.dbGet&&dbGet().sketch)||{})[x.style+"|"+x.space];
   if(o&&o.st==="live")return {src:o.src,fx:o.by==="upload"?"none":"url(#jcSketch)"};
   return {src:"img/"+(SPACE_IMG[x.space]||"living")+"_3d.jpg",fx:"url(#jcSketch)"};}
+/* 設計師在後台修改過的彩色渲染圖（review.rendImg[i]）優先顯示 */
+function rvImg(i){var d=window.dbGet&&dbGet(),rv=d&&d.review;return rv&&rv.rend&&rv.rendImg&&rv.rendImg[i]||"";}
 function renderFig(x,i,fresh,r){
   if(!isPaid()&&!x.trial){var sk=sketchOf(x),pal=((r&&r.palette)||[]).filter(function(p){return p&&/^#[0-9a-f]{6}$/i.test(p.hex);}).slice(0,5);
     return '<figure class="rfig" style="margin:0;display:flex;flex-direction:column;gap:10px"><div class="rimgw lock"><img src="'+esc(sk.src)+'" alt="'+esc(x.style)+'・'+esc(x.space)+' 預設範例圖" style="filter:'+sk.fx+'"><span class="rlk">'+esc(x.style)+'預設範例圖</span><span class="rchip">'+esc(x.space)+'・'+esc(x.style)+'</span></div>'
@@ -105,7 +107,7 @@ function renderFig(x,i,fresh,r){
      +(pal.length?'<span class="rsw">'+pal.map(function(p){return '<i title="'+esc(p.name)+'" style="background:'+p.hex+'"></i>';}).join("")+'<small>您的色票</small></span>':'')
      +'</figcaption></figure>';}
   var fx=x.fx||"none",src=x.img||(SPACE_IMG[x.space]?SPACE_IMG[x.space]+"_3d":["living","dining","bed"][i%3]+"_3d");
-  return '<figure class="rfig" style="margin:0;display:flex;flex-direction:column;gap:10px"><div class="rimgw'+(fresh?' gen':'')+'" style="--d:'+(i*900+1400)+'ms"><img src="img/'+src+'.jpg" alt="'+esc(x.space)+' AI 彩色渲染圖" style="--f:'+esc(fx)+';filter:'+esc(fx)+'">'+(x.trial&&!isPaid()?'<span class="rlk">點數試生</span>':'')+'<span class="rchip">'+esc(x.space)+'・'+esc(x.style)+(x.tone?'・'+esc(x.tone):'')+'</span><div class="rgen"><b>AI 依您的回答渲染中…</b><i></i><small>'+esc(x.space)+'・'+esc(x.style)+'</small></div></div>'
+  return '<figure class="rfig" style="margin:0;display:flex;flex-direction:column;gap:10px"><div class="rimgw'+(fresh?' gen':'')+'" style="--d:'+(i*900+1400)+'ms"><img src="'+(rvImg(i)?esc(rvImg(i)):'img/'+src+'.jpg')+'" alt="'+esc(x.space)+' 彩色渲染圖" style="--f:'+esc(rvImg(i)?'none':fx)+';filter:'+esc(rvImg(i)?'none':fx)+'">'+(x.trial&&!isPaid()?'<span class="rlk">點數試生</span>':'')+'<span class="rchip">'+esc(x.space)+'・'+esc(x.style)+(x.tone?'・'+esc(x.tone):'')+'</span><div class="rgen"><b>AI 依您的回答渲染中…</b><i></i><small>'+esc(x.space)+'・'+esc(x.style)+'</small></div></div>'
    +'<figcaption style="font-size:13px;line-height:1.7;color:#4A4540"><b style="color:#1F1D1A">提示詞</b>　'+esc(x.prompt)+'<br><span style="color:#6B655C">精準度 '+(Number(x.accuracy)||0.65).toFixed(2)+'・材質鎖定 '+esc(x.lock||"無")+'</span></figcaption></figure>';}
 /* （已停用）免費會員用點數試生彩色：目前點數一律付費購買，報告頁已無試生按鈕 */
 document.addEventListener("click",function(e){var b=e.target.closest("[data-trial]");if(!b)return;
