@@ -514,7 +514,7 @@ const N_P=7,PERM0=JSON.parse(JSON.stringify(PERM)),padP=(a,d)=>Array.from({lengt
 /* 帳號與權限：人員與角色權限存在共用資料（acct），重新整理不會消失；管理員固定全部可用 */
 {const ac=dbGet().acct;if(ac){if(Array.isArray(ac.staff))ac.staff.forEach(x=>{if(x[1]==='業務')x[1]='運營';});if(ac.perm&&ac.perm['業務']&&!ac.perm['運營']){ac.perm['運營']=ac.perm['業務'];}if(Array.isArray(ac.staff))ac.staff=ac.staff.filter(x=>x[1]!=='設計師');if(ac.perm&&Array.isArray(ac.perm['運營'])&&ac.perm['運營'].join()==='1,1,1,1,0,0,1')ac.perm['運營'][5]=1;if(Array.isArray(ac.staff)&&ac.staff.length){STAFF.length=0;ac.staff.forEach(x=>STAFF.push(x));}if(ac.perm)['運營'].forEach(r=>{if(Array.isArray(ac.perm[r]))PERM[r]=padP(ac.perm[r],PERM0[r]);});}}
 const AC_save=()=>dbSet({acct:{staff:STAFF,perm:{'運營':PERM['運營']}}});
-const A={view:'dash',role:'管理員',q:'',f:{budget:'',size:'',movein:'',style:'',status:'',book:'',mkt:''},sort:['joined',-1],page:0,cur:null,bf:'待聯絡',pf:'',modal:null,toast:'',navOpen:'data',navView:'dash',ctView:'board',ctJob:null,ctTab:'now'};
+const A={view:'dash',role:'管理員',q:'',f:{budget:'',size:'',movein:'',style:'',status:'',book:'',mkt:'',fee:''},sort:['joined',-1],page:0,cur:null,bf:'待聯絡',pf:'',modal:null,toast:'',navOpen:'data',navView:'dash',ctView:'board',ctJob:null,ctTab:'now'};
 /* 權限跟人走：STAFF[i][4] 是這個人的權限（6 碼陣列）；null＝跟著角色預設。管理員固定全開 */
 const PP=s=>!s?Array(N_P).fill(0):s[1]==='管理員'?Array(N_P).fill(1):(Array.isArray(s[4])?padP(s[4],PERM[s[1]]||PERM0['運營']):PERM[s[1]]);
 const can=i=>A.me?PP(A.me)[i]:PERM[A.role][i];
@@ -815,6 +815,18 @@ function OPS_save(c){const d=dbGet(),keep=['pay','st','age','why','amt','tok'];c
   if(c.live){const r={};Object.keys(o).forEach(k=>{if(!OPS_LIVE_KEYS.includes(k))r[k]=o[k];});dbSet({review:r});}
   else dbSet({dcases:(d.dcases||[]).map(x=>x.id===c.id?o:x)});}
 const OPS_now=()=>new Date().toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+/* 送審案件的屋主也是會員：示範案件的屋主補進會員名單，會員和案件、費用才對得起來 */
+{const SZ=p=>!p?'—':p<20?'20 坪以下':p<30?'20–30 坪':p<40?'30–40 坪':'40 坪以上',HS=h=>/新成屋/.test(h)?'新成屋':/30 年以上|老屋/.test(h)?'老屋':'中古屋';
+ (dbGet().dcases||[]).forEach(c=>{if(M.some(m=>m.caseId===c.id))return;const lg=c.log||[],t0=OPS_t(c.submittedAt)||TODAY;
+  M.push({id:'M-'+c.id.replace(/\D/g,''),caseId:c.id,name:c.owner,phone:String(c.phone||'').replace(/\D/g,'').padEnd(10,'0').slice(0,10),via:'LINE',mkt:true,joined:t0-2*DAY,
+   house:HS(c.house||''),size:SZ(c.ping),budget:c.budget||'還不確定',movein:'—',city:String(c.area||'').slice(0,3)||'—',styles:[STYLE_KEY[c.style]||'modern'],tone:'溫暖',answers:[],gens:[],planFlip:false,hasPlan:false,vev:[],notes:[],booking:null,owner:'未指派',status:'已聯絡',
+   last:Math.max(t0,...lg.map(l=>OPS_t(l.at)||0))});});
+ const lv=M.filter(m=>m.live),rest=M.filter(m=>!m.live).sort((a,b)=>b.joined-a.joined);M.length=0;lv.concat(rest).forEach(m=>M.push(m));}
+const OPS_caseOf=m=>OPS_cases().find(c=>m.live?c.live:c.id===m.caseId);
+/* 會員付過哪些費用：目前只有設計稿費（工程款等第二階段再加） */
+function OPS_fees(m){const c=OPS_caseOf(m);if(!c||(!c.rv&&!c.paid))return [];return [{n:'設計稿費',amt:c.order?c.order.amt:c.amt,st:c.pay,at:c.order?c.order.at:'',cs:c.id,no:c.order?c.order.no:''}];}
+const OPS_feeSt=m=>{const f=OPS_fees(m);return f.length?f[0].st:'無';};
+const OPS_FSC={'已付款':'s2','待付款':'s0','付款失敗':'s1'};
 const OPS_flagN=()=>OPS_cases().filter(c=>c.why).length;
 const OPS_appN=()=>OPS_dz().filter(x=>x.status==='pending').length;
 const OPS_money=n=>'NT$ '+Math.round(n||0).toLocaleString();
@@ -849,7 +861,7 @@ function OPS_case(){const c=OPS_cases().find(x=>x.id===A.oc);if(!c)return `${PT(
   const ix=OPS_FLOW.findIndex(([k])=>k===c.st),act=OPS_dz().filter(x=>x.status==='active'),items=(c.rv||c.edit||{}).items||[];
   const canRe=can(3)&&['pending','reviewing'].includes(c.st);
   return `${PT('案件明細',{back:['← 案件管理','go:cases']})}
-  <div class="box ohead"><div><div class="ono">${esc(c.live?'前台真實送審':c.id)}<span class="st ${OPS_SC[c.st]||'s4'}">${OPS_ST[c.st]||c.st}</span></div><p class="note">${esc(c.owner)} · ${esc(c.area)} · 送審 ${esc(c.submittedAt||'—')} · 這一步已停留 ${OPS_dtxt(c.age)}</p></div></div>
+  <div class="box ohead"><div><div class="ono">${esc(c.live?'前台真實送審':c.id)}<span class="st ${OPS_SC[c.st]||'s4'}">${OPS_ST[c.st]||c.st}</span></div><p class="note">${esc(c.owner)} · ${esc(c.area)} · 送審 ${esc(c.submittedAt||'—')} · 這一步已停留 ${OPS_dtxt(c.age)}</p></div>${(()=>{const mm=M.find(m=>c.live?m.live:m.caseId===c.id);return mm?`<button class="mlink" data-a="open:${mm.id}">看會員資料（含費用）→</button>`:'';})()}</div>
   ${c.why?`<div class="box ops-warn"><b>⚠ 卡關：</b>${esc(c.why)}</div>`:''}
   <div class="box"><h2>進度</h2><ol class="ops-step">${OPS_FLOW.map(([k,t],i)=>`<li class="${i<ix?'ok':i===ix?'on':''}">${t}</li>`).join('')}</ol>${c.st==='returned'?`<p class="note">已退回屋主：${esc(c.returnNote||'')}</p>`:''}</div>
   <div class="grid2"><div>
@@ -923,16 +935,16 @@ function drawTrend(){const el=$('trend');if(!el)return;const draw=()=>{const W=e
   draw();const ro=new ResizeObserver(draw);ro.observe(el);}
 
 /* ---------- member list ---------- */
-function filtered(){const q=A.q.trim(),f=A.f;return M.filter(m=>(!q||m.name.includes(q)||m.phone.includes(q.replace(/\D/g,''))&&q.replace(/\D/g,'')||m.id.includes(q.toUpperCase()))&&(!f.budget||m.budget===f.budget)&&(!f.size||m.size===f.size)&&(!f.movein||m.movein===f.movein)&&(!f.style||m.styles.includes(f.style))&&(!f.status||m.status===f.status)&&(!f.book||(f.book==='有'?!!m.booking:!m.booking))&&(!f.mkt||(f.mkt==='同意'?m.mkt:!m.mkt)))
+function filtered(){const q=A.q.trim(),f=A.f;return M.filter(m=>(!q||m.name.includes(q)||m.phone.includes(q.replace(/\D/g,''))&&q.replace(/\D/g,'')||m.id.includes(q.toUpperCase()))&&(!f.budget||m.budget===f.budget)&&(!f.size||m.size===f.size)&&(!f.movein||m.movein===f.movein)&&(!f.style||m.styles.includes(f.style))&&(!f.status||m.status===f.status)&&(!f.book||(f.book==='有'?!!m.booking:!m.booking))&&(!f.mkt||(f.mkt==='同意'?m.mkt:!m.mkt))&&(!f.fee||OPS_feeSt(m)===f.fee))
   .sort((a,b)=>{const [k,d]=A.sort;const v=x=>k==='gens'?x.gens.length:x[k];return (v(a)>v(b)?1:v(a)<v(b)?-1:0)*d;});}
 function mtable(list,sortable=true){
   const sh=(k,t,c='')=>sortable?`<th class="${c}"><button data-a="sort:${k}">${t}${A.sort[0]===k?(A.sort[1]<0?' ↓':' ↑'):''}</button></th>`:`<th class="${c}">${t}</th>`;
   if(!list.length)return '<div class="empty">沒有符合條件的會員，試著放寬篩選。</div>';
-  return `<table class="stack"><thead><tr><th>會員</th>${sh('joined','註冊')}<th>房屋</th><th>預算</th><th>交屋</th><th>偏好風格</th>${sh('gens','版本','num')}<th>平面圖</th></tr></thead><tbody>${list.map(m=>`<tr class="rw" data-a="open:${m.id}" tabindex="0"><td class="nm"><b>${esc(m.name)}</b><span>${maskP(m.phone)} · ${m.via}</span></td><td data-l="註冊"><span style="white-space:nowrap">${fmt(m.joined)}</span></td><td data-l="房屋">${m.house} · ${m.size}</td><td data-l="預算" style="white-space:nowrap">${m.budget}</td><td data-l="交屋" style="white-space:nowrap">${m.movein}</td><td data-l="偏好風格">${m.styles.map(k=>`<span class="tg">${STY[k].n}</span>`).join('')}</td><td class="num" data-l="版本" style="white-space:nowrap">${m.gens.length}${m.gens.filter(g=>g.saved).length?` <span class="note">存 ${m.gens.filter(g=>g.saved).length}</span>`:''}${m.gens.length>=quota?' <span class="note">滿</span>':''}</td><td data-l="平面圖">${m.hasPlan?'有':'—'}</td></tr>`).join('')}</tbody></table>`;}
+  return `<table class="stack"><thead><tr><th>會員</th>${sh('joined','註冊')}<th>房屋</th><th>預算</th><th>交屋</th><th>偏好風格</th>${sh('gens','版本','num')}<th>平面圖</th><th style="text-align:right">費用</th></tr></thead><tbody>${list.map(m=>`<tr class="rw" data-a="open:${m.id}" tabindex="0"><td class="nm"><b>${esc(m.name)}</b><span>${maskP(m.phone)} · ${m.via}</span></td><td data-l="註冊"><span style="white-space:nowrap">${fmt(m.joined)}</span></td><td data-l="房屋">${m.house} · ${m.size}</td><td data-l="預算" style="white-space:nowrap">${m.budget}</td><td data-l="交屋" style="white-space:nowrap">${m.movein}</td><td data-l="偏好風格">${m.styles.map(k=>`<span class="tg">${STY[k].n}</span>`).join('')}</td><td class="num" data-l="版本" style="white-space:nowrap">${m.gens.length}${m.gens.filter(g=>g.saved).length?` <span class="note">存 ${m.gens.filter(g=>g.saved).length}</span>`:''}${m.gens.length>=quota?' <span class="note">滿</span>':''}</td><td data-l="平面圖">${m.hasPlan?'有':'—'}</td><td data-l="費用" style="text-align:right;white-space:nowrap">${OPS_fees(m).map(f=>`${f.n} NT$ ${f.amt.toLocaleString()}<div><span class="st ${OPS_FSC[f.st]||'s4'}">${f.st}</span></div>`).join('')||'<span class="note">—</span>'}</td></tr>`).join('')}</tbody></table>`;}
 function members(){const L=filtered(),per=15,pages=Math.max(1,Math.ceil(L.length/per));if(A.page>=pages)A.page=pages-1;const sel=(k,lab,opts)=>`<select data-f="${k}" aria-label="${lab}"><option value="">${lab}：全部</option>${opts.map(o=>`<option ${A.f[k]===o?'selected':''} value="${o}">${o in STY?STY[o].n:o}</option>`).join('')}</select>`;
   const on=Object.values(A.f).some(Boolean)||A.q;
   return `${PT('會員名單',{desc:`${L.length} 位符合 · 共 ${M.length} 位 · 點一列看完整資料`,right:`<button class="btn ghost" data-a="export" ${can(2)?'':'hidden'}>匯出 CSV</button>`})}
-  <div class="tools fbar" role="search" aria-label="篩選會員"><input type="search" id="q" placeholder="搜尋姓名、手機或會員編號" value="${esc(A.q)}" aria-label="搜尋會員">${sel('budget','預算',PQ[2][2])}${sel('size','坪數',PQ[1][2])}${sel('movein','交屋',PQ[3][2])}${sel('style','風格',Object.keys(STY))}${sel('mkt','行銷同意',['同意','未同意'])}${on?'<button class="btn ghost sm" data-a="clear">清除篩選</button>':''}</div>
+  <div class="tools fbar" role="search" aria-label="篩選會員"><input type="search" id="q" placeholder="搜尋姓名、手機或會員編號" value="${esc(A.q)}" aria-label="搜尋會員">${sel('budget','預算',PQ[2][2])}${sel('size','坪數',PQ[1][2])}${sel('movein','交屋',PQ[3][2])}${sel('style','風格',Object.keys(STY))}${sel('fee','費用',['已付款','待付款','付款失敗','無'])}${sel('mkt','行銷同意',['同意','未同意'])}${on?'<button class="btn ghost sm" data-a="clear">清除篩選</button>':''}</div>
   <div class="box"><div class="scroll">${mtable(L.slice(A.page*per,A.page*per+per))}</div>
   <div class="pager"><span>第 ${A.page+1} / ${pages} 頁</span><button class="btn ghost sm" data-a="pg:-1" ${A.page?'':'disabled'}>上一頁</button><button class="btn ghost sm" data-a="pg:1" ${A.page<pages-1?'':'disabled'}>下一頁</button></div></div>`;}
 
@@ -1026,7 +1038,9 @@ function member(){const m=M.find(x=>x.id===A.cur);if(!m)return '';const ed=A.edi
   ${A.delAsk?`<div class="edbar delbar" role="alertdialog" aria-label="確認刪除會員"><div><b>確定刪除「${esc(m.name)}」？</b><span class="note">只有管理員能刪除；刪除後會從會員名單移除，並留下操作紀錄</span></div><div class="tools"><button class="btn sm delbtn" data-a="eddel">確定刪除</button><button class="btn ghost sm" data-a="delno">取消</button></div></div>`:''}
   ${edBar()}
   ${m.status==='已成交'?`<div class="box" style="border-color:var(--brass);background:color-mix(in srgb,var(--brass) 6%,var(--card));margin-bottom:16px"><div class="vh"><div><h2 style="margin:0">已成交｜已委託平台</h2><p class="note">此會員已自動納入工程承包案件，工程進度會連結回這筆會員資料。</p></div><button class="btn brass" data-a="openContract:${m.id}">查看工程案件</button></div></div>`:''}
-  <div class="bkgrid"><div class="bkmain">${(()=>{const cs=m.live?OPS_cases().find(c=>c.live):null;return cs?`<div class="box"><div class="vh"><div><h2 style="margin:0">送審案件</h2><p class="sub">${esc(cs.style||'')} · ${cs.reviewer?esc(OPS_dzName(cs.reviewer)):'還沒有設計師接案'}</p></div><span class="st ${OPS_SC[cs.st]||'s4'}">${OPS_ST[cs.st]||cs.st}</span></div><div class="tools" style="margin-top:10px"><button class="btn ghost sm" data-a="ocase:${cs.id}">看案件明細</button></div></div>`:'';})()}
+  <div class="bkgrid"><div class="bkmain">${(()=>{const cs=OPS_caseOf(m),F=OPS_fees(m);if(!cs)return `<div class="box"><h2>費用</h2><p class="note">還沒有送審，也沒有付過費用。</p></div>`;
+   return `<div class="box"><div class="vh"><div><h2 style="margin:0">費用</h2><p class="sub">案件 ${esc(cs.live?'前台真實送審':cs.id)} · ${esc(cs.style||'')} · ${cs.reviewer?esc(OPS_dzName(cs.reviewer)):'還沒有設計師接案'} · ${OPS_ST[cs.st]||cs.st}</p></div><button class="btn ghost sm" data-a="ocase:${cs.id}">看案件</button></div>
+   ${F.length?`<div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>項目</th><th style="text-align:right">金額</th><th>狀態</th><th>付款時間</th><th></th></tr></thead><tbody>${F.map(f=>`<tr><td data-l="項目">${f.n}</td><td data-l="金額" style="text-align:right;white-space:nowrap">NT$ ${f.amt.toLocaleString()}</td><td data-l="狀態"><span class="st ${OPS_FSC[f.st]||'s4'}">${f.st}</span></td><td data-l="付款時間">${esc(f.at||'—')}</td><td>${can(5)&&PAY_ORDERS().find(o=>o.cs===f.cs)?`<button class="btn ghost sm" data-a="po:${PAY_ORDERS().find(o=>o.cs===f.cs).no}">付款明細</button>`:''}</td></tr>`).join('')}</tbody></table></div><p class="note" style="margin-top:8px">已付合計 NT$ ${F.filter(f=>f.st==='已付款').reduce((s,f)=>s+f.amt,0).toLocaleString()} · 目前只有設計稿費，工程款等第二階段再加</p>`:'<p class="note" style="margin-top:8px">設計師還沒報價，還沒有費用。</p>'}</div>`;})()}
   ${window.JCIntake?JCIntake.box(m.live?(dbGet().front||{}):JCIntake.demo({house:m.house,size:m.size,budget:m.budget,movein:m.movein,city:m.city,styles:m.styles.map(k=>(STY[k]||{}).n).filter(Boolean),answers:m.answers})):''}</div>
   ${ed?`<div class="bkside">${edBox(m,'contact','聯絡','')}${edBox(m,'house','房屋與預算','')}<div class="box bkinfo">${ai}</div></div>`:`<div class="box bkinfo" role="complementary" aria-label="會員資料">${info}${ai}</div>`}</div>
   ${m.gens.length?verBox(m):'<div class="box"><h2>版本紀錄</h2><p class="note">還沒有生成。</p></div>'}`;}
@@ -1197,9 +1211,9 @@ function audit(){const who=A.aw||'',ty=A.at||'';const all=auditAll();const L=all
   <div class="box">${L.length?`<div class="scroll"><table class="stack"><thead><tr><th style="width:8em">時間</th><th style="width:7em">人員</th><th style="width:5em">動作</th><th>內容</th></tr></thead><tbody>${L.map(l=>`<tr><td data-l="時間" style="white-space:nowrap">${fmtT(l.t)}</td><td data-l="人員"><b>${esc(l.who)}</b></td><td data-l="動作"><span class="st ${SC[l.ty]}">${l.ty}</span></td><td data-l="內容">${esc(l.act)}</td></tr>`).join('')}</tbody></table></div><p class="note" style="margin-top:10px">共 ${L.length} 筆。示範版的查看與匯出紀錄只留在這次開啟的頁面；正式版會存進資料庫並保留至少一年。</p>`:'<div class="empty">沒有符合條件的紀錄。</div>'}</div>`;}
 
 /* ---------- export ---------- */
-function exportCSV(){const L=filtered();const head=['會員編號','姓名','手機','註冊方式','行銷同意','註冊日','屋況','坪數','預算','交屋','縣市','偏好風格','版本數','保存版本','平面圖'];
+function exportCSV(){const L=filtered();const head=['會員編號','姓名','手機','註冊方式','行銷同意','註冊日','屋況','坪數','預算','交屋','縣市','偏好風格','版本數','保存版本','平面圖','設計稿費','付款狀態'];
   const q=v=>`"${String(v).replace(/"/g,'""')}"`;
-  const rows=L.map(m=>[m.id,m.name,m.mkt?m.phone:'未同意行銷',m.via,m.mkt?'是':'否',fmt(m.joined),m.house,m.size,m.budget,m.movein,m.city,m.styles.map(k=>STY[k].n).join('、'),m.gens.length,m.gens.map((g,i)=>g.saved?'v'+(i+1):'').filter(Boolean).join('、'),m.hasPlan?'有':'無']);
+  const rows=L.map(m=>[m.id,m.name,m.mkt?m.phone:'未同意行銷',m.via,m.mkt?'是':'否',fmt(m.joined),m.house,m.size,m.budget,m.movein,m.city,m.styles.map(k=>STY[k].n).join('、'),m.gens.length,m.gens.map((g,i)=>g.saved?'v'+(i+1):'').filter(Boolean).join('、'),m.hasPlan?'有':'無',(OPS_fees(m)[0]||{}).amt||'',OPS_feeSt(m)]);
   const csv=[head,...rows].map(r=>r.map(q).join(',')).join('\n');log(`匯出會員名單（${L.length} 筆）`);
   try{const b=new Blob(['﻿'+csv],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='杰初會員名單.csv';document.body.appendChild(a);a.click();a.remove();}catch(e){}
   A.modal=csv;render();}
