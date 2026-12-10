@@ -123,7 +123,16 @@ function twoCol(rv,d){var r=rv.rv;
  :rv.accepted?'<div class="rv-ban" style="background:#E6F3EA;color:#1C4D31;margin-top:12px"><b>您已於 '+esc(rv.accepted)+' 接受報價</b>，杰初業務會聯絡您安排現場丈量。</div>'
  :'<div class="rv-row" style="margin-top:12px">'+(SHOW_BOOK?'<button class="rv-btn g" data-rv="accept">接受報價，預約丈量</button>':'')+'<button class="rv-btn" data-rv="pay">接受報價，前往付款</button></div>')+'</div>';
     /* 已付款：報價放上面、設計師資料移到下面；未付款維持左右兩欄 */
-    var two=rv.paid?'<div style="display:flex;flex-direction:column;gap:20px">'+qb+'<div style="border-top:1px solid #E4DED4;padding-top:16px">'+dz+'</div></div>':'<div class="rv-two">'+dz+qb+'</div>';
+    var lab=function(t){return '<div style="font-size:12.5px;color:#8A8378;letter-spacing:.04em;margin-bottom:6px">'+t+'</div>';};
+    var dzP='<div style="display:flex;flex-direction:column;gap:12px"><b>負責設計師</b>'
+     +'<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:20px;background:#F7F4EF;border-radius:14px;padding:20px 22px" class="rv-dzp">'
+     +'<div style="display:flex;gap:14px;align-items:flex-start"><div class="rv-av" style="flex:none">'+esc(d.name.slice(0,1))+'</div><div style="display:flex;flex-direction:column;gap:4px;min-width:0"><div style="font:700 19px \'Noto Serif TC\',serif">'+esc(d.name)+'</div><span class="rv-mute" style="font-size:13px;line-height:1.6">'+esc(d.firm)+'<br>'+d.yrs+' 年經驗・杰初合作設計師</span>'+(d.intro?'<p style="margin:6px 0 0;font-size:14px;line-height:1.7;color:#4A4540">'+esc(d.intro)+'</p>':'')+'</div></div>'
+     +'<div style="display:flex;flex-direction:column;gap:16px;border-left:1px solid #E4DED4;padding-left:20px" class="rv-dzr">'
+     +'<div>'+lab('確認風格')+'<span style="display:inline-block;padding:3px 12px;border-radius:999px;background:#fff;border:1px solid #E4DED4;font-size:14px">'+esc(rv.style)+'</span></div>'
+     +'<div>'+lab('設計師意見')+'<p style="margin:0;font-size:15px;line-height:1.8">'+esc(r.note)+'</p></div>'
+     +(r.adjust?'<div>'+lab('建議調整')+'<p style="margin:0;font-size:15px;line-height:1.8">'+esc(r.adjust)+'</p></div>':'')
+     +'</div></div></div>';
+    var two=rv.paid?'<style>@media(max-width:640px){.rv-dzp{grid-template-columns:1fr!important}.rv-dzr{border-left:0!important;padding-left:0!important;border-top:1px solid #E4DED4;padding-top:16px}}</style><div style="display:flex;flex-direction:column;gap:32px">'+qb+dzP+'</div>':'<div class="rv-two">'+dz+qb+'</div>';
     return two;}
 /* 設計師作品：3D 效果圖 ↔ 完工實景（設計師後台「我的公開資料」上傳 d.works；沒有時用示範圖） */
 var DEMO_WORKS={d1:[["living","客廳・中古屋翻新"],["dining","餐廳・收納整合"]],d2:[["bed","主臥・自然療癒"],["green","客廳・植物與木質"]],d3:[["green","客廳・大理石主牆"],["living","客廳・老屋改造"]]};
